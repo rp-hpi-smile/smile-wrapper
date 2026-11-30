@@ -22,5 +22,6 @@ export default defineConfig(({ command }) => ({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  base: command === 'serve' ? '/' : '/smile-wrapper/',
+  // GitHub Pages serves from /smile-wrapper/; the AWS workflow sets BASE_PATH=/ for CloudFront.
+  base: command === 'serve' ? '/' : (process.env.BASE_PATH ?? '/smile-wrapper/'),
 }))

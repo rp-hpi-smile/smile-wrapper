@@ -1,0 +1,80 @@
+name: Deploy to AWS (S3 + CloudFront)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Required for GitHub OIDC -> AWS role assumption (no long-lived keys).
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: aws-deploy
+  cancel-in-progress: false
+
+env:
+  # Set these as repository Variables (Settings > Secrets and variables > Actions > Variables).
+  AWS_REGION: ${{ vars.AWS_REGION }}
+  S3_BUCKET: ${{ vars.S3_BUCKET }}
+  CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build (served from the domain root on CloudFront)
+        run: npm run build
+        env:
+          BASE_PATH: /
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Hashed assets are immutable, so they can be cached for a year.
+      - name: Upload hashed assets
+        run: |
+          aws s3 sync dist/ "s3://${S3_BUCKET}/" \
+            --exclude "index.html" \
+            --cache-control "public,max-age=31536000,immutable" \
+            --delete
+
+      # index.html references the hashed filenames, so it must always be revalidated.
+      - name: Upload index.html
+        run: |
+          aws s3 cp dist/index.html "s3://${S3_BUCKET}/index.html" \
+            --cache-control "no-cache" \
+            --content-type "text/html; charset=utf-8"
+
+      # Explicit types for files S3 may not guess correctly.
+      - name: Fix content types for WASM and model files
+        run: |
+          aws s3 cp "s3://${S3_BUCKET}/" "s3://${S3_BUCKET}/" --recursive \
+            --exclude "*" --include "*.wasm" \
+            --content-type "application/wasm" \
+            --cache-control "public,max-age=31536000,immutable" \
+            --metadata-directive REPLACE
+          aws s3 cp "s3://${S3_BUCKET}/" "s3://${S3_BUCKET}/" --recursive \
+            --exclude "*" --include "*.task" \
+            --content-type "application/octet-stream" \
+            --cache-control "public,max-age=31536000,immutable" \
+            --metadata-directive REPLACE
+
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" \
+            --paths "/index.html" "/"
