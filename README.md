@@ -19,9 +19,28 @@ Four standalone browser-based screening tools (SMILE-FA, Speech Signal Lab, PLR 
 
 ## Usage
 
-1. Scan face to login:
-  - Scan patient's face to get patient's data and instantiate a session ID.
-  - Click login to access app once patient is authenticated.
+1. Log in:
+   - Allow camera access when the browser asks. The camera needs HTTPS (or `localhost`).
+   - When a face is detected, a Participant ID and Session ID are generated automatically. You can also type them in.
+   - Click **Begin Session**.
+2. Complete the intake form:
+   - Enter the participant's full name, date of birth and sex.
+   - Read the safety warning and tick all five safety confirmations.
+   - Click save to open the hub.
+3. Run the modules from the hub sidebar, in this order:
+   - **Face** (SMILE-FA, facial asymmetry)
+   - **Speech** (Speech Signal Lab)
+   - **Pupil** (PLR Screener, pupillary light reflex)
+   - **Arm** (Pronator Drift)
+
+   A tick appears next to a module when it finishes. The tick shows whether results were sent to Google Sheets or nothing was sent.
+
+4. Review the summary:
+   - The **Summary** button appears once all four modules are complete.
+   - It shows the session details and each module's status.
+   - Click **New Participant** to reload the app and start a new session.
+
+Session data is held in the browser's memory only. Refreshing the page ends the session and returns to the login screen.
 
 ## References
 
