@@ -112,7 +112,6 @@ export async function sendToGoogleSheet(result, cfg) {
   }
 
   const row = buildRow(result, cfg);
-  report('sent');
   try {
     await fetch(gs.webAppUrl, {
       method: 'POST',
@@ -123,9 +122,11 @@ export async function sendToGoogleSheet(result, cfg) {
       mode: 'no-cors',
       keepalive: true,
     });
+    report('sent');
     return true;
   } catch (err) {
     console.warn('[sheets] failed to send result to Google Sheet', err);
+    report('done');
     return false;
   }
 }
