@@ -88,10 +88,9 @@ export async function render(root){
     const key = autoSendKey(state.meta.participant, state.res);
     if(sentKeys.has(key)) return;
     sentKeys.add(key);
-    report('sent');
     sendToSheet()
-      .then(() => toast('Session sent to Google Sheet'))
-      .catch(err => { sentKeys.delete(key); toast('Google Sheet upload failed: ' + err.message); });
+      .then(() => { report('sent'); toast('Session sent to Google Sheet'); })
+      .catch(err => { sentKeys.delete(key); report('done'); toast('Google Sheet upload failed: ' + err.message); });
   }
 
   function repaint(){

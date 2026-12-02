@@ -893,8 +893,10 @@ function renderResults(result) {
 async function autoSendToSheets(result, statusEl, actionRow) {
   try {
     await sendToSheets(SHEETS_WEBAPP_URL, result)
+    window.__smileWrapper?.onModuleStatus?.('plr', 'sent')
     statusEl.textContent = 'Saved to Google Sheets. Check the sheet to confirm the new row.'
   } catch (err) {
+    window.__smileWrapper?.onModuleStatus?.('plr', 'done')
     statusEl.textContent =
       'Could not save to Google Sheets: ' +
       (err?.message ?? 'network error') +

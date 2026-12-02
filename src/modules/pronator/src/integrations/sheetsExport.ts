@@ -134,7 +134,6 @@ export function exportToSheets(a: PronatorDriftAssessment): void {
     wrapper?.onModuleStatus?.('pronator', 'done');
     return;
   }
-  wrapper?.onModuleStatus?.('pronator', 'sent');
 
   const comparisons = a.normComparisons ?? [];
   const p = a.participant;
@@ -193,7 +192,12 @@ export function exportToSheets(a: PronatorDriftAssessment): void {
     mode: 'no-cors',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload),
-  }).catch(() => {
-    /* non-blocking; failures never affect the UX */
-  });
+  })
+    .then(() => {
+      wrapper?.onModuleStatus?.('pronator', 'sent');
+    })
+    .catch(() => {
+      /* non-blocking; failures never affect the UX */
+      wrapper?.onModuleStatus?.('pronator', 'done');
+    });
 }
