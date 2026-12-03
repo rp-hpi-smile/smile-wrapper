@@ -7,7 +7,7 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useCameraGuard } from '@/composables/useCameraGuard'
 import { useSessionStore } from '@/stores/session.js'
-import { ageFromDob, toPronatorGender } from '@/utils/participant.js'
+import { ageFromStore, toPronatorGender } from '@/utils/participant.js'
 // Stops the camera if the React app left a stream running.
 useCameraGuard()
 
@@ -26,7 +26,7 @@ onMounted(async () => {
   unmountApp = init(mount.value, {
     name: sessionStore.full_name || undefined,
     gender: toPronatorGender(sessionStore.sex),
-    age: ageFromDob(sessionStore.dob),
+    age: ageFromStore(sessionStore.age),
   })
 })
 

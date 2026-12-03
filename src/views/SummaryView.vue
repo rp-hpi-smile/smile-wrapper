@@ -4,13 +4,13 @@ import { computed } from 'vue'
 import { useSessionStore } from '../stores/session.js'
 
 const sessionStore = useSessionStore()
-const { participant_id, session_id, full_name, dob, sex, moduleStatus } = storeToRefs(sessionStore)
+const { participant_id, session_id, full_name, age, sex, moduleStatus } = storeToRefs(sessionStore)
 
 const sessionData = computed(() => ({
   participant_id: participant_id.value,
   session_id: session_id.value,
   full_name: full_name.value,
-  dob: dob.value,
+  age: age.value,
   sex: sex.value,
   moduleStatus: moduleStatus.value,
 }))

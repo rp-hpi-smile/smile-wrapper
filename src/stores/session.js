@@ -9,7 +9,7 @@ export const useSessionStore = defineStore('session', () => {
   const participant_id = ref('')
   const session_id = ref('')
   const full_name = ref('')
-  const dob = ref('')
+  const age = ref('')
   const sex = ref('')
 
   // Per-module completion status shown as a badge in the hub nav.
@@ -28,7 +28,7 @@ export const useSessionStore = defineStore('session', () => {
 
   function setIntake(data) {
     full_name.value = data.full_name
-    dob.value = data.dob
+    age.value = data.age
     sex.value = data.sex
   }
 
@@ -36,7 +36,7 @@ export const useSessionStore = defineStore('session', () => {
     participant_id,
     session_id,
     full_name,
-    dob,
+    age,
     sex,
     moduleStatus,
     setModuleStatus,

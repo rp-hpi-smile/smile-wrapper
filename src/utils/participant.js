@@ -1,32 +1,18 @@
-// Helpers for turning the session store's intake data (full_name, dob, sex)
+// Helpers for turning the session store's intake data (full_name, age, sex)
 // into the shapes the Pronator and SmileFA modules expect.
 
-/** Parse 'YYYY-MM-DD' into a Date at local midnight, or null if invalid. */
-function parseDob(dob) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob || '')
-  if (!m) return null
-  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
-  return Number.isNaN(d.getTime()) ? null : d
+/** Store age (number or numeric string) -> whole years, or undefined when missing/invalid. */
+export function ageFromStore(age) {
+  if (age === '' || age == null) return undefined
+  const n = Number(age)
+  return Number.isInteger(n) && n >= 0 ? n : undefined
 }
 
-/** Age in whole years today, or undefined when dob is missing/invalid. */
-export function ageFromDob(dob, now = new Date()) {
-  const d = parseDob(dob)
-  if (!d) return undefined
-  let age = now.getFullYear() - d.getFullYear()
-  const hadBirthday =
-    now.getMonth() > d.getMonth() ||
-    (now.getMonth() === d.getMonth() && now.getDate() >= d.getDate())
-  if (!hadBirthday) age -= 1
-  return age
+/** Approximate year of birth (current year minus age), or undefined when age is missing/invalid. */
+export function yearOfBirthFromAge(age, now = new Date()) {
+  const n = ageFromStore(age)
+  return n === undefined ? undefined : now.getFullYear() - n
 }
-
-/** Year of birth, or undefined when dob is missing/invalid. */
-export function yearOfBirthFromDob(dob) {
-  const d = parseDob(dob)
-  return d ? d.getFullYear() : undefined
-}
-
 /** Store sex -> Pronator gender value. */
 export function toPronatorGender(sex) {
   return {

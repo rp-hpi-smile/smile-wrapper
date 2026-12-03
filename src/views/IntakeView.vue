@@ -10,7 +10,7 @@ const { generateRandomData } = useRandomIntake()
 
 const form = reactive({
   full_name: '',
-  dob: '',
+  age: '',
   sex: '',
 })
 
@@ -103,8 +103,8 @@ function handleSave() {
           </div>
 
           <div class="field">
-            <label for="dob">Date of Birth</label>
-            <input id="dob" v-model="form.dob" type="date" />
+            <label for="age">Age</label>
+            <input id="age" v-model.number="form.age" type="number" min="0" max="120" />
           </div>
 
           <div class="field">
