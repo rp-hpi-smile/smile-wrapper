@@ -10,7 +10,7 @@ import plrCss from '@/modules/plr/styles.css?inline'
 import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useCameraGuard } from '@/composables/useCameraGuard'
 import { useSessionStore } from '@/stores/session.js'
-import { ageFromDob, toPlrGender } from '@/utils/participant.js'
+import { ageFromStore, toPlrGender } from '@/utils/participant.js'
 // Stops the rear camera (and torch) if the module left a stream running.
 useCameraGuard()
 
@@ -32,7 +32,7 @@ onMounted(async () => {
   // Undefined values are left blank for the operator to complete.
   plr.init(mount.value, {
     name: sessionStore.full_name || undefined,
-    age: ageFromDob(sessionStore.dob),
+    age: ageFromStore(sessionStore.age),
     gender: toPlrGender(sessionStore.sex),
   })
 })

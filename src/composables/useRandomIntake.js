@@ -39,19 +39,12 @@ export function useRandomIntake() {
       'Hassan',
     ]
 
-    // DOB: age 18–80
-    const now = new Date()
-    const ageYears = randInt(18, 80)
-    const dob = new Date(now.getFullYear() - ageYears, randInt(0, 11), randInt(1, 28))
-    const dobStr = [
-      dob.getFullYear(),
-      String(dob.getMonth() + 1).padStart(2, '0'),
-      String(dob.getDate()).padStart(2, '0'),
-    ].join('-')
+    // Age: 18-80
+    const age = randInt(18, 80)
 
     return {
       full_name: `${pick(firstNames)} ${pick(lastNames)}`,
-      dob: dobStr,
+      age,
       sex: pick(['Male', 'Female', 'Other', 'Prefer not to say']),
     }
   }

@@ -67,7 +67,7 @@ import { attachViewStyles } from '@/utils/viewStyles.js'
 import { mountSpeech, destroySpeech, navigate } from '@/modules/speech/src/app/library.js'
 import { setParticipant } from '@/modules/speech/src/app/state.js'
 import { useSessionStore } from '@/stores/session.js'
-import { ageFromDob, toSpeechSex } from '@/utils/participant.js'
+import { ageFromStore, toSpeechSex } from '@/utils/participant.js'
 
 // Releases every capture stream this view opened (here: the mic), including
 // one that resolves after navigating away mid-permission-prompt.
@@ -91,7 +91,7 @@ onMounted(async () => {
   // because it is used in export filenames and the optional Sheets row.
   setParticipant({
     participant: sessionStore.participant_id || undefined,
-    age: ageFromDob(sessionStore.dob),
+    age: ageFromStore(sessionStore.age),
     sex: toSpeechSex(sessionStore.sex),
   })
   await mountSpeech(mainRef.value, liveRef.value)

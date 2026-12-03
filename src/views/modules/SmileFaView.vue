@@ -348,7 +348,7 @@ import smileFaCss from '@/modules/smilefa/css/app.css?inline'
 import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useCameraGuard } from '@/composables/useCameraGuard'
 import { useSessionStore } from '@/stores/session.js'
-import { toSmileFaGender, yearOfBirthFromDob } from '@/utils/participant.js'
+import { toSmileFaGender, yearOfBirthFromAge } from '@/utils/participant.js'
 
 const mount = ref(null)
 const sessionStore = useSessionStore()
@@ -376,7 +376,7 @@ function prefillParticipant() {
     fire(nameInput, 'input')
   }
 
-  const yob = yearOfBirthFromDob(sessionStore.dob)
+  const yob = yearOfBirthFromAge(sessionStore.age)
   const yobInput = root.querySelector('#participant-yob')
   if (yobInput && yob !== undefined) {
     yobInput.value = String(yob)
