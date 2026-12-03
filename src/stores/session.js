@@ -26,10 +26,12 @@ export const useSessionStore = defineStore('session', () => {
     moduleStatus.value = newModuleStatus()
   }
 
-  function setIntake(data) {
-    full_name.value = data.full_name
-    age.value = data.age
-    sex.value = data.sex
+  function setIntake({ participant_id: pid, session_id: sid, full_name: name, age: a, sex: s }) {
+    if (pid !== undefined) participant_id.value = pid
+    if (sid !== undefined) session_id.value = sid
+    full_name.value = name
+    age.value = a
+    sex.value = s
   }
 
   return {

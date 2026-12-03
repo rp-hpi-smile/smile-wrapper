@@ -1,17 +1,11 @@
 import { createRouter, createMemoryHistory } from 'vue-router'
 import AppView from '../views/AppView.vue'
-import LoginView from '@/views/LoginView.vue'
 
 const router = createRouter({
   history: createMemoryHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',
-      name: 'login',
-      component: LoginView,
-    },
-    {
-      path: '/intake',
       name: 'intake',
       component: () => import('../views/IntakeView.vue'),
     },

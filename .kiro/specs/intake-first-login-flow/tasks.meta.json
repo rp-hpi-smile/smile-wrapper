@@ -1,0 +1,193 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add `safeParticipantId` and `formatParticipantId` to `src/utils/participant.js`": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332071681
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332079652
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332117423
+      }
+    ],
+    "2.1 Extend `setIntake` in `src/stores/session.js` to accept `participant_id` and `session_id`": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332071756
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332080442
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332118318
+      }
+    ],
+    "3.1 Make IntakeView the root route in `src/router/index.js`": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332071867
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332081031
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332118705
+      }
+    ],
+    "4.1 Generate Session_ID on load and show it in the Header": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332071938
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332126841
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332154362
+      }
+    ],
+    "4.2 Remove random intake and compute live Participant_ID": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332072011
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332157438
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332200135
+      }
+    ],
+    "4.3 Store everything in one call on Save": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332072134
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332203305
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332227946
+      }
+    ],
+    "5.1 Update `src/views/modules/SpeechView.vue`": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332072203
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332127243
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332153851
+      }
+    ],
+    "6. Checkpoint - Ensure the app works after the code changes": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332072305
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332232386
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332361520
+      }
+    ],
+    "8. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332072378
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332364886
+      },
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332391254
+      }
+    ],
+    "1. Add participant ID helpers": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332117495
+      }
+    ],
+    "2. Extend SessionStore": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332118393
+      }
+    ],
+    "3. Update the router": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332118778
+      }
+    ],
+    "5. Use a safe participant ID in SpeechView": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332153922
+      }
+    ],
+    "4. Update IntakeView": [
+      {
+        "executionId": "a4df28c0-61d2-44d9-8042-8531cc36592d",
+        "chatSessionId": "sess_c5f1c6e3-9b5d-43e2-b585-ac7b1a3f1090",
+        "timestamp": 1796332228017
+      }
+    ]
+  }
+}

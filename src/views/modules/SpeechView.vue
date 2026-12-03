@@ -67,7 +67,7 @@ import { attachViewStyles } from '@/utils/viewStyles.js'
 import { mountSpeech, destroySpeech, navigate } from '@/modules/speech/src/app/library.js'
 import { setParticipant } from '@/modules/speech/src/app/state.js'
 import { useSessionStore } from '@/stores/session.js'
-import { ageFromStore, toSpeechSex } from '@/utils/participant.js'
+import { ageFromStore, toSpeechSex, safeParticipantId } from '@/utils/participant.js'
 
 // Releases every capture stream this view opened (here: the mic), including
 // one that resolves after navigating away mid-permission-prompt.
@@ -89,8 +89,9 @@ onMounted(async () => {
   // Pre-fill from the session store before the session route renders.
   // Speech's "Participant code" gets the participant ID, not the full name,
   // because it is used in export filenames and the optional Sheets row.
+  // Filename-unsafe characters are stripped; the stored ID is not modified.
   setParticipant({
-    participant: sessionStore.participant_id || undefined,
+    participant: safeParticipantId(sessionStore.participant_id) || undefined,
     age: ageFromStore(sessionStore.age),
     sex: toSpeechSex(sessionStore.sex),
   })
