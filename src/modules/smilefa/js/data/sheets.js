@@ -12,32 +12,68 @@
  * The row is a FLAT object whose keys match the Google Sheet header row exactly
  * (see README "Google Sheets" section / buildRow below).
  *
+ * SMILE-CombinedReport addition (FA-1): the payload also carries
+ * `emotion_phases`, a small per-phase summary of the expression stream
+ * (mean % of each of the 7 expressions + dominant label). The Apps Script writes
+ * it to a SEPARATE "Emotions" tab. The Results tab, buildRow() and every
+ * computation are unchanged; emotion never feeds any asymmetry score.
+ *
  * @module data/sheets
  */
 
 /** Ordered metric IDs sent as columns (mirror the Data Dictionary + header row). */
 export const METRIC_COLUMNS = [
   // Rest (R)
-  'R02', 'R03', 'R04', 'R07', 'R09', 'R12',
+  'R02',
+  'R03',
+  'R04',
+  'R07',
+  'R09',
+  'R12',
   // Brow (B)
-  'B01', 'B02', 'B03',
+  'B01',
+  'B02',
+  'B03',
   // Eyes (E)
-  'E01', 'E02', 'E03', 'E05',
+  'E01',
+  'E02',
+  'E03',
+  'E05',
   // Smile (S)
-  'S01', 'S02', 'S03', 'S07', 'S08', 'S13', 'S14',
+  'S01',
+  'S02',
+  'S03',
+  'S07',
+  'S08',
+  'S13',
+  'S14',
   // Pucker / snarl (P/N)
-  'P01', 'P02', 'N01', 'N02',
-];
+  'P01',
+  'P02',
+  'N01',
+  'N02',
+]
+
+/** Expression order produced by vision/emotion.js (EXPRESSIONS). */
+export const EMOTION_KEYS = [
+  'neutral',
+  'happy',
+  'sad',
+  'angry',
+  'fearful',
+  'disgusted',
+  'surprised',
+]
 
 /** Metric fields emitted per metric id: value, L, R, flag. */
 function metricCells(metrics, id) {
-  const m = metrics && metrics[id];
+  const m = metrics && metrics[id]
   return {
     [`${id}_value`]: m && m.value != null ? m.value : '',
     [`${id}_L`]: m && m.L != null ? m.L : '',
     [`${id}_R`]: m && m.R != null ? m.R : '',
     [`${id}_flag`]: m ? m.flag : '',
-  };
+  }
 }
 
 /**
@@ -47,16 +83,21 @@ function metricCells(metrics, id) {
  * @returns {Record<string, string|number>}
  */
 export function buildRow(result, cfg) {
-  const meta = result.meta || {};
-  const c = result.composites || {};
-  const q = result.quality || {};
-  const sendName = !!(cfg && cfg.integrations && cfg.integrations.google_sheets && cfg.integrations.google_sheets.sendParticipantName);
+  const meta = result.meta || {}
+  const c = result.composites || {}
+  const q = result.quality || {}
+  const sendName = !!(
+    cfg &&
+    cfg.integrations &&
+    cfg.integrations.google_sheets &&
+    cfg.integrations.google_sheets.sendParticipantName
+  )
 
   const row = {
     // Session + participant metadata (M-series)
     submitted_at: new Date().toISOString(),
     M03_timestamp: meta.M03 || meta.timestamp || '',
-    participant_name: sendName ? (meta.participantName || '') : '',
+    participant_name: sendName ? meta.participantName || '' : '',
     gender: meta.gender || '',
     year_of_birth: meta.yearOfBirth ?? '',
     mode: meta.mode || '',
@@ -80,38 +121,86 @@ export function buildRow(result, cfg) {
 
     // Quality
     Q17_quality: q.Q17 ?? '',
-  };
+  }
 
   // Per-metric columns (value / L / R / flag)
-  for (const id of METRIC_COLUMNS) Object.assign(row, metricCells(result.metrics, id));
+  for (const id of METRIC_COLUMNS) Object.assign(row, metricCells(result.metrics, id))
 
-  return row;
+  return row
+}
+
+/**
+ * Per-phase expression summary for the "Emotions" tab (FA-1).
+ * Uses the raw 5 Hz samples already collected by EmotionSampler; no new
+ * analysis. One entry per phase that has samples.
+ * @param {{series?: Array<{phase:string, p:number[]}>}|null} summary EmotionSampler.summary()
+ * @returns {Array<Record<string, string|number>>}
+ */
+export function buildEmotionPhases(summary) {
+  const series = summary && Array.isArray(summary.series) ? summary.series : []
+  const byPhase = {}
+  for (const s of series) {
+    if (!s || !s.phase || !Array.isArray(s.p)) continue
+    ;(byPhase[s.phase] = byPhase[s.phase] || []).push(s.p)
+  }
+  return Object.keys(byPhase)
+    .sort()
+    .map((phase) => {
+      const arr = byPhase[phase]
+      const n = arr.length
+      const counts = EMOTION_KEYS.map(() => 0)
+      for (const p of arr) {
+        let best = 0
+        for (let i = 1; i < EMOTION_KEYS.length; i++) if ((p[i] || 0) > (p[best] || 0)) best = i
+        counts[best] += 1
+      }
+      let dom = 0
+      for (let i = 1; i < counts.length; i++) if (counts[i] > counts[dom]) dom = i
+      const row = { phase, n_samples: n }
+      EMOTION_KEYS.forEach((k, i) => {
+        const mean = arr.reduce((a, p) => a + (Number(p[i]) || 0), 0) / n
+        row[`${k}_pct`] = Math.round(mean * 1000) / 10
+      })
+      row.dominant = EMOTION_KEYS[dom]
+      row.dominant_pct = Math.round((counts[dom] / n) * 1000) / 10
+      return row
+    })
 }
 
 /**
  * Send a completed assessment to the configured Google Sheet, if enabled.
  * Fails silently (logs a warning) so a network problem never blocks the UI.
  *
- * @param {object} result analyzeSession output
+ * @param {object} result analyzeSession output (optionally with .emotion = EmotionSampler.summary())
  * @param {object} cfg { integrations } config
  * @returns {Promise<boolean>} true if a request was sent
  */
 export async function sendToGoogleSheet(result, cfg) {
-  const gs = cfg && cfg.integrations && cfg.integrations.google_sheets;
+  const gs = cfg && cfg.integrations && cfg.integrations.google_sheets
   // Tell the Vue wrapper (if present) so the hub nav can show a status badge.
-  const report = (status) => window.__smileWrapper?.onModuleStatus?.('smilefa', status);
-  if (!gs || !gs.enabled || !gs.webAppUrl) { report('done'); return false; }
+  const report = (status) => window.__smileWrapper?.onModuleStatus?.('smilefa', status)
+  if (!gs || !gs.enabled || !gs.webAppUrl) {
+    report('done')
+    return false
+  }
 
   // Require explicit off-device data-sharing consent (checkbox on the consent
   // screen). Without it we never transmit, even when the integration is enabled.
-  const consented = result && result.meta && result.meta.consentDataShare === true;
+  const consented = result && result.meta && result.meta.consentDataShare === true
   if (!consented) {
-    console.info('[sheets] skipped: participant did not consent to data sharing');
-    report('done');
-    return false;
+    console.info('[sheets] skipped: participant did not consent to data sharing')
+    report('done')
+    return false
   }
 
-  const row = buildRow(result, cfg);
+  const row = buildRow(result, cfg)
+  // FA-1: per-phase expression summary for the separate "Emotions" tab.
+  // The Results tab ignores this key (its header list is unchanged).
+  try {
+    row.emotion_phases = buildEmotionPhases(result.emotion)
+  } catch {
+    row.emotion_phases = []
+  }
   try {
     await fetch(gs.webAppUrl, {
       method: 'POST',
@@ -121,12 +210,12 @@ export async function sendToGoogleSheet(result, cfg) {
       // Apps Script web apps don't send CORS headers; no-cors lets the POST through.
       mode: 'no-cors',
       keepalive: true,
-    });
-    report('sent');
-    return true;
+    })
+    report('sent')
+    return true
   } catch (err) {
-    console.warn('[sheets] failed to send result to Google Sheet', err);
-    report('done');
-    return false;
+    console.warn('[sheets] failed to send result to Google Sheet', err)
+    report('done')
+    return false
   }
 }
