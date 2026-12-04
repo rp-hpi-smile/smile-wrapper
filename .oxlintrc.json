@@ -4,6 +4,11 @@
   "env": {
     "browser": true
   },
+  "ignorePatterns": [
+    "src/modules/summary/*",
+    "!src/modules/summary/app/",
+    "!src/modules/summary/__tests__/"
+  ],
   "categories": {
     "correctness": "error"
   }
