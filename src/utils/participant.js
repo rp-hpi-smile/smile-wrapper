@@ -48,3 +48,25 @@ export function toSmileFaGender(sex) {
     'Prefer not to say': 'prefer_not',
   }[sex]
 }
+
+/**
+ * Participant ID with filename-unsafe characters removed:
+ * \ / : * ? " < > | and control characters (U+0000-U+001F, U+007F).
+ * Falsy input is returned unchanged.
+ */
+export function safeParticipantId(participantId) {
+  if (!participantId) return participantId
+  // oxlint-disable-next-line no-control-regex
+  return String(participantId).replace(/[\\/:*?"<>|\x00-\x1f\x7f]/g, '')
+}
+
+/**
+ * Participant ID shown in the intake header: "<fullName> - DDMMYYYY" using the
+ * local date, or "—" when the name is empty or whitespace-only.
+ */
+export function formatParticipantId(fullName, date = new Date()) {
+  if (!fullName || fullName.trim() === '') return '—'
+  const p = (n) => String(n).padStart(2, '0')
+  const ddmmyyyy = `${p(date.getDate())}${p(date.getMonth() + 1)}${date.getFullYear()}`
+  return `${fullName} - ${ddmmyyyy}`
+}

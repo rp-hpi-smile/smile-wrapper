@@ -1,0 +1,575 @@
+﻿<!DOCTYPE html>
+<html lang="" style="--vueuse-safe-area-top: env(safe-area-inset-top, 0px); --vueuse-safe-area-right: env(safe-area-inset-right, 0px); --vueuse-safe-area-bottom: env(safe-area-inset-bottom, 0px); --vueuse-safe-area-left: env(safe-area-inset-left, 0px);"><head>
+    <script type="module" src="/@id/virtual:vue-devtools-path:overlay.js"></script>
+    <script type="module" src="/@id/virtual:vue-inspector-path:load.js"></script>
+
+    <script type="module">import { injectIntoGlobalHook } from "/@react-refresh";
+injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;</script>
+
+    <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMILE Wrapper App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&amp;family=Exo+2:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="http://localhost:5199/@id/virtual:vue-devtools-path:overlay/devtools-overlay.css"><style type="text/css" data-vite-dev-id="C:/Users/james_ng2/Repositories/smile-wrapper/node_modules/vite-plugin-vue-inspector/src/Overlay.vue?vue&amp;type=style&amp;index=0&amp;scoped=31d1379f&amp;lang.css">
+.vue-inspector-container[data-v-31d1379f] {
+  cursor: pointer;
+  position: fixed;
+  text-align: center;
+  z-index: 2147483647;
+  font-family: Arial, Helvetica, sans-serif;
+}
+.vue-inspector-card[data-v-31d1379f] {
+  font-family: Arial, Helvetica, sans-serif;
+  padding: 5px 8px;
+  border-radius: 4px;
+  text-align: left;
+  color:#e9e9e9;
+  font-size: 14px;
+  background-color:#42b883;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+}
+.vue-inspector-card .tip[data-v-31d1379f] {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.vue-inspector-banner[data-v-31d1379f] {
+  display: none;
+  position: absolute;
+  margin: 0;
+  width: 260px;
+  text-decoration: none;
+}
+.vue-inspector-container:hover .vue-inspector-banner[data-v-31d1379f] {
+  display: block;
+}
+.vue-inspector-container--disabled:hover .vue-inspector-banner[data-v-31d1379f] {
+  display: none;
+}
+.vue-inspector-floats[data-v-31d1379f] {
+  z-index: 2147483647;
+  position: fixed;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.vue-inspector-size-indicator[data-v-31d1379f] {
+  z-index: 2147483646;
+  position: fixed;
+  background-color:#42b88325;
+  border: 1px solid #42b88350;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.vue-inspector-animated[data-v-31d1379f] {
+  transition: all 0.1s ease-in;
+}
+@media (prefers-reduced-motion) {
+.vue-inspector-animated[data-v-31d1379f] {
+    transition: none !important;
+}
+}
+</style><style type="text/css" data-vite-dev-id="C:/Users/james_ng2/Repositories/smile-wrapper/src/assets/main.css">/* color palette from <https://github.com/vuejs/theme> */
+:root {
+  --vt-c-white: #ffffff;
+  --vt-c-white-soft: #f8f8f8;
+  --vt-c-white-mute: #f2f2f2;
+
+  --vt-c-black: #181818;
+  --vt-c-black-soft: #222222;
+  --vt-c-black-mute: #282828;
+
+  --vt-c-indigo: #2c3e50;
+
+  --vt-c-divider-light-1: rgba(60, 60, 60, 0.29);
+  --vt-c-divider-light-2: rgba(60, 60, 60, 0.12);
+  --vt-c-divider-dark-1: rgba(84, 84, 84, 0.65);
+  --vt-c-divider-dark-2: rgba(84, 84, 84, 0.48);
+
+  --vt-c-text-light-1: var(--vt-c-indigo);
+  --vt-c-text-light-2: rgba(60, 60, 60, 0.66);
+  --vt-c-text-dark-1: var(--vt-c-white);
+  --vt-c-text-dark-2: rgba(235, 235, 235, 0.64);
+}
+
+/* semantic color variables for this project */
+:root {
+  --color-background: var(--vt-c-white);
+  --color-background-soft: var(--vt-c-white-soft);
+  --color-background-mute: var(--vt-c-white-mute);
+
+  --color-border: var(--vt-c-divider-light-2);
+  --color-border-hover: var(--vt-c-divider-light-1);
+
+  --color-heading: var(--vt-c-text-light-1);
+  --color-text: var(--vt-c-text-light-1);
+
+  --section-gap: 160px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: var(--vt-c-black);
+    --color-background-soft: var(--vt-c-black-soft);
+    --color-background-mute: var(--vt-c-black-mute);
+
+    --color-border: var(--vt-c-divider-dark-2);
+    --color-border-hover: var(--vt-c-divider-dark-1);
+
+    --color-heading: var(--vt-c-text-dark-1);
+    --color-text: var(--vt-c-text-dark-2);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  font-weight: normal;
+}
+
+body {
+  min-height: 100vh;
+  color: var(--color-text);
+  background: var(--color-background);
+  transition:
+    color 0.5s,
+    background-color 0.5s;
+  line-height: 1.6;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    'Fira Sans',
+    'Droid Sans',
+    'Helvetica Neue',
+    sans-serif;
+  font-size: 15px;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  font-weight: normal;
+}
+
+/* Full-screen views must break out of the constrained #app box */
+#app:has(.login-layout),
+#app:has(.intake-layout),
+#app:has(.layout) {
+  max-width: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  display: block;
+}
+
+a,
+.green {
+  text-decoration: none;
+  color: hsla(160, 100%, 37%, 1);
+  transition: 0.4s;
+  padding: 3px;
+}
+
+@media (hover: hover) {
+  a:hover {
+    background-color: hsla(160, 100%, 37%, 0.2);
+  }
+}
+
+@media (min-width: 1024px) {
+  body {
+    display: flex;
+    place-items: center;
+  }
+
+  #app {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0 2rem;
+  }
+
+  /* Full-screen views: undo body centering and app grid */
+  body:has(.login-layout),
+  body:has(.intake-layout),
+  body:has(.layout) {
+    display: block;
+    place-items: unset;
+  }
+}
+</style><style type="text/css" data-vite-dev-id="C:/Users/james_ng2/Repositories/smile-wrapper/src/components/HelloWorld.vue?vue&amp;type=style&amp;index=0&amp;scoped=e17ea971&amp;lang.css">
+h1[data-v-e17ea971] {
+  font-weight: 500;
+  font-size: 2.6rem;
+  position: relative;
+  top: -10px;
+}
+h3[data-v-e17ea971] {
+  font-size: 1.2rem;
+}
+.greetings h1[data-v-e17ea971],
+.greetings h3[data-v-e17ea971] {
+  text-align: center;
+}
+@media (min-width: 1024px) {
+.greetings h1[data-v-e17ea971],
+  .greetings h3[data-v-e17ea971] {
+    text-align: left;
+}
+}
+</style><style type="text/css" data-vite-dev-id="C:/Users/james_ng2/Repositories/smile-wrapper/src/views/AppView.vue?vue&amp;type=style&amp;index=0&amp;scoped=6fef769f&amp;lang.css">
+header[data-v-6fef769f] {
+  line-height: 1.5;
+  max-height: 100vh;
+}
+.logo[data-v-6fef769f] {
+  display: block;
+  margin: 0 auto 2rem;
+}
+nav[data-v-6fef769f] {
+  width: 100%;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 2rem;
+}
+nav a.router-link-exact-active[data-v-6fef769f] {
+  color: var(--color-text);
+}
+nav a.router-link-exact-active[data-v-6fef769f]:hover {
+  background-color: transparent;
+}
+nav a[data-v-6fef769f] {
+  display: inline-block;
+  padding: 0 1rem;
+  border-left: 1px solid var(--color-border);
+}
+nav a[data-v-6fef769f]:first-of-type {
+  border: 0;
+}
+@media (min-width: 1024px) {
+header[data-v-6fef769f] {
+    display: flex;
+    place-items: center;
+    padding-right: calc(var(--section-gap) / 2);
+}
+.logo[data-v-6fef769f] {
+    margin: 0 2rem 0 0;
+}
+header .wrapper[data-v-6fef769f] {
+    display: flex;
+    place-items: flex-start;
+    flex-wrap: wrap;
+}
+nav[data-v-6fef769f] {
+    text-align: left;
+    margin-left: -1rem;
+    font-size: 1rem;
+
+    padding: 1rem 0;
+    margin-top: 1rem;
+}
+}
+</style><style type="text/css" data-vite-dev-id="C:/Users/james_ng2/Repositories/smile-wrapper/src/views/IntakeView.vue?vue&amp;type=style&amp;index=0&amp;scoped=088bc2bc&amp;lang.css">
+/* ΓöÇΓöÇ TRON / BlazePod theme ΓöÇΓöÇ */
+.intake-layout[data-v-088bc2bc] {
+  min-height: 100vh;
+  padding: 2rem;
+  background: #050810;
+  color: #e8eaf0;
+  font-family: 'Exo 2', sans-serif;
+  /* faint cyan grid */
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.07) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Header */
+.intake-header[data-v-088bc2bc] {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+}
+.photo-placeholder[data-v-088bc2bc] {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  border-radius: 4px;
+  background: #111d35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 229, 255, 0.18);
+}
+.photo-label[data-v-088bc2bc] {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7a99;
+  user-select: none;
+}
+.session-info[data-v-088bc2bc] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.info-row[data-v-088bc2bc] {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.info-label[data-v-088bc2bc] {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7a99;
+  min-width: 110px;
+}
+.info-value[data-v-088bc2bc] {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #00e5ff;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+}
+
+/* Form grid */
+.intake-form[data-v-088bc2bc] {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+.form-grid[data-v-088bc2bc] {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(0, 560px);
+  gap: 2rem;
+  align-items: start;
+  justify-content: center;
+}
+@media (max-width: 1100px) {
+.form-grid[data-v-088bc2bc] {
+    grid-template-columns: minmax(0, 1fr);
+}
+}
+
+/* Safety column */
+.safety-column[data-v-088bc2bc] {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.urgent-warning[data-v-088bc2bc] {
+  flex: 1;
+  max-width: 560px;
+  margin-left: auto;
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 40, 60, 0.12);
+  border: 1px solid #ff2d4a;
+  border-radius: 6px;
+  color: #ffd9de;
+}
+.urgent-warning-icon[data-v-088bc2bc] {
+  font-size: 1.5rem;
+  color: #ff2d4a;
+}
+.urgent-warning-heading[data-v-088bc2bc] {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #ff5c73;
+}
+.urgent-warning-list[data-v-088bc2bc] {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.check-row[data-v-088bc2bc] {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.check-row[data-v-088bc2bc]:last-child {
+  margin-bottom: 0;
+}
+.check-row input[data-v-088bc2bc] {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.2rem;
+  accent-color: #00e5ff;
+}
+.seated-recommendation[data-v-088bc2bc] {
+  margin: 0;
+  color: #6b7a99;
+  font-size: 0.9rem;
+}
+
+/* Fieldset / legend */
+.form-section[data-v-088bc2bc] {
+  background: #0d1526;
+  border: 1px solid rgba(0, 229, 255, 0.18);
+  border-top: 3px solid #ff6b00;
+  border-radius: 6px;
+  padding: 1.25rem 1.5rem;
+  margin: 0;
+  box-shadow:
+    0 0 12px rgba(0, 229, 255, 0.5),
+    0 0 28px rgba(0, 229, 255, 0.2);
+}
+.form-section legend[data-v-088bc2bc] {
+  padding: 0 0.5rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #00e5ff;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+}
+
+/* Fields */
+.field[data-v-088bc2bc] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-bottom: 1.1rem;
+}
+.field[data-v-088bc2bc]:last-child {
+  margin-bottom: 0;
+}
+.field label[data-v-088bc2bc] {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7a99;
+}
+.field input[data-v-088bc2bc],
+.field select[data-v-088bc2bc] {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid rgba(0, 229, 255, 0.18);
+  border-radius: 4px;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 1rem;
+  background: #111d35;
+  color: #e8eaf0;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+  width: 100%;
+  box-sizing: border-box;
+}
+.field input[data-v-088bc2bc]::placeholder {
+  color: #6b7a99;
+}
+.field input[data-v-088bc2bc]:focus,
+.field select[data-v-088bc2bc]:focus {
+  border-color: rgba(0, 229, 255, 0.5);
+  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.25);
+}
+
+/* Select arrow retint */
+.field select[data-v-088bc2bc] {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2300e5ff'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2rem;
+}
+
+/* Select options */
+.field select option[data-v-088bc2bc] {
+  background: #111d35;
+  color: #e8eaf0;
+}
+
+/* Input with unit */
+.input-with-unit[data-v-088bc2bc] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.input-with-unit input[data-v-088bc2bc] {
+  flex: 1;
+}
+.unit[data-v-088bc2bc] {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b7a99;
+  white-space: nowrap;
+}
+
+/* Footer */
+.form-footer[data-v-088bc2bc] {
+  display: flex;
+  justify-content: flex-end;
+}
+.btn-save[data-v-088bc2bc] {
+  padding: 0.75rem 2.5rem;
+  background: #ff6b00;
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    opacity 0.15s;
+  box-shadow:
+    0 0 12px rgba(255, 107, 0, 0.6),
+    0 0 30px rgba(255, 107, 0, 0.25);
+}
+.btn-save[data-v-088bc2bc]:hover:not(:disabled) {
+  box-shadow:
+    0 0 18px rgba(255, 107, 0, 0.8),
+    0 0 40px rgba(255, 107, 0, 0.35);
+}
+.btn-save[data-v-088bc2bc]:focus-visible {
+  outline: 2px solid #ff6b00;
+  outline-offset: 3px;
+}
+.btn-save[data-v-088bc2bc]:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+</style></head>
+  <body>
+    <div id="app" data-v-app=""><main data-v-088bc2bc="" class="intake-layout"><!-- Header --><header data-v-088bc2bc="" class="intake-header"><div data-v-088bc2bc="" class="photo-placeholder" aria-label="Photo placeholder"><span data-v-088bc2bc="" class="photo-label">Photo</span></div><div data-v-088bc2bc="" class="session-info"><div data-v-088bc2bc="" class="info-row"><span data-v-088bc2bc="" class="info-label">Participant ID</span><span data-v-088bc2bc="" class="info-value">ΓÇö</span></div><div data-v-088bc2bc="" class="info-row"><span data-v-088bc2bc="" class="info-label">Session ID</span><span data-v-088bc2bc="" class="info-value">baa81be1c8267baeb5487d834d35ed5e</span></div></div><div data-v-088bc2bc="" class="urgent-warning" role="alert" aria-live="assertive"><span data-v-088bc2bc="" class="urgent-warning-icon" aria-hidden="true">ΓÜá</span><div data-v-088bc2bc=""><strong data-v-088bc2bc="" class="urgent-warning-heading">STOP immediately and seek emergency medical attention if you experience:</strong><ul data-v-088bc2bc="" class="urgent-warning-list"><li data-v-088bc2bc="">Sudden weakness or numbness on one side</li><li data-v-088bc2bc="">Difficulty speaking or understanding speech</li><li data-v-088bc2bc="">Sudden severe headache</li><li data-v-088bc2bc="">Sudden vision problems</li><li data-v-088bc2bc="">Loss of balance or coordination</li></ul></div></div></header><!-- Two-column form --><form data-v-088bc2bc="" class="intake-form" novalidate=""><div data-v-088bc2bc="" class="form-grid"><!-- Left column: Demographics --><fieldset data-v-088bc2bc="" class="form-section"><legend data-v-088bc2bc="">Demographics</legend><div data-v-088bc2bc="" class="field"><label data-v-088bc2bc="" for="full_name">Full Name</label><input data-v-088bc2bc="" id="full_name" type="text" autocomplete="name"></div><div data-v-088bc2bc="" class="field"><label data-v-088bc2bc="" for="age">Age</label><input data-v-088bc2bc="" id="age" type="number" min="0" max="120"></div><div data-v-088bc2bc="" class="field"><label data-v-088bc2bc="" for="sex">Sex</label><select data-v-088bc2bc="" id="sex"><option value="" disabled="" data-v-inspector="src/views/IntakeView.vue:115:15" data-v-088bc2bc="">SelectΓÇª</option><option value="Male" data-v-inspector="src/views/IntakeView.vue:116:15" data-v-088bc2bc="">Male</option><option value="Female" data-v-inspector="src/views/IntakeView.vue:117:15" data-v-088bc2bc="">Female</option><option value="Other" data-v-inspector="src/views/IntakeView.vue:118:15" data-v-088bc2bc="">Other</option><option value="Prefer not to say" data-v-inspector="src/views/IntakeView.vue:119:15" data-v-088bc2bc="">Prefer not to say</option></select></div></fieldset><!-- Right column: Safety confirmation --><div data-v-088bc2bc="" class="safety-column"><fieldset data-v-088bc2bc="" class="form-section"><legend data-v-088bc2bc="">Safety Checklist</legend><label data-v-088bc2bc="" class="check-row"><input data-v-088bc2bc="" type="checkbox"><span data-v-088bc2bc="">I can safely sit or stand for the duration of the test</span></label><label data-v-088bc2bc="" class="check-row"><input data-v-088bc2bc="" type="checkbox"><span data-v-088bc2bc="">I have clear space around me</span></label><label data-v-088bc2bc="" class="check-row"><input data-v-088bc2bc="" type="checkbox"><span data-v-088bc2bc="">My device is securely placed on a stable surface</span></label><label data-v-088bc2bc="" class="check-row"><input data-v-088bc2bc="" type="checkbox"><span data-v-088bc2bc="">I am not experiencing pain when raising my arms</span></label><label data-v-088bc2bc="" class="check-row"><input data-v-088bc2bc="" type="checkbox"><span data-v-088bc2bc="">I understand to stop if feeling unwell, dizzy, unstable, or uncomfortable</span></label></fieldset><p data-v-088bc2bc="" class="seated-recommendation"> We recommend performing this test while seated if you are uncertain about your balance. </p></div></div><!-- Footer --><footer data-v-088bc2bc="" class="form-footer"><button data-v-088bc2bc="" type="submit" class="btn-save" disabled="">Save</button></footer></form></main></div>
+    <script type="module" src="/src/main.js"></script>
+  
+
+<script src="http://localhost:5199/@id/virtual:vue-devtools-path:overlay/devtools-overlay.mjs" type="module"></script><div id="vue-inspector-container" data-v-app=""><div data-v-31d1379f="" data-v-inspector-ignore="true"><!--v-if--><!-- Overlay --><!--v-if--></div></div><div id="__vue-devtools-container__" data-v-inspector-ignore="true" data-v-app=""><div data-v-381d7971="" class="vue-devtools__anchor light" style="left: 683px; top: 2576px; --vue-devtools-widget-bg: #ffffff; --vue-devtools-widget-fg: #111; --vue-devtools-widget-border: #efefef; --vue-devtools-widget-shadow: rgba(128,128,128,0.1);"><div data-v-381d7971="" class="vue-devtools__anchor--glowing" style=""></div><div data-v-381d7971="" class="vue-devtools__panel" style="transform: translate(-50%, -50%);"><div data-v-381d7971="" class="vue-devtools__anchor-btn panel-entry-btn" title="Toggle Vue DevTools" aria-label="Toggle devtools panel" style="filter: saturate(0);"><svg data-v-381d7971="" viewBox="0 0 256 198" fill="none" xmlns="http://www.w3.org/2000/svg"><path data-v-381d7971="" fill="#41B883" d="M204.8 0H256L128 220.8L0 0h97.92L128 51.2L157.44 0h47.36Z"></path><path data-v-381d7971="" fill="#41B883" d="m0 0l128 220.8L256 0h-51.2L128 132.48L50.56 0H0Z"></path><path data-v-381d7971="" fill="#35495E" d="M50.56 0L128 133.12L204.8 0h-47.36L128 51.2L97.92 0H50.56Z"></path></svg></div><div data-v-381d7971="" class="vue-devtools__panel-content vue-devtools__panel-divider"></div><div data-v-381d7971="" class="vue-devtools__anchor-btn vue-devtools__panel-content vue-devtools__inspector-button" title="Toggle Component Inspector"><svg data-v-381d7971="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="height: 1.1em; width: 1.1em; opacity: 0.5;"><g data-v-381d7971="" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle data-v-381d7971="" cx="12" cy="12" r=".5" fill="currentColor"></circle><path data-v-381d7971="" d="M5 12a7 7 0 1 0 14 0a7 7 0 1 0-14 0m7-9v2m-9 7h2m7 7v2m7-9h2"></path></g></svg></div></div><div data-v-399f5059="" data-v-381d7971="" class="vue-devtools-frame" style="z-index: -1; pointer-events: auto; width: min(80vw, -48px + 100vw); height: min(60vh, -48px + 100vh); left: 0px; transform: translate(-50%, 0px); bottom: 0px; display: none;"><div data-v-399f5059="" class="vue-devtools-resize vue-devtools-resize--horizontal" style="top: 0px;"></div><div data-v-399f5059="" class="vue-devtools-resize vue-devtools-resize--horizontal" style="bottom: 0px; display: none;"></div><div data-v-399f5059="" class="vue-devtools-resize vue-devtools-resize--vertical" style="left: 0px;"></div><div data-v-399f5059="" class="vue-devtools-resize vue-devtools-resize--vertical" style="right: 0px;"></div><div data-v-399f5059="" class="vue-devtools-resize vue-devtools-resize-corner" style="top: 0px; left: 0px; cursor: nwse-resize;"></div><div data-v-399f5059="" class="vue-devtools-resize vue-devtools-resize-corner" style="top: 0px; right: 0px; cursor: nesw-resize;"></div><div data-v-399f5059="" class="vue-devtools-resize vue-devtools-resize-corner" style="bottom: 0px; left: 0px; cursor: nesw-resize; display: none;"></div><div data-v-399f5059="" class="vue-devtools-resize vue-devtools-resize-corner" style="bottom: 0px; right: 0px; cursor: nwse-resize; display: none;"></div></div></div></div></body></html>

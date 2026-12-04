@@ -1,0 +1,144 @@
+{
+  "pbtResults": {
+    "2. Write preservation property tests (BEFORE implementing fix)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796370975468
+    },
+    "3.2 Verify bug condition exploration test now passes": {
+      "status": "passed",
+      "lastRunTimestamp": 1796371050931
+    },
+    "3.3 Verify preservation tests still pass": {
+      "status": "passed",
+      "lastRunTimestamp": 1796371148847
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test": [
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370753484
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370761217
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370897430
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370753672
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370903500
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370987430
+      }
+    ],
+    "3.1 Implement the fix": [
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370754104
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370990803
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371012766
+      }
+    ],
+    "3.2 Verify bug condition exploration test now passes": [
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370754309
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371016618
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371059850
+      }
+    ],
+    "3.3 Verify preservation tests still pass": [
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370754548
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371062948
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371158541
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796370754750
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371161794
+      },
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371260020
+      }
+    ],
+    "3. Fix for Speech Participant code pre-filled from participant_id instead of full_name": [
+      {
+        "executionId": "1eefb4e0-f257-42c0-b0ec-c198291b132d",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371158708
+      }
+    ],
+    "5. Treat whitespace-only full_name as empty": [
+      {
+        "executionId": "baaf0da7-6d2c-4f5b-89e8-24fdc81eeeab",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371383065
+      },
+      {
+        "executionId": "baaf0da7-6d2c-4f5b-89e8-24fdc81eeeab",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371386287
+      },
+      {
+        "executionId": "baaf0da7-6d2c-4f5b-89e8-24fdc81eeeab",
+        "chatSessionId": "sess_743ab27c-7ed8-4d09-9134-63665d19d388",
+        "timestamp": 1796371467669
+      }
+    ]
+  }
+}

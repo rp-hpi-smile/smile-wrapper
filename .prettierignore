@@ -1,0 +1,5 @@
+# Upstream fork of SMILE-CombinedReport: keep byte-identical to upstream (data/**, config/**)
+# so changes can be diffed and landed upstream first. Only wrapper-owned files are formatted.
+src/modules/summary/*
+!src/modules/summary/app/
+!src/modules/summary/__tests__/

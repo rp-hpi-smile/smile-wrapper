@@ -1,18 +1,28 @@
 <script setup>
-import { reactive, computed, watch } from 'vue'
+import { reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSessionStore } from '../stores/session.js'
-import { useRandomIntake } from '../composables/useRandomIntake.js'
+import { md5 } from '../utils/md5.js'
+import { formatParticipantId } from '../utils/participant.js'
+
+// Session_ID seed is a timestamp plus randomness only; never participant-identifying data.
+function generateSessionId() {
+  return md5(Date.now() + ':' + Math.random().toString(36).slice(2))
+}
+
+// Generated once per load; plain const so it never changes while the view is mounted.
+const sessionId = generateSessionId()
 
 const router = useRouter()
 const sessionStore = useSessionStore()
-const { generateRandomData } = useRandomIntake()
 
 const form = reactive({
   full_name: '',
   age: '',
   sex: '',
 })
+
+const participantId = computed(() => formatParticipantId(form.full_name))
 
 const SAFETY_ITEMS = [
   { id: 'safe-sit-stand', label: 'I can safely sit or stand for the duration of the test' },
@@ -34,23 +44,15 @@ const isFormComplete = computed(
   () => Object.values(form).every((v) => String(v).trim() !== '') && allConfirmed.value,
 )
 
-let dataGenerated = false
-
-watch(
-  [() => sessionStore.participant_id, () => sessionStore.session_id],
-  ([pid, sid]) => {
-    if (pid && sid && !dataGenerated) {
-      const data = generateRandomData()
-      Object.assign(form, data)
-      dataGenerated = true
-    }
-  },
-  { immediate: true },
-)
-
 function handleSave() {
   if (!isFormComplete.value) return
-  sessionStore.setIntake(form)
+  sessionStore.setIntake({
+    participant_id: participantId.value,
+    session_id: sessionId,
+    full_name: form.full_name,
+    age: form.age,
+    sex: form.sex,
+  })
   router.push({ name: 'hub' })
 }
 </script>
@@ -65,11 +67,11 @@ function handleSave() {
       <div class="session-info">
         <div class="info-row">
           <span class="info-label">Participant ID</span>
-          <span class="info-value">{{ sessionStore.participant_id || '—' }}</span>
+          <span class="info-value">{{ participantId }}</span>
         </div>
         <div class="info-row">
           <span class="info-label">Session ID</span>
-          <span class="info-value">{{ sessionStore.session_id || '—' }}</span>
+          <span class="info-value">{{ sessionId }}</span>
         </div>
       </div>
 
