@@ -85,11 +85,12 @@ describe('Property 2: matching case selection', () => {
    */
   it('renders all panels for the matching case, otherwise only a not-found message', async () => {
     await fc.assert(
-      fc.asyncProperty(scenario, async ({ cases, other, sep: s, pick }) => {
+      fc.asyncProperty(scenario, fc.boolean(), async ({ cases, other, sep: s, pick }, lower) => {
         pipeline.cases = cases.map((c) => ({ combinedId: c.id }))
         const target = pick >= 0 ? cases[pick] : other
         const matches = cases.some((c) => c.id === target.id)
-        const participantId = `${target.name}${s}${target.date}`
+        // Intake names are typed in any case; sheet-derived case IDs are uppercase.
+        const participantId = `${lower ? target.name.toLowerCase() : target.name}${s}${target.date}`
 
         const el = document.createElement('div')
         await init(el, { participantId })

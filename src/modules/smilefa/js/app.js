@@ -9,7 +9,7 @@
 
 import { state, showScreen, setParticipant } from './state.js'
 import { initI18n, t, getLang, applyTranslations } from './i18n.js'
-import { setVoiceLang, setVoiceEnabled, speak } from './voice.js'
+import { setVoiceLang, setVoiceEnabled, speak, unlockVoice } from './voice.js'
 import { loadConfigs } from './config.js'
 import { initWelcome } from './ui/welcome.js'
 import { SetupController } from './ui/setup.js'
@@ -108,6 +108,7 @@ export { setParticipant }
 
 /* ---- S2 setup --------------------------------------------------------- */
 async function startSetup() {
+  unlockVoice() // must run synchronously inside the tap handler for iOS
   const video = document.getElementById('setup-video')
   if (!ctx.cfg) {
     showCameraError(new Error('Config not loaded — cannot start setup.'))

@@ -299,6 +299,14 @@ export async function render(root){
       ' \u2014 talkers converge on a rate they have just heard, and rate entrainment contaminates the speaking-rate and articulation-rate markers. Playback counts are written into the export.'));
   }
 
+  // Plain-language hints for SpeechRecognition error codes (iPad needs Dictation on).
+  function asrHint(code){
+    if(code === 'service-not-allowed' || code === 'not-allowed') return ' \u2014 allow Speech Recognition for this site; on iPad also enable Settings \u203a General \u203a Keyboard \u203a Dictation';
+    if(code === 'network') return ' \u2014 the recogniser needs network access';
+    if(code === 'audio-capture') return ' \u2014 the microphone is busy or unavailable to the recogniser';
+    return '';
+  }
+
   function paintTxMeta(){
     const l = L();
     const meta = document.getElementById('txMeta');
@@ -366,7 +374,8 @@ export async function render(root){
     activeTask = t.id;
     startRecording(t.id);
     interimText[t.id] = '';
-    startASR(state.lang, t.id, (fin, intr) => { interimText[t.id] = intr; paintTranscript(); });
+    startASR(state.lang, t.id, (fin, intr) => { interimText[t.id] = intr; paintTranscript(); },
+      (code) => { const m = document.getElementById('txMeta'); if(m) m.textContent = 'recogniser error: ' + code + asrHint(code); });
     announce(taskName(t, L()) + ' recording started');
     paintTasks();
     runTimer(t);

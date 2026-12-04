@@ -11,6 +11,9 @@
 const BCP47 = { en: 'en-US', zh: 'zh-CN', ms: 'ms-MY', ta: 'ta-IN' };
 
 let enabled = true;
+let unlocked = false;
+/** Keep a reference so iOS does not garbage-collect the utterance before it ends. */
+let current = null;
 let lang = 'en';
 /** @type {SpeechSynthesisVoice[]} */
 let voices = [];
@@ -55,19 +58,40 @@ export function speak(text) {
   if (!enabled || !isSupported() || !text) return Promise.resolve();
   return new Promise((resolve) => {
     try {
-      window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending) synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
+      current = u;
       u.lang = BCP47[lang] || 'en-US';
       const v = pickVoice();
       if (v) u.voice = v;
       u.rate = 0.98;
       u.onend = () => resolve();
       u.onerror = () => resolve();
-      window.speechSynthesis.speak(u);
+      if (synth.paused) synth.resume();
+      synth.speak(u);
     } catch {
       resolve();
     }
   });
+}
+
+/**
+ * iOS/iPadOS Safari only allows speechSynthesis after a speak() call made
+ * inside a user gesture. Call this synchronously from a tap/click handler
+ * (e.g. the Begin button) so later prompts, issued after async camera/model
+ * setup, are audible.
+ */
+export function unlockVoice() {
+  if (!isSupported() || unlocked) return;
+  try {
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    window.speechSynthesis.speak(u);
+    unlocked = true;
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Stop any current speech. */

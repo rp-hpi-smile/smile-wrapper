@@ -71,34 +71,91 @@ function speakFallback(lang, text, code, rate, onChange){
 /* ---- live transcription --------------------------------------------- */
 export const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let asr = null;
+let asrSession = null;   // { taskId, committed, interim, active, onUpdate, onError, restarts }
 
-/* onUpdate(finalText, interimText) fires as results stream. Uses interim
-   results so the operator can see the recogniser is working live. */
-export function startASR(lang, taskId, onUpdate){
-  const L = SCRIPTS[lang];
-  if(!SR || taskId === 'vowel' || !L.asr) return false;
-  try {
-    asr = new SR();
-    asr.continuous = true;
-    asr.interimResults = true;
-    asr.lang = L.asr;
-    let finalText = '';
-    asr.onresult = (e) => {
-      let interim = '';
-      for(let i=e.resultIndex;i<e.results.length;i++){
-        const r = e.results[i];
-        if(r.isFinal) finalText += r[0].transcript + ' ';
-        else interim += r[0].transcript;
-      }
-      state.tx[taskId] = finalText.trim();
-      if(onUpdate) onUpdate(finalText.trim(), interim.trim());
-    };
-    asr.onerror = () => {};
-    asr.start();
-    return true;
-  } catch(e){ asr = null; return false; }
+/* Rebuild text from the WHOLE result list on every event rather than
+   appending from resultIndex: iOS/iPadOS Safari re-delivers earlier results
+   (resultIndex 0) and often never marks them isFinal until the session ends,
+   so the append-only approach duplicated text or captured nothing. */
+function resultText(results){
+  let fin = '', interim = '';
+  for(let i=0;i<results.length;i++){
+    const r = results[i];
+    const s = r[0] ? r[0].transcript : '';
+    if(r.isFinal) fin += s + ' '; else interim += s + ' ';
+  }
+  return { fin: fin.trim(), interim: interim.trim() };
 }
 
+function joinText(a, b){ return [a, b].filter(Boolean).join(' ').trim(); }
+
+function publish(s){
+  // Interim words are shown live via onUpdate and folded into the stored
+  // transcript in onend (iOS may never flag them isFinal).
+  state.tx[s.taskId] = joinText(s.committed, s.pendingFinal);
+  if(s.onUpdate) s.onUpdate(joinText(s.committed, s.pendingFinal), s.interim);
+}
+
+function launch(s){
+  const rec = new SR();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.lang = s.lang;
+  rec.onresult = (e) => {
+    const { fin, interim } = resultText(e.results);
+    s.pendingFinal = fin; s.interim = interim;
+    publish(s);
+  };
+  rec.onerror = (e) => {
+    const code = e && e.error ? e.error : 'error';
+    // 'no-speech' / 'aborted' are routine; anything else is worth showing.
+    if(code !== 'no-speech' && code !== 'aborted'){
+      s.lastError = code;
+      if(s.onError) s.onError(code);
+    }
+    if(code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture') s.fatal = true;
+  };
+  rec.onend = () => {
+    // Fold this recogniser session's words into the committed transcript.
+    s.committed = joinText(s.committed, s.pendingFinal || s.interim);
+    s.pendingFinal = ''; s.interim = '';
+    publish(s);
+    if(asr === rec) asr = null;
+    // Safari (and Chrome) end continuous sessions on silence/timeouts:
+    // restart while the task is still recording.
+    if(s.active && !s.fatal && s.restarts < 20){
+      s.restarts++;
+      try { asr = launch(s); } catch(err){ asr = null; }
+    }
+  };
+  rec.start();
+  return rec;
+}
+
+/* onUpdate(finalText, interimText) fires as results stream. Uses interim
+   results so the operator can see the recogniser is working live.
+   onError(code) fires for non-routine recogniser errors. */
+export function startASR(lang, taskId, onUpdate, onError){
+  const L = SCRIPTS[lang];
+  if(!SR || taskId === 'vowel' || !L || !L.asr) return false;
+  stopASR();
+  const s = { taskId, lang: L.asr, committed: '', pendingFinal: '', interim: '',
+              active: true, fatal: false, restarts: 0, onUpdate, onError, lastError: null };
+  asrSession = s;
+  try {
+    asr = launch(s);
+    return true;
+  } catch(e){
+    asr = null; asrSession = null;
+    if(onError) onError(e && e.name ? e.name : 'start-failed');
+    return false;
+  }
+}
+
+/* Stop listening. The recogniser may still deliver its last (final) result
+   after stop(); onresult/onend keep writing to state.tx for that task. */
 export function stopASR(){
+  if(asrSession) asrSession.active = false;
+  asrSession = null;
   if(asr){ try { asr.stop(); } catch(e){} asr = null; }
 }
