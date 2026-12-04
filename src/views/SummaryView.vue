@@ -8,19 +8,28 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useRouter } from 'vue-router'
 // Loaded as text and attached only while this view is mounted, so the report's
 // global rules don't leak into the rest of the app.
+// css/print.css is not attached: it styles upstream's print.html, and its unscoped
+// body rule (white background, near-black text) hides text on the dark dashboard.
 import appCss from '@/modules/summary/css/app.css?inline'
-import printCss from '@/modules/summary/css/print.css?inline'
 import { fontFacesCss } from '@/modules/summary/app/fontFaces.js'
 import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useSessionStore } from '@/stores/session.js'
 
 const sessionStore = useSessionStore()
 const { participant_id } = storeToRefs(sessionStore)
+const router = useRouter()
+
+// Leave first so the report unmounts (and destroy() runs) before the store is cleared.
+async function newParticipant() {
+  await router.push({ name: 'intake' })
+  sessionStore.reset()
+}
 
 // Attach during setup so the styles are present for the first render.
-const detachStyles = attachViewStyles([appCss, printCss, fontFacesCss], 'summary')
+const detachStyles = attachViewStyles([appCss, fontFacesCss], 'summary')
 onUnmounted(detachStyles)
 
 const mount = ref(null)
@@ -35,7 +44,10 @@ onMounted(async () => {
   // User may have navigated away while the module was loading.
   if (disposed || !mount.value) return
   summary = mod
-  summary.init(mount.value, { participantId: participant_id.value })
+  summary.init(mount.value, {
+    participantId: participant_id.value,
+    onNewParticipant: newParticipant,
+  })
 })
 
 onBeforeUnmount(() => {

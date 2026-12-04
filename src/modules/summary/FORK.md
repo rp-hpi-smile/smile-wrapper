@@ -14,7 +14,7 @@ Read when syncing or comparing `src/modules/summary` with the separate SMILE-Com
 - `js/export/pdf/**`
 - `config/**`
 - `vendor/**`, including `papaparse.min.js`, which is retained because the default gviz source reads `window.Papa`
-- `css/print.css`, `css/tokens.css`
+- `css/print.css`, `css/tokens.css`. `print.css` is kept for parity but `SummaryView.vue` does not attach it: it styles upstream's `print.html`, and its unscoped `body` rule (white background, `#111` text) hides text on the dark dashboard.
 - `css/app.css`, with its `@import url('fonts.css')` line removed
 
 ## Excluded or removed

@@ -1,4 +1,4 @@
-/** Summary module entry: init(mountEl, { participantId }) renders one case; destroy() tears it down. */
+/** Summary module entry: init(mountEl, { participantId, onNewParticipant }) renders one case; destroy() tears it down. */
 import { h, replace } from '../util/dom.js'
 import { setTimeZone } from '../util/time.js'
 import { loadConfig } from '../config.js'
@@ -19,17 +19,70 @@ import { normalizeCaseId } from './caseId.js'
 let root = null // current mount element
 let token = 0 // invalidates in-flight init calls after destroy()/re-init
 
+const BAR_HEIGHT = 64 // px; the spacer below the report keeps the last panel clear of the fixed bar
+
+let onNewParticipant = null // host callback (SummaryView resets the session and routes to intake)
+
+/**
+ * Fixed overlay bar at the bottom of the screen holding the report actions.
+ * @param {HTMLElement|null} pdfBtn omitted when there is no report to export
+ * @returns {HTMLElement[]} the bar plus a spacer that reserves its height in the page flow
+ */
+function actionBar(pdfBtn) {
+  let newBtn = null
+  if (onNewParticipant) {
+    const cb = onNewParticipant
+    newBtn = h(
+      'button',
+      { class: 'btn', id: 'newParticipantBtn', type: 'button' },
+      'New Participant',
+    )
+    newBtn.addEventListener('click', () => cb())
+  }
+  const bar = h(
+    'div',
+    {
+      class: 'summary-action-bar',
+      role: 'toolbar',
+      'aria-label': 'Report actions',
+      style: {
+        position: 'fixed',
+        left: '0',
+        right: '0',
+        bottom: '0',
+        zIndex: '50',
+        display: 'flex',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+        gap: '12px',
+        height: `${BAR_HEIGHT}px`,
+        padding: '0 16px',
+        background: 'rgba(5, 8, 16, 0.92)',
+        borderTop: '1px solid var(--hairline)',
+        backdropFilter: 'blur(6px)',
+      },
+    },
+    pdfBtn,
+    newBtn,
+  )
+  const spacer = h('div', { 'aria-hidden': 'true', style: { height: `${BAR_HEIGHT + 12}px` } })
+  return [spacer, bar]
+}
+
 function showError(el, msg) {
-  replace(el, h('div', { class: 'card warnbar', role: 'alert' }, msg))
+  replace(el, h('div', { class: 'card warnbar', role: 'alert' }, msg), ...actionBar(null))
 }
 
 /**
  * Render the report for one participant into mountEl.
- * @param {HTMLElement} mountEl @param {{participantId:string}} opts
+ * @param {HTMLElement} mountEl
+ * @param {{participantId:string, onNewParticipant?:() => void}} opts
+ *   onNewParticipant: when given, a "New Participant" button in the action bar calls it
  */
-export async function init(mountEl, { participantId } = {}) {
+export async function init(mountEl, { participantId, onNewParticipant: onNew } = {}) {
   const my = ++token
   root = mountEl
+  onNewParticipant = typeof onNew === 'function' ? onNew : null
   setToastMount(mountEl)
   const stale = () => my !== token || root !== mountEl
   try {
@@ -56,6 +109,7 @@ export async function init(mountEl, { participantId } = {}) {
       replace(
         mountEl,
         h('div', { class: 'card warnbar', role: 'alert' }, `No report found for ${participantId}`),
+        ...actionBar(null),
       )
       return
     }
@@ -79,14 +133,7 @@ export async function init(mountEl, { participantId } = {}) {
         pdfBtn.textContent = label
       }
     })
-    const toolbar = h(
-      'div',
-      {
-        class: 'pdf-toolbar',
-        style: { display: 'flex', justifyContent: 'flex-end', marginBottom: '12px' },
-      },
-      pdfBtn,
-    )
+    const bar = actionBar(pdfBtn)
     const render = () => {
       destroyCharts()
       const exp = (t) => ({
@@ -105,13 +152,13 @@ export async function init(mountEl, { participantId } = {}) {
       ]
       replace(
         mountEl,
-        toolbar,
         renderIdentity(c, C),
         renderStrip(c, C, (t) => {
           const el = mountEl.querySelector(`#panel-${t}`)
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
         }),
         h('div', { class: 'grid2' }, panels),
+        ...bar,
       )
     }
     let expanded = null
@@ -131,5 +178,6 @@ export function destroy() {
   clearToastHost()
   if (root) root.replaceChildren()
   root = null
+  onNewParticipant = null
   setState({ config: null, dataset: null, caseId: null, loading: false, expanded: null })
 }

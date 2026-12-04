@@ -110,6 +110,24 @@ describe('module error paths and hash behavior', () => {
     await vi.waitFor(() => expect(ctl.pdfCalls).toBe(2))
   })
 
+  it('action bar shows PDF then New Participant, and New Participant calls the host callback', async () => {
+    const onNewParticipant = vi.fn()
+    await init(mountEl, { participantId: PID, onNewParticipant })
+    const bar = mountEl.querySelector('.summary-action-bar')
+    expect([...bar.querySelectorAll('button')].map((b) => b.id)).toEqual([
+      'pdfBtn',
+      'newParticipantBtn',
+    ])
+    bar.querySelector('#newParticipantBtn').click()
+    expect(onNewParticipant).toHaveBeenCalledTimes(1)
+  })
+
+  it('not-found state keeps New Participant but has no PDF button', async () => {
+    await init(mountEl, { participantId: 'NOBODY-01012026', onNewParticipant: () => {} })
+    expect(mountEl.querySelector('#pdfBtn')).toBeNull()
+    expect(mountEl.querySelector('#newParticipantBtn')).toBeTruthy()
+  })
+
   // Feature: summary-combined-report-import, Property 10
   /** **Validates: Requirements 7.3, 7.4** */
   it('leaves location.hash unchanged and adds no hashchange listener', async () => {

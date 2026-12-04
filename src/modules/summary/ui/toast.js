@@ -24,7 +24,8 @@ export function clearToastHost() {
 export function toast(msg, kind = 'info', ms = 4500) {
   if (!mountEl) return
   if (!toastHost || !mountEl.contains(toastHost)) {
-    toastHost = h('div', { id: 'toasts', 'aria-live': 'polite' })
+    // Sit above the fixed action bar (64px) that app/main.js renders at the bottom of the screen.
+    toastHost = h('div', { id: 'toasts', 'aria-live': 'polite', style: { bottom: '80px' } })
     mountEl.appendChild(toastHost)
   }
   const host = toastHost

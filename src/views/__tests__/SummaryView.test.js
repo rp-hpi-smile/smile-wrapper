@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
+import { createRouter, createMemoryHistory } from 'vue-router'
 
 const { init, destroy, loaded } = vi.hoisted(() => ({
   init: vi.fn(),
@@ -18,11 +19,22 @@ import { useSessionStore } from '@/stores/session.js'
 
 const styleTags = () => document.head.querySelectorAll('style[data-view-style="summary"]')
 
-function mountView(participantId) {
+function makeRouter() {
+  const Blank = { template: '<div />' }
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/', name: 'intake', component: Blank },
+      { path: '/summary', name: 'summary', component: Blank },
+    ],
+  })
+}
+
+function mountView(participantId, router = makeRouter()) {
   const pinia = createPinia()
   setActivePinia(pinia)
   useSessionStore().participant_id = participantId
-  return mount(SummaryView, { global: { plugins: [pinia] }, attachTo: document.body })
+  return mount(SummaryView, { global: { plugins: [pinia, router] }, attachTo: document.body })
 }
 
 describe('SummaryView', () => {
@@ -55,11 +67,38 @@ describe('SummaryView', () => {
     const wrapper = mountView('P001')
     await flushPromises()
     expect(init).toHaveBeenCalledTimes(1)
-    expect(init).toHaveBeenCalledWith(wrapper.find('#summary-app').element, {
-      participantId: 'P001',
-    })
+    expect(init).toHaveBeenCalledWith(
+      wrapper.find('#summary-app').element,
+      expect.objectContaining({ participantId: 'P001', onNewParticipant: expect.any(Function) }),
+    )
     wrapper.unmount()
     expect(destroy).toHaveBeenCalledTimes(1)
+  })
+
+  it('New Participant routes to intake and resets the session store without reloading', async () => {
+    const router = makeRouter()
+    await router.push({ name: 'summary' })
+    const wrapper = mountView('P001', router)
+    await flushPromises()
+    const store = useSessionStore()
+    store.setIntake({
+      participant_id: 'P001',
+      session_id: 'S1',
+      full_name: 'A',
+      age: '70',
+      sex: 'f',
+    })
+    store.setModuleStatus('plr', 'done')
+
+    const { onNewParticipant } = init.mock.calls[0][1]
+    await onNewParticipant()
+
+    expect(router.currentRoute.value.name).toBe('intake')
+    expect(store.participant_id).toBe('')
+    expect(store.session_id).toBe('')
+    expect(store.full_name).toBe('')
+    expect(store.moduleStatus.plr).toBe('idle')
+    wrapper.unmount()
   })
 
   it('skips init when unmounted before the dynamic import resolves (Req 3.5)', async () => {

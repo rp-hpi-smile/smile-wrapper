@@ -34,6 +34,16 @@ export const useSessionStore = defineStore('session', () => {
     sex.value = s
   }
 
+  /** Clear the current participant so the next intake starts blank. */
+  function reset() {
+    participant_id.value = ''
+    session_id.value = ''
+    full_name.value = ''
+    age.value = ''
+    sex.value = ''
+    moduleStatus.value = newModuleStatus()
+  }
+
   return {
     participant_id,
     session_id,
@@ -44,5 +54,6 @@ export const useSessionStore = defineStore('session', () => {
     setModuleStatus,
     setSession,
     setIntake,
+    reset,
   }
 })

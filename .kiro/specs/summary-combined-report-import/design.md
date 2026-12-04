@@ -15,7 +15,7 @@ The two structural problems to solve are:
 src/views/SummaryView.vue
   ├─ reads participant_id from useSessionStore()
   ├─ dynamic import('@/modules/summary/app/main.js')
-  ├─ attachViewStyles([...css], 'summary')   // app.css (fonts @import removed), print.css, fontFacesCss
+  ├─ attachViewStyles([...css], 'summary')   // app.css (fonts @import removed), fontFacesCss; print.css is not attached
   └─ main.init(mountEl, { participantId }) / main.destroy()
 
 src/modules/summary/
@@ -39,7 +39,10 @@ src/modules/summary/
   ├─ config/                 (copied unchanged: app.config.json, aliases.json, references.json,
   │                            sources.json, status-rules.json, talking-points.json, reference/*.json)
   ├─ css/                    (copied unchanged: app.css (one line removed), print.css, tokens.css;
-  │                            fonts.css is deleted — replaced by app/fontFaces.js)
+  │                            fonts.css is deleted — replaced by app/fontFaces.js;
+  │                            print.css is kept for upstream parity but not attached, because it
+  │                            styles upstream's print.html and its unscoped body rule (white
+  │                            background, #111 text) hides text on the dark dashboard)
   └─ vendor/                 (copied unchanged: chart.umd.js, chartjs-plugin-annotation.min.js,
                                jspdf.umd.min.js, jspdf.plugin.autotable.min.js, papaparse.min.js,
                                fonts/*.woff2; papaparse.min.js is retained because the default gviz
@@ -65,6 +68,7 @@ Replaces `js/main.js` and removes the `js/router.js` import. Responsibilities:
   - If no case matches, renders the "no report found" message (Requirement 2.5).
   - If a case matches, renders identity + status strip + four panels into `mountEl` (Requirement 5.1), reusing `renderIdentity`, `renderStrip`, `renderFA`, `renderSP`, `renderPLR`, `renderPD` unchanged.
   - Renders a PDF export button bound to an adapted `exportPdf()` (see PDF Export below).
+  - Places the PDF button in a fixed action bar at the bottom of the screen, rendered inside `mountEl`, with a "New Participant" button to its right. `init` takes an optional `onNewParticipant` callback; the button is rendered only when one is given. `SummaryView.vue` passes a callback that routes to `intake` and then calls the session store's `reset()`, so there is no page reload. Routing first lets the view unmount and `destroy()` run before the store is cleared. The "no report found" and error states show the same bar with only "New Participant". A spacer after the report reserves the bar's height, and the toast host sits above the bar.
   - Tracks every chart via the existing `track()`/`destroyCharts()` in `ui/panelCommon.js` (unchanged) so `destroy()` can dispose them.
   - Tracks any `document.addEventListener` calls it adds itself (none are needed once the picker's global click listener and the router's `hashchange` listener are dropped) so `destroy()` has nothing extra to remove.
 
@@ -221,7 +225,7 @@ Design:
 
 - **Vendor fonts**: `css/fonts.css`'s `url('../vendor/fonts/Orbitron-400.woff2')` is relative to the CSS file's own location when the CSS is served as a normal stylesheet link. The Summary_Module instead imports `css/*.css` with `?inline` (Requirement 4.1) and injects the text into a `<style>` tag (per `attachViewStyles`), which strips the file's original location context — relative `url()` values inside `?inline` CSS are **not** rewritten by Vite, because `?inline` returns the raw CSS source as a string for the importer to use however it likes.
 
-  **Decision**: `css/fonts.css` is deleted (Task 1) and replaced by `app/fontFaces.js`, a tiny JS module that imports each font file with `?url` and exports a `fontFacesCss` string of `@font-face` rules built from those URLs, injected as a style string the same way `attachViewStyles` injects `app.css`/`print.css`:
+  **Decision**: `css/fonts.css` is deleted (Task 1) and replaced by `app/fontFaces.js`, a tiny JS module that imports each font file with `?url` and exports a `fontFacesCss` string of `@font-face` rules built from those URLs, injected as a style string the same way `attachViewStyles` injects `app.css`:
 
   ```js
   // src/modules/summary/app/fontFaces.js
@@ -248,7 +252,7 @@ Design:
   `
   ```
 
-  `css/app.css`'s `@import url('fonts.css')` line is removed during the fork (Task 1), since `fonts.css` no longer exists and an `@import` of a missing file would otherwise break the bundled CSS text. `SummaryView.vue` imports `css/app.css?inline` (without the font `@import`), `css/print.css?inline`, and `fontFacesCss`, and attaches all three strings through `attachViewStyles`.
+  `css/app.css`'s `@import url('fonts.css')` line is removed during the fork (Task 1), since `fonts.css` no longer exists and an `@import` of a missing file would otherwise break the bundled CSS text. `SummaryView.vue` imports `css/app.css?inline` (without the font `@import`) and `fontFacesCss`, and attaches both strings through `attachViewStyles`. It does not attach `css/print.css`: that file is the stylesheet for upstream's `print.html`, which the fork drops, and its unscoped `body { background: #fff; color: #111 }` rule would override the dashboard's inherited text colour.
 
   This resolves Requirement 8.5 for both `vite dev` and `vite build`, since `?url` asset URLs are base-aware in both modes, identically to the config JSON resolution above.
 
@@ -285,7 +289,6 @@ Mirrors `PlrView.vue` exactly:
 <script setup>
 import { ref, onMounted, onBeforeUnmount, onUnmounted } from 'vue'
 import appCss from '@/modules/summary/css/app.css?inline'
-import printCss from '@/modules/summary/css/print.css?inline'
 import { fontFacesCss } from '@/modules/summary/app/fontFaces.js'
 import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useSessionStore } from '@/stores/session.js'
@@ -294,7 +297,7 @@ import { storeToRefs } from 'pinia'
 const sessionStore = useSessionStore()
 const { participant_id } = storeToRefs(sessionStore)
 
-const detachStyles = attachViewStyles([appCss, printCss, fontFacesCss], 'summary')
+const detachStyles = attachViewStyles([appCss, fontFacesCss], 'summary')
 onUnmounted(detachStyles)
 
 const mount = ref(null)

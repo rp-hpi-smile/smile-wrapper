@@ -60,7 +60,7 @@ Fork `SMILE-CombinedReport` into `src/modules/summary` (JavaScript, ES modules),
 - [x] 4. Replace `src/views/SummaryView.vue`
   - [x] 4.1 Rewrite the view following `src/views/modules/PlrView.vue`
     - Read `participant_id` from the session store
-    - Import `app.css` and `print.css` with `?inline`, import `fontFacesCss` statically, and attach all three through `attachViewStyles(..., 'summary')`, detaching on unmount
+    - Import `app.css` with `?inline`, import `fontFacesCss` statically, and attach both through `attachViewStyles(..., 'summary')`, detaching on unmount. Do not attach `print.css`: it styles upstream's `print.html` and its unscoped `body` rule hides text on the dark dashboard
     - Show a "register a participant first" message and skip loading the module when `participant_id` is empty
     - Dynamically `import('@/modules/summary/app/main.js')` in `onMounted`, skip `init` if the view was unmounted during the import, and call `destroy()` in `onBeforeUnmount`
     - Check how `PlrView.vue` handles the `@` alias and `attachViewStyles` signature, and match it
