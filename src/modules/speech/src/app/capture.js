@@ -95,27 +95,8 @@ export async function initMic(deviceId){
     echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1
   };
   if(deviceId) audio.deviceId = { exact: deviceId };
-  // iOS/iPadOS Safari only lets an AudioContext run if it is created inside the
-  // user gesture; awaiting the permission prompt first loses that activation and
-  // the context stays suspended (no audio frames). So create it BEFORE awaiting.
+  stream = await navigator.mediaDevices.getUserMedia({ audio });
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  try {
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio });
-    } catch (e) {
-      // Stale deviceId (iOS rotates ids between sessions): fall back to default mic.
-      if(deviceId && e && (e.name === 'OverconstrainedError' || e.name === 'NotFoundError')){
-        delete audio.deviceId; deviceId = undefined;
-        stream = await navigator.mediaDevices.getUserMedia({ audio });
-      } else { throw e; }
-    }
-    // 'suspended' or iOS 'interrupted' => onaudioprocess never fires.
-    if(ctx.state !== 'running'){ try { await ctx.resume(); } catch {} }
-  } catch (e) {
-    try { if(ctx.state !== 'closed') ctx.close(); } catch {}
-    ctx = null; stream = null;
-    throw e;
-  }
   state.inputRate = ctx.sampleRate;
   srcNode = ctx.createMediaStreamSource(stream);
   analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
@@ -161,7 +142,7 @@ export function recordingTask(){ return recTask; }
 
 export function startRecording(id){
   if(!ctx) throw new Error('microphone not enabled');
-  if(ctx.state !== 'running') ctx.resume(); // iOS can also report 'interrupted'
+  if(ctx.state === 'suspended') ctx.resume();
   chunks = [];
   recTask = id;
   notify();
