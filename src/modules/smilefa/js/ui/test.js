@@ -15,6 +15,15 @@ import { frameQuality } from '../engine/quality.js';
 import { buildHeadFrame } from '../engine/headframe.js';
 import { computeFramePrimitives } from '../engine/frameMetrics.js';
 import { sampleLuminance } from '../vision/luminance.js';
+// Bundled by Vite so the URLs resolve in the Vue wrapper (a relative 'assets/...' path would not).
+import restSvg from '../../assets/pictograms/rest.svg';
+import browSvg from '../../assets/pictograms/brow.svg';
+import eyeSvg from '../../assets/pictograms/eye.svg';
+import smileSvg from '../../assets/pictograms/smile.svg';
+import puckerSvg from '../../assets/pictograms/pucker.svg';
+import snarlSvg from '../../assets/pictograms/snarl.svg';
+
+const PICTOGRAMS = { rest: restSvg, brow: browSvg, eye: eyeSvg, smile: smileSvg, pucker: puckerSvg, snarl: snarlSvg };
 
 export class TestController {
   /**
@@ -171,6 +180,6 @@ export class TestController {
     const id = this._currentPhaseId();
     const map = { P1: 'rest', P2: 'brow', P3: 'eye', P4: 'eye', P5: 'smile', P6: 'pucker', P7: 'snarl', P8: 'smile', P9: 'rest' };
     const name = map[id] || 'rest';
-    img.src = `assets/pictograms/${name}.svg`;
+    img.src = PICTOGRAMS[name] || PICTOGRAMS.rest;
   }
 }
