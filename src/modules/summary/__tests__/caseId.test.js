@@ -15,6 +15,17 @@ describe('normalizeCaseId', () => {
     expect(normalizeCaseId('MARY-ANN LEE-04112026')).toBe('MARY-ANN LEE - 04112026')
   })
 
+  it('uppercases a mixed-case name to match the sheet-derived case ID', () => {
+    expect(normalizeCaseId('James Jonah Jameson - 04122026')).toBe('JAMES JONAH JAMESON - 04122026')
+    expect(normalizeCaseId('James Jonah Jameson-04122026')).toBe('JAMES JONAH JAMESON - 04122026')
+  })
+
+  it('collapses extra whitespace inside the name', () => {
+    expect(normalizeCaseId('  James   Jonah Jameson  - 04122026')).toBe(
+      'JAMES JONAH JAMESON - 04122026',
+    )
+  })
+
   it('returns empty string for empty, null, or undefined input', () => {
     expect(normalizeCaseId('')).toBe('')
     expect(normalizeCaseId(null)).toBe('')

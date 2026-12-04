@@ -33,7 +33,7 @@ Read when syncing or comparing `src/modules/summary` with the separate SMILE-Com
 
 ## Case ID normalization
 
-`NAME-DDMMYYYY` becomes `NAME - DDMMYYYY` using `^(.*?)\s*-\s*(\d{8})$` (`app/caseId.js`).
+`NAME-DDMMYYYY` becomes `NAME - DDMMYYYY` using `^(.*?)\s*-\s*(\d{8})$` (`app/caseId.js`). The name part is passed through upstream `cleanName` (`data/normalise/names.js`: NFKC, whitespace collapsed, uppercased), because upstream builds `combinedId` from cleaned, uppercased sheet names. Without it, a mixed-case intake name such as `James Jonah Jameson` never matches and the view shows "No report found".
 
 ## Lint and format
 

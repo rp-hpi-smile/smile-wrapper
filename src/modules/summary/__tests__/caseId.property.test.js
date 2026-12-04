@@ -21,7 +21,7 @@ describe('normalizeCaseId properties', () => {
   it('produces "NAME - DDMMYYYY" for both input forms and is idempotent', () => {
     fc.assert(
       fc.property(name, date, sep, (n, d, s) => {
-        const expected = `${n} - ${d}`
+        const expected = `${n.toUpperCase()} - ${d}`
         const out = normalizeCaseId(`${n}${s}${d}`)
         expect(out).toBe(expected)
         expect(normalizeCaseId(out)).toBe(out)
