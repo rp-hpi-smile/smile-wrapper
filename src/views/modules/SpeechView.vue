@@ -87,11 +87,12 @@ async function go(name) {
 
 onMounted(async () => {
   // Pre-fill from the session store before the session route renders.
-  // Speech's "Participant code" gets the participant ID, not the full name,
-  // because it is used in export filenames and the optional Sheets row.
-  // Filename-unsafe characters are stripped; the stored ID is not modified.
+  // Speech's "Participant code" is the session full name, sanitized for
+  // filenames (unsafe characters stripped); the stored value is not modified.
+  // A whitespace-only (or non-string) name counts as empty and leaves the field unchanged.
+  const fullName = typeof sessionStore.full_name === 'string' ? sessionStore.full_name.trim() : ''
   setParticipant({
-    participant: safeParticipantId(sessionStore.participant_id) || undefined,
+    participant: safeParticipantId(fullName) || undefined,
     age: ageFromStore(sessionStore.age),
     sex: toSpeechSex(sessionStore.sex),
   })
