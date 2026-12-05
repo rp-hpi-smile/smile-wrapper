@@ -33,6 +33,7 @@ let liveCanvas = null, levelFill = null, clipEl = null;
 let liveHist = null;
 let activeTask = 'read';          // which task is the focus of the stepper
 let interimText = { read:'', free:'' };
+let asrIssue = null;              // why live transcription is not arriving, or null
 let thumbPlaying = null;          // { ac, src } while a captured clip is playing
 let thumbPlayBtn = null;          // the current clip play/stop button
 
@@ -299,14 +300,6 @@ export async function render(root){
       ' \u2014 talkers converge on a rate they have just heard, and rate entrainment contaminates the speaking-rate and articulation-rate markers. Playback counts are written into the export.'));
   }
 
-  // Plain-language hints for SpeechRecognition error codes (iPad needs Dictation on).
-  function asrHint(code){
-    if(code === 'service-not-allowed' || code === 'not-allowed') return ' \u2014 allow Speech Recognition for this site; on iPad also enable Settings \u203a General \u203a Keyboard \u203a Dictation';
-    if(code === 'network') return ' \u2014 the recogniser needs network access';
-    if(code === 'audio-capture') return ' \u2014 the microphone is busy or unavailable to the recogniser';
-    return '';
-  }
-
   function paintTxMeta(){
     const l = L();
     const meta = document.getElementById('txMeta');
@@ -328,10 +321,11 @@ export async function render(root){
     }
     if(!SR){
       host.innerHTML = '';
-      host.appendChild(el('div',{class:'none'}, 'Live transcription needs Chrome or Edge with network access. Capture still works without it.'));
+      host.appendChild(el('div',{class:'none'}, 'Live transcription needs Chrome, Edge or Safari with network access. Capture still works without it.'));
       return;
     }
     const parts = [];
+    if(asrIssue) parts.push(el('div',{class:'norecog', style:'margin-bottom:8px'}, asrIssueText(asrIssue)));
     ['read','free'].forEach(id => {
       const fin = state.tx[id];
       const intr = (recordingTask()===id) ? interimText[id] : '';
@@ -347,6 +341,13 @@ export async function render(root){
     else parts.forEach(p => host.appendChild(p));
   }
 
+  function asrIssueText(code){
+    const tail = ' Recording and acoustic measures still work.';
+    if(code === 'no-audio') return 'No sound is reaching the recogniser. Android Chrome cannot transcribe while the app records; use Safari or desktop Chrome for transcripts.' + tail;
+    if(code === 'network') return 'Live transcription unavailable: this browser cannot reach its speech service (Brave has none). Use Chrome, Edge or Safari.' + tail;
+    if(code === 'not-allowed' || code === 'service-not-allowed') return 'Live transcription is blocked by the browser or device settings (speech recognition / dictation permission).' + tail;
+    return 'Live transcription stopped (' + code + ').' + tail;
+  }
   function paintFooter(){
     const pt = document.getElementById('progText');
     const vr = document.getElementById('viewResults');
@@ -374,8 +375,9 @@ export async function render(root){
     activeTask = t.id;
     startRecording(t.id);
     interimText[t.id] = '';
+    asrIssue = null;
     startASR(state.lang, t.id, (fin, intr) => { interimText[t.id] = intr; paintTranscript(); },
-      (code) => { const m = document.getElementById('txMeta'); if(m) m.textContent = 'recogniser error: ' + code + asrHint(code); });
+      (code) => { asrIssue = code; paintTranscript(); });
     announce(taskName(t, L()) + ' recording started');
     paintTasks();
     runTimer(t);
