@@ -33,6 +33,7 @@ let liveCanvas = null, levelFill = null, clipEl = null;
 let liveHist = null;
 let activeTask = 'read';          // which task is the focus of the stepper
 let interimText = { read:'', free:'' };
+let asrIssue = null;              // why live transcription is not arriving, or null
 let thumbPlaying = null;          // { ac, src } while a captured clip is playing
 let thumbPlayBtn = null;          // the current clip play/stop button
 
@@ -320,10 +321,11 @@ export async function render(root){
     }
     if(!SR){
       host.innerHTML = '';
-      host.appendChild(el('div',{class:'none'}, 'Live transcription needs Chrome or Edge with network access. Capture still works without it.'));
+      host.appendChild(el('div',{class:'none'}, 'Live transcription needs Chrome, Edge or Safari with network access. Capture still works without it.'));
       return;
     }
     const parts = [];
+    if(asrIssue) parts.push(el('div',{class:'norecog', style:'margin-bottom:8px'}, asrIssueText(asrIssue)));
     ['read','free'].forEach(id => {
       const fin = state.tx[id];
       const intr = (recordingTask()===id) ? interimText[id] : '';
@@ -339,6 +341,13 @@ export async function render(root){
     else parts.forEach(p => host.appendChild(p));
   }
 
+  function asrIssueText(code){
+    const tail = ' Recording and acoustic measures still work.';
+    if(code === 'no-audio') return 'No sound is reaching the recogniser. Android Chrome cannot transcribe while the app records; use Safari or desktop Chrome for transcripts.' + tail;
+    if(code === 'network') return 'Live transcription unavailable: this browser cannot reach its speech service (Brave has none). Use Chrome, Edge or Safari.' + tail;
+    if(code === 'not-allowed' || code === 'service-not-allowed') return 'Live transcription is blocked by the browser or device settings (speech recognition / dictation permission).' + tail;
+    return 'Live transcription stopped (' + code + ').' + tail;
+  }
   function paintFooter(){
     const pt = document.getElementById('progText');
     const vr = document.getElementById('viewResults');
@@ -366,7 +375,9 @@ export async function render(root){
     activeTask = t.id;
     startRecording(t.id);
     interimText[t.id] = '';
-    startASR(state.lang, t.id, (fin, intr) => { interimText[t.id] = intr; paintTranscript(); });
+    asrIssue = null;
+    startASR(state.lang, t.id, (fin, intr) => { interimText[t.id] = intr; paintTranscript(); },
+      (code) => { asrIssue = code; paintTranscript(); });
     announce(taskName(t, L()) + ' recording started');
     paintTasks();
     runTimer(t);

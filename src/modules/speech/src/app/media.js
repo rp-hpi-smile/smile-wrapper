@@ -70,11 +70,15 @@ function speakFallback(lang, text, code, rate, onChange){
 
 /* ---- live transcription --------------------------------------------- */
 export const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let asr = null;
+let asr = null, asrTimer = null;
 
 /* onUpdate(finalText, interimText) fires as results stream. Uses interim
-   results so the operator can see the recogniser is working live. */
-export function startASR(lang, taskId, onUpdate){
+   results so the operator can see the recogniser is working live.
+   onIssue(code) reports why no transcript is arriving: a recogniser error
+   code, or 'no-audio' when no sound reaches it within 8 s (Android Chrome
+   gives the recogniser no audio while getUserMedia capture is open).
+   onIssue(null) clears it once sound arrives. */
+export function startASR(lang, taskId, onUpdate, onIssue){
   const L = SCRIPTS[lang];
   if(!SR || taskId === 'vowel' || !L.asr) return false;
   try {
@@ -83,7 +87,16 @@ export function startASR(lang, taskId, onUpdate){
     asr.interimResults = true;
     asr.lang = L.asr;
     let finalText = '';
+    const mine = asr;
+    const issue = (code) => { if(asr === mine && onIssue) onIssue(code); };
+    const heard = () => { clearTimeout(asrTimer); issue(null); };
+    asr.onaudiostart = () => {
+      clearTimeout(asrTimer);
+      asrTimer = setTimeout(() => issue('no-audio'), 8000);
+    };
+    asr.onsoundstart = heard;
     asr.onresult = (e) => {
+      heard();
       let interim = '';
       for(let i=e.resultIndex;i<e.results.length;i++){
         const r = e.results[i];
@@ -93,12 +106,16 @@ export function startASR(lang, taskId, onUpdate){
       state.tx[taskId] = finalText.trim();
       if(onUpdate) onUpdate(finalText.trim(), interim.trim());
     };
-    asr.onerror = () => {};
+    asr.onerror = (e) => {
+      if(e.error === 'no-speech' || e.error === 'aborted') return;
+      clearTimeout(asrTimer); issue(e.error);
+    };
     asr.start();
     return true;
   } catch(e){ asr = null; return false; }
 }
 
 export function stopASR(){
+  clearTimeout(asrTimer); asrTimer = null;
   if(asr){ try { asr.stop(); } catch(e){} asr = null; }
 }
