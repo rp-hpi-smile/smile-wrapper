@@ -344,6 +344,7 @@ export async function render(root){
   function asrIssueText(code){
     const tail = ' Recording and acoustic measures still work.';
     if(code === 'no-audio') return 'No sound is reaching the recogniser. Chrome on Android and iPad cannot transcribe while the app records; use Safari on iPad, or Chrome on desktop, for transcripts.' + tail;
+    if(code === 'aborted') return 'This browser stopped the recogniser as soon as it started (Chrome on iPad cannot transcribe). Use Safari on iPad for transcripts.' + tail;
     if(code === 'network') return 'Live transcription unavailable: this browser cannot reach its speech service (Brave has none). Use Chrome, Edge or Safari.' + tail;
     if(code === 'not-allowed' || code === 'service-not-allowed') return 'Live transcription is blocked by the browser or device settings (speech recognition / dictation permission).' + tail;
     return 'Live transcription stopped (' + code + ').' + tail;

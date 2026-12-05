@@ -32,12 +32,12 @@ Results:
 | Safari, desktop and iPad | Works | None |
 | Google Chrome, macOS desktop | Works (A, C and D all transcribe) | None |
 | Chrome on Android (phone, Samsung tablet) | A and E work; B, C, F and G get no sound (`nomatch`) | The recogniser gets no audio while any `getUserMedia` stream is open. On-device recognition wasn't available on the Android 10 phone. |
-| Chrome on iPad | No sound reaches the recogniser | Same symptom as Android. iPad Chrome uses WebKit, which has no on-device `start(track)` option. |
+| Chrome on iPad | The recogniser fires `start`, `audiostart`, then `error: aborted` and `end` at once, even with no mic stream open | Chrome on iPad's recogniser aborts on start. The Chrome Speech Recognition permission was on and the mic was granted. `SpeechRecognition.available` doesn't exist there, so there's no on-device option either. Traced with Safari Web Inspector. |
 | Brave (reports itself as Chrome) | `ERROR network` | Brave has no Google speech service |
 
 Notes:
 
-- The app must keep its mic stream open while recording, because the acoustic analysis needs the raw audio. On Chrome for Android and iPad, that stream blocks the recogniser.
+- The app must keep its mic stream open while recording, because the acoustic analysis needs the raw audio. On Chrome for Android, that stream blocks the recogniser. Chrome on iPad fails for a different reason: its recogniser aborts even without a stream.
 - Google's own demo works on these devices because it doesn't open a mic stream of its own.
 - The console warning "ScriptProcessorNode is deprecated" isn't the cause. Test C fails before any ScriptProcessor exists, and test D works on desktop Chrome.
 
@@ -77,6 +77,13 @@ This change tries to make transcription work on Android Chrome without a second 
 
 Safari, desktop Chrome and iPad Chrome follow the same code path as before. This change hasn't been tested on a device that has an on-device pack. Devices without one behave as they did after `cf64259`.
 
+### Report Chrome on iPad's immediate abort
+
+Chrome on iPad showed the misleading `no-audio` note after 8 seconds, because `startASR` ignored the `aborted` error.
+
+- `media.js`: `aborted` is now reported. When the app's own `stopASR()` stops the recogniser, any `aborted` it raises is still ignored, because `stopASR()` clears the recogniser first.
+- `record.js`: the note for `aborted` says Chrome on iPad cannot transcribe and recommends Safari on iPad.
+
 ## Decision: no server-side transcription
 
 Sending recorded audio to a transcription service (for example Whisper or a cloud speech API) would make transcripts work in every browser. It was rejected to protect patient privacy. It would also contradict the upstream privacy design, which allows no runtime network calls except the browser's own `SpeechRecognition` and the opt-in Google Sheet upload of measurements (never audio).
@@ -88,7 +95,7 @@ Sending recorded audio to a transcription service (for example Whisper or a clou
 | Safari, desktop and iPad | Works |
 | Google Chrome, desktop | Works |
 | Chrome on Android | Works only if an on-device language pack is available; otherwise the note is shown |
-| Chrome on iPad | Not possible; the note recommends Safari |
+| Chrome on iPad | Not possible (the recogniser aborts on start); the note recommends Safari |
 | Brave, Firefox | Not available; the note or "not supported" message is shown |
 
 Recommendation for operators: use Safari on iPads, and Chrome or Safari on desktop.

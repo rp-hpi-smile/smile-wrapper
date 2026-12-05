@@ -125,7 +125,9 @@ export function startASR(lang, taskId, onUpdate, onIssue, track){
       if(onUpdate) onUpdate(finalText.trim(), interim.trim());
     };
     asr.onerror = (e) => {
-      if(e.error === 'no-speech' || e.error === 'aborted') return;
+      // 'aborted' is reported: our own stopASR() clears asr first, so issue()
+      // ignores it, while Chrome on iPad aborts every recogniser on start.
+      if(e.error === 'no-speech') return;
       clearTimeout(asrTimer); issue(e.error);
     };
     if(!track || !ANDROID || !SR.available){ asr.start(); return true; }
