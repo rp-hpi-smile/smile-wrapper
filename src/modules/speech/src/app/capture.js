@@ -84,6 +84,8 @@ export async function permissionState(){
 }
 
 export function micReady(){ return !!ctx && !!procNode; }
+/* The live mic track, so on-device SpeechRecognition can share it. */
+export function micTrack(){ return stream ? stream.getAudioTracks()[0] || null : null; }
 
 export async function initMic(deviceId){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
