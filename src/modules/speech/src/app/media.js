@@ -75,10 +75,28 @@ let asr = null, asrTimer = null;
 /* onUpdate(finalText, interimText) fires as results stream. Uses interim
    results so the operator can see the recogniser is working live.
    onIssue(code) reports why no transcript is arriving: a recogniser error
-   code, or 'no-audio' when no sound reaches it within 8 s (Android Chrome
-   gives the recogniser no audio while getUserMedia capture is open).
-   onIssue(null) clears it once sound arrives. */
-export function startASR(lang, taskId, onUpdate, onIssue){
+   code, or 'no-audio' when no sound reaches it within 8 s (Chrome on
+   Android and iPad gives the recogniser no audio while getUserMedia capture
+   is open).
+   onIssue(null) clears it once sound arrives.
+   On Android Chrome, if on-device recognition is available for the language,
+   the recogniser is started on our own mic track (processLocally +
+   start(track)) so it shares the capture stream instead of being starved.
+   Elsewhere, or when unavailable, the cloud recogniser starts as before. */
+const ANDROID = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+async function localLang(code){
+  if(!ANDROID || !SR.available) return null;
+  const cands = [code, code.split('-')[0]].filter((x, i, a) => a.indexOf(x) === i);
+  for(const lang of cands){
+    try {
+      const st = await SR.available({ langs:[lang], processLocally:true });
+      if(st === 'available') return lang;
+      if(st === 'downloadable' && SR.install) SR.install({ langs:[lang], processLocally:true }).catch(() => {});
+    } catch(e){}
+  }
+  return null;
+}
+export function startASR(lang, taskId, onUpdate, onIssue, track){
   const L = SCRIPTS[lang];
   if(!SR || taskId === 'vowel' || !L.asr) return false;
   try {
@@ -107,10 +125,19 @@ export function startASR(lang, taskId, onUpdate, onIssue){
       if(onUpdate) onUpdate(finalText.trim(), interim.trim());
     };
     asr.onerror = (e) => {
-      if(e.error === 'no-speech' || e.error === 'aborted') return;
+      // 'aborted' is reported: our own stopASR() clears asr first, so issue()
+      // ignores it, while Chrome on iPad aborts every recogniser on start.
+      if(e.error === 'no-speech') return;
       clearTimeout(asrTimer); issue(e.error);
     };
-    asr.start();
+    if(!track || !ANDROID || !SR.available){ asr.start(); return true; }
+    localLang(L.asr).then((local) => {
+      if(asr !== mine) return;                 // stopped while checking
+      try {
+        if(local){ asr.lang = local; asr.processLocally = true; asr.start(track); }
+        else asr.start();
+      } catch(e){ issue('start-failed'); }
+    });
     return true;
   } catch(e){ asr = null; return false; }
 }

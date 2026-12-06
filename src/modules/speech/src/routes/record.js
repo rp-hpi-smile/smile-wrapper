@@ -19,7 +19,7 @@ import { el, f, toast, cssVar } from '../app/ui.js';
 import { SCRIPTS, TASKS } from '../data/scripts.js';
 import {
   initMic, micReady, readLevel, startRecording, stopRecording, isRecording,
-  recordingTask, ingest, loadFile
+  recordingTask, ingest, loadFile, micTrack
 } from '../app/capture.js';
 import {
   playModel, stopModel, modelPlaying, startASR, stopASR, modelAvailable, SR
@@ -343,7 +343,8 @@ export async function render(root){
 
   function asrIssueText(code){
     const tail = ' Recording and acoustic measures still work.';
-    if(code === 'no-audio') return 'No sound is reaching the recogniser. Android Chrome cannot transcribe while the app records; use Safari or desktop Chrome for transcripts.' + tail;
+    if(code === 'no-audio') return 'No sound is reaching the recogniser. Chrome on Android and iPad cannot transcribe while the app records; use Safari on iPad, or Chrome on desktop, for transcripts.' + tail;
+    if(code === 'aborted') return 'This browser stopped the recogniser as soon as it started (Chrome on iPad cannot transcribe). Use Safari on iPad for transcripts.' + tail;
     if(code === 'network') return 'Live transcription unavailable: this browser cannot reach its speech service (Brave has none). Use Chrome, Edge or Safari.' + tail;
     if(code === 'not-allowed' || code === 'service-not-allowed') return 'Live transcription is blocked by the browser or device settings (speech recognition / dictation permission).' + tail;
     return 'Live transcription stopped (' + code + ').' + tail;
@@ -377,7 +378,7 @@ export async function render(root){
     interimText[t.id] = '';
     asrIssue = null;
     startASR(state.lang, t.id, (fin, intr) => { interimText[t.id] = intr; paintTranscript(); },
-      (code) => { asrIssue = code; paintTranscript(); });
+      (code) => { asrIssue = code; paintTranscript(); }, micTrack());
     announce(taskName(t, L()) + ' recording started');
     paintTasks();
     runTimer(t);

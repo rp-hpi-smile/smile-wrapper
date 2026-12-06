@@ -70,6 +70,22 @@ export function speak(text) {
   });
 }
 
+/**
+ * iOS/iPadOS only plays speechSynthesis after a speak() made inside a user tap.
+ * Call synchronously from a tap handler. Uses a short near-silent utterance
+ * (volume 0 with whitespace can be discarded by WebKit).
+ */
+export function unlockVoice() {
+  if (!isSupported()) return;
+  try {
+    const u = new SpeechSynthesisUtterance('ok');
+    u.volume = 0.01;
+    window.speechSynthesis.speak(u);
+  } catch {
+    /* ignore */
+  }
+}
+
 /** Stop any current speech. */
 export function stopSpeaking() {
   if (isSupported()) window.speechSynthesis.cancel();
