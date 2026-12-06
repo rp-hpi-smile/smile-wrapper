@@ -11,7 +11,13 @@ export default defineConfig([
     files: ['**/*.{vue,js,mjs,jsx}'],
   },
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+  globalIgnores([
+    '**/dist/**',
+    '**/dist-ssr/**',
+    '**/coverage/**',
+    // generated sherpa-onnx engine files (git-ignored, see prototypes/android-asr/build-engine.sh)
+    'prototypes/android-asr/web/sherpa-onnx-*.js',
+  ]),
 
   {
     languageOptions: {

@@ -113,7 +113,35 @@ Costs:
 - Transcripts appear after each task instead of live.
 - Uncertain accuracy for Malay, Tamil and Burmese with small models.
 
-This option is deferred. If it's taken up, start with a prototype timed on the Galaxy Tab A7.
+This option was deferred at first, then prototyped for Android Chrome (below).
+
+## Prototype: live in-browser transcription on Android Chrome
+
+Branch `prototype/android-in-browser-asr`, folder `prototypes/android-asr/`. Its README has the details and how to rerun it. `INTEGRATION.md` there proposes how it would go into the module.
+
+- **Engine:** sherpa-onnx v2.0.3, built for the browser from source, running in a Web Worker on one thread.
+- **Model:** Tiny-Malaysian-STT-Transducer (Apache-2.0), streaming 640 ms export. One 49 MB model covers English, Mandarin, Malay and Tamil.
+- **Audio path:** the worker gets the same 4096-sample chunks that `capture.js` already records. It's streaming, so the transcript stays live. This replaces the after-recording Whisper idea above.
+- **Privacy:** audio never leaves the device.
+
+Results on the Galaxy Tab A7:
+
+| Measure | Result |
+|---|---|
+| Load | 10–13 s, so it would start on the Session screen |
+| Speed | 1.2–1.5× real time; final text 0.5–1.0 s after the audio ends |
+| Memory | About 111 MB |
+| English, real speech through the tablet mic | Exact |
+| English, Malay, Tamil (macOS voices) | Exact or one word wrong |
+| Mandarin, real speech | About a third of the characters wrong |
+| Mandarin, macOS voices | Varies with the voice, from 1–2 characters wrong to mostly wrong |
+
+Open questions:
+
+- Mandarin accuracy with native speakers.
+- Variability between identical runs, possibly `ScriptProcessor` buffer drops.
+- The speed margin on slower tablets.
+- Where the 64 MB of engine and model files live in the deployment.
 
 ## Current status
 
@@ -121,7 +149,7 @@ This option is deferred. If it's taken up, start with a prototype timed on the G
 |---|---|
 | Safari, desktop and iPad | Works |
 | Google Chrome, desktop | Works |
-| Chrome on Android | Not possible on the tested devices (no on-device pack); the note is shown. `f71b349` would use an on-device pack on a device that offers one. |
+| Chrome on Android | Not possible with the browser recogniser on the tested devices, so the note is shown. `f71b349` would use an on-device pack on a device that offers one. The in-browser prototype works on the Galaxy Tab A7 but isn't integrated yet. |
 | Chrome on iPad | Not possible (the recogniser aborts on start); the note recommends Safari |
 | Brave, Firefox | Not available; the note or "not supported" message is shown |
 

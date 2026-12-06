@@ -1,0 +1,73 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In-browser ASR prototype</title>
+<style>body{font:15px system-ui;margin:16px}button{padding:10px;margin:4px}pre{background:#eee;padding:8px;white-space:pre-wrap}#tx{font-size:20px;min-height:2em}</style>
+<h3>In-browser ASR prototype (sherpa-onnx + Tiny-Malaysian-STT 320 ms)</h3>
+<button id="load">1. Load model</button>
+<button id="mic">2. Record from mic</button>
+<button id="stop">Stop</button>
+<div id="lvl">input level -</div>
+<div id="tx"></div>
+<pre id="log"></pre>
+<script>
+const $ = (id) => document.getElementById(id), t0 = performance.now();
+const log = (m) => { $('log').textContent += ((performance.now() - t0) / 1000).toFixed(2) + 's ' + m + '\n'; };
+window.asrLog = [];
+const w = new Worker('asr-worker.js');
+let peak = 0, ready = false, ctx, stream, proc, pending = 0, maxPending = 0, chunkSent = [], lagMax = 0;
+w.onmessage = (e) => {
+  const d = e.data; window.asrLog.push(d);
+  if (d.type === 'ready') { ready = true; log('model ready in ' + d.ms + ' ms (fetch ' + d.fetchMs + ' ms), wasm heap ' + d.mem + ' MB'); }
+  if (d.type === 'text') { $('tx').textContent = d.text; }
+  if (d.type === 'final') { $('tx').textContent = d.text; log('FINAL: ' + d.text + ' [final ' + Math.round(performance.now() - window.stopAt) + ' ms after audio ended]'); log('audio ' + d.audioSec.toFixed(1) + ' s, decode ' + d.decodeMs + ' ms -> ' + (d.audioSec / (d.decodeMs / 1000)).toFixed(1) + 'x real time, heap ' + d.mem + ' MB, max backlog ' + maxPending + ' chunks'); }
+  if (d.type === 'error') log('ERROR ' + d.msg);
+  if (d.type === 'text' || d.type === 'final') pending = 0;
+};
+const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+$('load').onclick = () => { log('loading'); w.postMessage({ type: 'init', base, model: new URLSearchParams(location.search).get('model') || 'model/' }); };
+// Same capture path as the app's capture.js: raw constraints + ScriptProcessor(4096).
+async function startCapture(feedClip) {
+  ctx = new AudioContext();
+  if (!feedClip) {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  }
+  const src = feedClip ? ctx.createBufferSource() : ctx.createMediaStreamSource(stream);
+  if (feedClip) { src.buffer = feedClip; }
+  proc = ctx.createScriptProcessor(4096, 1, 1);
+  peak = 0;
+  proc.onaudioprocess = (e) => {
+    const pcm = Float32Array.from(e.inputBuffer.getChannelData(0));
+    let p = 0; for (let i = 0; i < pcm.length; i++) { const a = Math.abs(pcm[i]); if (a > p) p = a; }
+    peak = Math.max(peak, p);
+    $('lvl').textContent = 'input level ' + (20 * Math.log10(p + 1e-9)).toFixed(0) + ' dBFS (peak so far ' + (20 * Math.log10(peak + 1e-9)).toFixed(0) + ')';
+    pending++; maxPending = Math.max(maxPending, pending);
+    w.postMessage({ type: 'audio', pcm, fs: ctx.sampleRate }, [pcm.buffer]);
+  };
+  const g = ctx.createGain(); g.gain.value = 0;
+  src.connect(proc); proc.connect(g); g.connect(ctx.destination);
+  if (feedClip) { src.start(); src.onended = () => stop(); }
+  log('capturing at ' + ctx.sampleRate + ' Hz' + (feedClip ? ' (clip)' : ' (mic)'));
+}
+function stop() {
+  if (!proc) return;                        // not capturing
+  log('peak input level ' + (20 * Math.log10(peak + 1e-9)).toFixed(0) + ' dBFS');
+  try { proc && proc.disconnect(); } catch {}
+  stream && stream.getTracks().forEach((t) => t.stop());
+  ctx && ctx.close(); ctx = stream = proc = null; $('mic').disabled = false;
+  window.stopAt = performance.now(); w.postMessage({ type: 'finish' });
+}
+$('mic').onclick = () => {
+  if (!ready) return log('load the model first');
+  if (proc) return log('already recording; tap Stop first');
+  maxPending = 0; $('mic').disabled = true; startCapture().catch((e) => log('mic failed: ' + e));
+};
+$('stop').onclick = stop;
+// Driven over CDP: play a WAV (base64) through the same ScriptProcessor path.
+window.runClip = async (b64) => {
+  maxPending = 0;
+  const ac = new AudioContext();
+  const buf = await ac.decodeAudioData(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer);
+  ac.close();
+  await startCapture(buf);
+};
+</script>

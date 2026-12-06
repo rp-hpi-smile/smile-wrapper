@@ -1,0 +1,6 @@
+# Build and download outputs: reproduce with build-engine.sh, fetch-model.sh and make-clips.sh
+web/sherpa-onnx-wasm-web.js
+web/sherpa-onnx-wasm-web.wasm
+web/sherpa-onnx-asr.js
+web/model/
+web/clips/
