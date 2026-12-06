@@ -19,10 +19,10 @@ import { el, f, toast, cssVar } from '../app/ui.js';
 import { SCRIPTS, TASKS } from '../data/scripts.js';
 import {
   initMic, micReady, readLevel, startRecording, stopRecording, isRecording,
-  recordingTask, ingest, loadFile, micTrack
+  recordingTask, ingest, loadFile
 } from '../app/capture.js';
 import {
-  playModel, stopModel, modelPlaying, startASR, stopASR, modelAvailable, SR
+  playModel, stopModel, modelPlaying, startASR, stopASR, modelAvailable, SR, useLocalASR
 } from '../app/media.js';
 import { fit, drawWave } from '../app/charts.js';
 
@@ -305,6 +305,7 @@ export async function render(root){
     const meta = document.getElementById('txMeta');
     if(!meta) return;
     if(!l.asr){ meta.textContent = 'no recogniser for this language'; }
+    else if(useLocalASR(state.lang)){ meta.textContent = 'on this device'; }
     else if(!SR){ meta.textContent = 'recogniser unavailable in this browser'; }
     else { meta.textContent = l.asr; }
     paintTranscript();
@@ -319,7 +320,7 @@ export async function render(root){
       host.appendChild(el('div',{class:'norecog'}, 'No recogniser for ' + l.name + '. Live transcription, word accuracy and text sentiment are unavailable; all acoustic measures still work.'));
       return;
     }
-    if(!SR){
+    if(!SR && !useLocalASR(state.lang)){
       host.innerHTML = '';
       host.appendChild(el('div',{class:'none'}, 'Live transcription needs Chrome, Edge or Safari with network access. Capture still works without it.'));
       return;
@@ -343,7 +344,10 @@ export async function render(root){
 
   function asrIssueText(code){
     const tail = ' Recording and acoustic measures still work.';
-    if(code === 'no-audio') return 'No sound is reaching the recogniser. Chrome on Android and iPad cannot transcribe while the app records; use Safari on iPad, or Chrome on desktop, for transcripts.' + tail;
+    if(code === 'no-audio') return 'No sound is reaching the recogniser. This browser cannot transcribe while the app records; use Safari on iPad, or Chrome on desktop, for transcripts.' + tail;
+    if(code === 'local-loading') return 'The on-device transcriber is still loading; the transcript will appear once it is ready.';
+    if(code === 'local-slow') return 'The on-device transcriber is running behind on this device; the full transcript will arrive after you stop.';
+    if(code === 'local-failed') return 'The on-device transcriber could not load on this device, so there is no transcript.' + tail;
     if(code === 'aborted') return 'This browser stopped the recogniser as soon as it started (Chrome on iPad cannot transcribe). Use Safari on iPad for transcripts.' + tail;
     if(code === 'network') return 'Live transcription unavailable: this browser cannot reach its speech service (Brave has none). Use Chrome, Edge or Safari.' + tail;
     if(code === 'not-allowed' || code === 'service-not-allowed') return 'Live transcription is blocked by the browser or device settings (speech recognition / dictation permission).' + tail;
@@ -378,7 +382,7 @@ export async function render(root){
     interimText[t.id] = '';
     asrIssue = null;
     startASR(state.lang, t.id, (fin, intr) => { interimText[t.id] = intr; paintTranscript(); },
-      (code) => { asrIssue = code; paintTranscript(); }, micTrack());
+      (code) => { asrIssue = code; paintTranscript(); });
     announce(taskName(t, L()) + ' recording started');
     paintTasks();
     runTimer(t);

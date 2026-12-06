@@ -15,8 +15,9 @@ export default defineConfig([
     '**/dist/**',
     '**/dist-ssr/**',
     '**/coverage/**',
-    // generated sherpa-onnx engine files (git-ignored, see prototypes/android-asr/build-engine.sh)
+    // generated sherpa-onnx engine files (see scripts/speech-asr/build-engine.sh)
     'prototypes/android-asr/web/sherpa-onnx-*.js',
+    'public/speech-asr/**',
   ]),
 
   {

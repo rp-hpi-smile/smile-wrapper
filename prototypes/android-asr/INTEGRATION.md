@@ -1,6 +1,13 @@
-# Design: in-browser transcription in the Speech module (for review)
+# Design: in-browser transcription in the Speech module
 
-This is a proposal only. Nothing in `src/` has changed. It describes how the prototype in this folder would go into `src/modules/speech` for Android Chrome. Safari and desktop Chrome keep the browser's `SpeechRecognition`.
+Status: approved, and implemented on `prototype/android-in-browser-asr`. The implementation differs from the proposal below in these ways:
+
+- **Assets:** the 15 MB engine is committed under `public/speech-asr/<version>/`, built once with `scripts/speech-asr/build-engine.sh` and pinned by `scripts/speech-asr/engine.sha256`. Both deploy workflows run `scripts/speech-asr/fetch-assets.sh`. It verifies the engine, then downloads and checks the 49 MB model into that folder's `model/`, which is git-ignored and cached with `actions/cache`.
+- **Loading:** audio from a recording that starts while the model is still loading is queued in the worker and transcribed once it's ready, so it isn't lost.
+- **Resampling:** the worker resamples with a 4th-order Butterworth low-pass at 7.2 kHz, then linear interpolation, keeping state across chunks.
+- **Falling behind:** live updates continue. The note says the full transcript arrives after stop, and the worker keeps decoding everything.
+
+The original proposal follows. When it was written, nothing in `src/` had changed. It describes how the prototype in this folder would go into `src/modules/speech` for Android Chrome. Safari and desktop Chrome keep the browser's `SpeechRecognition`.
 
 ## When it's used
 

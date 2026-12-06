@@ -1,14 +1,14 @@
 #!/bin/sh
 # Downloads Scicom-intl/Tiny-Malaysian-STT-Transducer (Apache-2.0), streaming 640 ms export,
-# pinned to a commit and checked against SHA-256, into web/model/.
+# pinned to a commit and checked against SHA-256, into $1.
+# Usage: fetch-model.sh <output dir>
 set -eu
-HERE=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$1"
+cd "$1"
 REV=35449a782224a138e4d4f54bdad0259050c84cf1
 URL=https://huggingface.co/Scicom-intl/Tiny-Malaysian-STT-Transducer/resolve/$REV/streaming/640ms
-mkdir -p "$HERE/web/model"
-cd "$HERE/web/model"
 for f in encoder.int8.onnx decoder.int8.onnx joiner.int8.onnx tokens.txt; do
-  [ -f "$f" ] || curl -fL -o "$f" "$URL/$f"
+  [ -f "$f" ] || curl -fsSL --retry 3 -o "$f" "$URL/$f"
 done
 shasum -a 256 -c <<'EOF'
 ff00dadbadbc3a7ad06ffb4110fb84c84e9986a9996453790d3719264e32af9a  encoder.int8.onnx

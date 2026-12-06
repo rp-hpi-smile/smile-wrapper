@@ -12,18 +12,21 @@ A standalone test page, not part of the app. It checks whether a speech model ru
 |---|---|
 | `web/index.html` | Test page: load the model, record from the mic or play a clip through the capture path, and show the transcript, input level and timings |
 | `web/asr-worker.js` | Worker: loads the engine and model, decodes chunks, posts partial and final text |
-| `build-engine.sh` | Builds `sherpa-onnx-wasm-web.js` and `.wasm` from source with Emscripten 4.0.23, with initial memory lowered to 64 MB |
-| `fetch-model.sh` | Downloads the model at a pinned commit and checks SHA-256 |
+| `../../scripts/speech-asr/build-engine.sh` | Builds `sherpa-onnx-wasm-web.js` and `.wasm` from source with Emscripten 4.0.23, with initial memory lowered to 64 MB. Shared with the app's CI build. |
+| `../../scripts/speech-asr/fetch-model.sh` | Downloads the model at a pinned commit and checks SHA-256. Shared with the app's CI build. |
 | `make-clips.sh` | macOS only. Makes the reading-sentence clips with system voices. |
 | `tools/cdp.mjs` | Runs JavaScript in the tablet's Chrome tab over USB debugging |
 | `tools/run-clips.sh` | Plays each clip through the tablet page's capture path and prints the transcript and timings |
+| `tools/app-clip.sh` | Records one task in the integrated app while playing a clip through the tablet speaker, then prints the transcript panel. Don't open Results while testing: it auto-sends the session to the configured Google Sheet. |
 
 The engine, model and clips are git-ignored. Recreate them with the three scripts.
+
+The prototype has since been integrated into the Speech module (see `INTEGRATION.md`). The app's worker is `src/modules/speech/src/app/local-asr.worker.js`, its engine is committed in `public/speech-asr/<version>/`, and `scripts/speech-asr/fetch-assets.sh` downloads its model.
 
 ## Running it on an Android tablet
 
 ```sh
-./build-engine.sh && ./fetch-model.sh && ./make-clips.sh
+../../scripts/speech-asr/build-engine.sh web && ../../scripts/speech-asr/fetch-model.sh web/model && ./make-clips.sh
 (cd web && python3 -m http.server 8090 --bind 127.0.0.1) &
 adb reverse tcp:8090 tcp:8090                              # tablet opens http://localhost:8090 as a secure context
 adb forward tcp:9222 localabstract:chrome_devtools_remote  # for tools/

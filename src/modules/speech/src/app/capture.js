@@ -84,8 +84,9 @@ export async function permissionState(){
 }
 
 export function micReady(){ return !!ctx && !!procNode; }
-/* The live mic track, so on-device SpeechRecognition can share it. */
-export function micTrack(){ return stream ? stream.getAudioTracks()[0] || null : null; }
+/* Optional consumer of each recorded chunk (in-browser transcription). */
+let chunkTap = null;
+export function setChunkTap(fn){ chunkTap = fn || null; }
 
 export async function initMic(deviceId){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
@@ -104,7 +105,10 @@ export async function initMic(deviceId){
   analyser = ctx.createAnalyser(); analyser.fftSize = 2048;
   procNode = ctx.createScriptProcessor(4096, 1, 1);
   procNode.onaudioprocess = (e) => {
-    if(recTask) chunks.push(Float32Array.from(e.inputBuffer.getChannelData(0)));
+    if(!recTask) return;
+    const c = Float32Array.from(e.inputBuffer.getChannelData(0));
+    chunks.push(c);
+    if(chunkTap) chunkTap(c, ctx.sampleRate);
   };
   srcNode.connect(analyser);
   srcNode.connect(procNode);
