@@ -34,6 +34,19 @@ jobs:
 
       - run: npm ci
 
+      # Speech module's on-device transcriber (Android): the engine is committed and checked
+      # against engine.sha256; the 49 MB model is downloaded and checksum-verified. The model
+      # is cached on fetch-model.sh, which pins its version. The files sit under a versioned
+      # folder, so the year-long immutable caching below is safe.
+      - name: Cache speech transcriber model
+        uses: actions/cache@v4
+        with:
+          path: public/speech-asr/*/model
+          key: speech-asr-model-${{ hashFiles('scripts/speech-asr/fetch-model.sh') }}
+
+      - name: Fetch speech transcriber model
+        run: sh scripts/speech-asr/fetch-assets.sh
+
       - name: Build (served from the domain root on CloudFront)
         run: npm run build
         env:

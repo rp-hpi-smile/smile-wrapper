@@ -5,6 +5,8 @@
     "browser": true
   },
   "ignorePatterns": [
+    "public/speech-asr/**",
+    "prototypes/android-asr/web/sherpa-onnx-*.js",
     "src/modules/summary/*",
     "!src/modules/summary/app/",
     "!src/modules/summary/__tests__/"

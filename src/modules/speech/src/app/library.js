@@ -15,6 +15,7 @@
 import { state } from './state.js'
 import { stopMic } from './capture.js'
 import { stopASR } from './media.js'
+import { destroyLocal } from './local-asr.js'
 import { register, setNavigate, clearNavigate, announce } from './router.js'
 
 import * as session from '../routes/session.js'
@@ -158,6 +159,7 @@ export function destroySpeech() {
   // (suspected cause of camera failures on Android tablets after Speech).
   try {
     stopASR()
+    destroyLocal() // terminates the on-device transcriber worker (about 110 MB)
   } catch (e) {
     console.error(e)
   }

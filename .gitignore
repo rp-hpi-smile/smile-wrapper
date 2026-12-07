@@ -37,3 +37,7 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Speech module in-browser transcriber model: downloaded by scripts/speech-asr/fetch-assets.sh
+# (the engine next to it is committed)
+public/speech-asr/*/model/
