@@ -11,11 +11,13 @@ import { go } from '../app/router.js'
 import { el, toast } from '../app/ui.js'
 import { SCRIPTS } from '../data/scripts.js'
 import { initMic, listMics, permissionState, readLevel, micReady } from '../app/capture.js'
-import { modelAvailable, SR } from '../app/media.js'
+import { modelAvailable, SR, useLocalASR } from '../app/media.js'
+import { preloadLocal, localStatus, onLocalStatus } from '../app/local-asr.js'
 
 export const title = 'Session setup'
 
 let raf = null
+let unsubLocal = null
 
 const LANG_ORDER = [
   { group: 'Validated protocol drafted', codes: ['en', 'zh', 'ms', 'ta'] },
@@ -178,6 +180,8 @@ export async function render(root) {
     state.lang = langSel.value
     renderConsequences(consequences, state.lang)
     renderUnvalidatedWarn()
+    if (micReady() && useLocalASR(state.lang)) preloadLocal()
+    paintContext()
   })
 
   const setupPanel = el(
@@ -319,12 +323,30 @@ export async function render(root) {
       unknown: el('span', { class: 'dim' }, 'unknown until enabled'),
     }
     rows.push(['Microphone permission', permMap[perm] || permMap.unknown])
-    rows.push([
-      'Live recogniser',
-      SR
-        ? el('span', { class: 'ok' }, 'available (Chrome / Edge)')
-        : el('span', { class: 'watch' }, 'not in this browser — capture still works'),
-    ])
+    if (useLocalASR(state.lang)) {
+      const st = localStatus()
+      rows.push([
+        'Live recogniser',
+        st === 'ready'
+          ? el('span', { class: 'ok' }, 'on this device — ready')
+          : st === 'loading'
+            ? el('span', { class: 'dim' }, 'on this device — loading…')
+            : st === 'failed'
+              ? el('span', { class: 'out' }, 'on this device — could not load; capture still works')
+              : el(
+                  'span',
+                  { class: 'dim' },
+                  'on this device — loads when the microphone is enabled',
+                ),
+      ])
+    } else {
+      rows.push([
+        'Live recogniser',
+        SR
+          ? el('span', { class: 'ok' }, 'available (Chrome / Edge)')
+          : el('span', { class: 'watch' }, 'not in this browser — capture still works'),
+      ])
+    }
     for (const [k, v] of rows) {
       ctxRows.appendChild(
         el(
@@ -337,6 +359,8 @@ export async function render(root) {
     }
   }
   paintContext()
+  if (unsubLocal) unsubLocal()
+  unsubLocal = onLocalStatus(() => paintContext())
 
   /* ---- mic device list ---- */
   async function paintMics() {
@@ -373,6 +397,8 @@ export async function render(root) {
   enableBtn.addEventListener('click', async () => {
     try {
       await initMic(micSel.value || undefined)
+      // the on-device transcriber takes 10-15 s to load, so start it now
+      if (useLocalASR(state.lang)) preloadLocal()
       enableBtn.textContent = 'Microphone ready'
       enableBtn.disabled = true
       await paintContext()
@@ -442,5 +468,9 @@ export function teardown() {
   if (raf) {
     cancelAnimationFrame(raf)
     raf = null
+  }
+  if (unsubLocal) {
+    unsubLocal()
+    unsubLocal = null
   }
 }

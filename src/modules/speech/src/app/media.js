@@ -8,8 +8,10 @@
      - Hokkien (nan) has no recogniser and no synthetic voice: transcript,
        word accuracy and text sentiment are unavailable.
    ========================================================================== */
-import { state } from './state.js';
+import { state, notify } from './state.js';
 import { SCRIPTS } from '../data/scripts.js';
+import { setChunkTap } from './capture.js';
+import { LOCAL_LANGS, startLocal, pushLocal, finishLocal } from './local-asr.js';
 
 /* ---- TTS voice resolution ------------------------------------------- */
 export function ttsVoice(code){
@@ -79,26 +81,26 @@ let asr = null, asrTimer = null;
    Android and iPad gives the recogniser no audio while getUserMedia capture
    is open).
    onIssue(null) clears it once sound arrives.
-   On Android Chrome, if on-device recognition is available for the language,
-   the recogniser is started on our own mic track (processLocally +
-   start(track)) so it shares the capture stream instead of being starved.
-   Elsewhere, or when unavailable, the cloud recogniser starts as before. */
+   On Android the browser recogniser gets no audio while capture is open, so
+   English, Mandarin, Malay and Tamil are transcribed in the page instead
+   (local-asr.js), from the chunks capture.js records. Its issue codes are
+   'local-loading', 'local-slow' and 'local-failed'. */
 const ANDROID = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
-async function localLang(code){
-  if(!ANDROID || !SR.available) return null;
-  const cands = [code, code.split('-')[0]].filter((x, i, a) => a.indexOf(x) === i);
-  for(const lang of cands){
-    try {
-      const st = await SR.available({ langs:[lang], processLocally:true });
-      if(st === 'available') return lang;
-      if(st === 'downloadable' && SR.install) SR.install({ langs:[lang], processLocally:true }).catch(() => {});
-    } catch(e){}
-  }
-  return null;
-}
-export function startASR(lang, taskId, onUpdate, onIssue, track){
+export function useLocalASR(lang){ return ANDROID && LOCAL_LANGS.includes(lang); }
+let localTask = null, localUpdate = null;
+export function startASR(lang, taskId, onUpdate, onIssue){
   const L = SCRIPTS[lang];
-  if(!SR || taskId === 'vowel' || !L.asr) return false;
+  if(taskId === 'vowel' || !L.asr) return false;
+  if(useLocalASR(lang)){
+    const ok = startLocal(
+      (text) => { state.tx[taskId] = text; if(onUpdate) onUpdate(text, ''); },
+      (code) => { if(onIssue) onIssue(code); });
+    if(!ok){ if(onIssue) onIssue('local-failed'); return false; }
+    localTask = taskId; localUpdate = onUpdate;
+    setChunkTap(pushLocal);
+    return true;
+  }
+  if(!SR) return false;
   try {
     asr = new SR();
     asr.continuous = true;
@@ -130,14 +132,7 @@ export function startASR(lang, taskId, onUpdate, onIssue, track){
       if(e.error === 'no-speech') return;
       clearTimeout(asrTimer); issue(e.error);
     };
-    if(!track || !ANDROID || !SR.available){ asr.start(); return true; }
-    localLang(L.asr).then((local) => {
-      if(asr !== mine) return;                 // stopped while checking
-      try {
-        if(local){ asr.lang = local; asr.processLocally = true; asr.start(track); }
-        else asr.start();
-      } catch(e){ issue('start-failed'); }
-    });
+    asr.start();
     return true;
   } catch(e){ asr = null; return false; }
 }
@@ -145,4 +140,16 @@ export function startASR(lang, taskId, onUpdate, onIssue, track){
 export function stopASR(){
   clearTimeout(asrTimer); asrTimer = null;
   if(asr){ try { asr.stop(); } catch(e){} asr = null; }
+  if(localTask){
+    // the final text arrives about 1 s later; Results re-renders on notify()
+    const id = localTask, update = localUpdate;
+    localTask = null; localUpdate = null;
+    setChunkTap(null);
+    finishLocal().then((text) => {
+      if(text === null) return;
+      state.tx[id] = text;
+      if(update) update(text, '');
+      notify();
+    });
+  }
 }
