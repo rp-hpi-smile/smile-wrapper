@@ -56,6 +56,8 @@
   "s2.tip.light": "Face an even light source; avoid side lighting.",
   "s2.tip.glasses": "Remove glasses if possible.",
   "s2.tip.fill": "Fill the oval; sit upright.",
+  "s2.offline": "Offline: load a video file",
+  "fa.live": "Live · Face mesh",
 
   "s3.phases": "Phases",
   "s3.quality": "Quality",
