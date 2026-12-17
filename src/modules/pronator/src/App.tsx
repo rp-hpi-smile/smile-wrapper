@@ -7,7 +7,7 @@ import type {
   PronatorDriftAssessment,
 } from './types/index'
 import { exportToSheets } from './integrations/sheetsExport'
-import { WelcomeScreen } from './screens/WelcomeScreen'
+import { StartScreen } from './screens/StartScreen'
 import { ParticipantInfoScreen } from './screens/ParticipantInfoScreen'
 import { SafetyConfirmationScreen } from './screens/SafetyConfirmationScreen'
 import { CameraSetupScreen } from './screens/CameraSetupScreen'
@@ -266,7 +266,15 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
   function renderScreen(currentState: AppState) {
     switch (currentState.screen) {
       case 'welcome':
-        return <WelcomeScreen dispatch={dispatch} />
+        // Welcome + participant details + declaration on one screen.
+        return (
+          <StartScreen
+            dispatch={dispatch}
+            initial={initialParticipant}
+            onParticipant={setParticipant}
+            speechSystem={speechSystem}
+          />
+        )
       case 'participantInfo':
         return (
           <ParticipantInfoScreen
@@ -282,31 +290,34 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
       case 'safetyConfirmation':
         return <SafetyConfirmationScreen dispatch={dispatch} />
       case 'cameraSetup':
+        // Camera setup + position instructions on one screen. The on-device-only
+        // recording consent (Req 11.2) sits in its side panel, before the
+        // assessment begins; the recording is stored on this device only.
         return (
-          <>
-            <CameraSetupScreen dispatch={dispatch} />
-            {/* On-device-only recording consent (Req 11.2). Presented before the
-                assessment begins so the user can opt in to an optional video
-                recording that is stored on this device only and never uploaded. */}
-            <section
-              className="app__recording-consent"
-              aria-label="Recording consent"
-              data-testid="recording-consent"
-            >
-              <label className="app__recording-consent-label">
-                <input
-                  type="checkbox"
-                  checked={recordingConsented}
-                  onChange={(e) => setRecordingConsented(e.target.checked)}
-                  data-testid="recording-consent-checkbox"
-                />
-                <span data-testid="recording-consent-text">
-                  Record this assessment on my device only. The video is stored on this device, is
-                  never uploaded or transmitted anywhere, and can be deleted at any time.
-                </span>
-              </label>
-            </section>
-          </>
+          <CameraSetupScreen
+            dispatch={dispatch}
+            speechSystem={speechSystem}
+            extra={
+              <section
+                className="app__recording-consent"
+                aria-label="Recording consent"
+                data-testid="recording-consent"
+              >
+                <label className="app__recording-consent-label">
+                  <input
+                    type="checkbox"
+                    checked={recordingConsented}
+                    onChange={(e) => setRecordingConsented(e.target.checked)}
+                    data-testid="recording-consent-checkbox"
+                  />
+                  <span data-testid="recording-consent-text">
+                    Record this assessment on my device only. The video is stored on this device, is
+                    never uploaded or transmitted anywhere, and can be deleted at any time.
+                  </span>
+                </label>
+              </section>
+            }
+          />
         )
       case 'instruction':
         return <InstructionScreen dispatch={dispatch} speechSystem={speechSystem} />

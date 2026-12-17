@@ -17,6 +17,7 @@ import { ConfigStore } from '../config/ConfigStore';
 import { CVWorkerManager } from '../cv/CVWorkerManager';
 import type { CVWorkerManagerConfig } from '../cv/CVWorkerManager';
 import { detectExtendedArm } from '../analysis/ArmPoseDetector';
+import { useOptionalAssessmentSession } from '../session/AssessmentSessionContext';
 import './PositionValidationScreen.css';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -50,6 +51,9 @@ export function PositionValidationScreen({
   stream: externalStream,
   testArm = 'left',
 }: PositionValidationScreenProps) {
+  // Shared session: owns the CV worker already loaded on the camera setup screen.
+  const session = useOptionalAssessmentSession();
+
   // Position validation state
   const [handDetected, setHandDetected] = useState(false);
   const [positionConfirmed, setPositionConfirmed] = useState(false);
@@ -80,14 +84,34 @@ export function PositionValidationScreen({
   // CV Worker Manager for hand detection
   const cvWorkerRef = useRef<CVWorkerManager | null>(null);
   const [cvReady, setCvReady] = useState(false);
-  const cvInitAttemptedRef = useRef(false);
 
   // ─── CV Worker Initialization ─────────────────────────────────────────────
 
+  // No "init once" ref guard here: React StrictMode runs effect -> cleanup ->
+  // effect, and a guard would leave the worker destroyed by the first cleanup
+  // with nothing recreated, so no frame would ever be checked.
   useEffect(() => {
-    if (cvInitAttemptedRef.current) return;
-    cvInitAttemptedRef.current = true;
+    let cancelled = false;
 
+    // Reuse the session's CV manager (loaded on the camera setup screen) rather
+    // than starting a second MediaPipe worker. The session owns it, so it is not
+    // destroyed here; calibration and the assessment keep using it.
+    if (session) {
+      session.ensureCvManager().then((manager) => {
+        if (cancelled) return;
+        cvWorkerRef.current = manager;
+        setCvReady(true);
+      }).catch((err) => {
+        console.warn('CV Worker initialization failed:', err);
+      });
+
+      return () => {
+        cancelled = true;
+        cvWorkerRef.current = null;
+      };
+    }
+
+    // Standalone use without a session: own a private worker.
     const manager = new CVWorkerManager();
     cvWorkerRef.current = manager;
 
@@ -97,16 +121,17 @@ export function PositionValidationScreen({
     };
 
     manager.initialize(config).then(() => {
-      setCvReady(true);
+      if (!cancelled) setCvReady(true);
     }).catch((err) => {
       console.warn('CV Worker initialization failed:', err);
     });
 
     return () => {
+      cancelled = true;
       manager.destroy();
       cvWorkerRef.current = null;
     };
-  }, []);
+  }, [session]);
 
   // ─── Camera Request (fallback if no external stream) ──────────────────
 

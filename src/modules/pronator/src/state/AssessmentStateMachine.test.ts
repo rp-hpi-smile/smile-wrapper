@@ -50,6 +50,11 @@ describe('AssessmentStateMachine', () => {
       expect(next.screen).toBe('howItWorks');
     });
 
+    it('PARTICIPANT_INFO_SUBMITTED → cameraSetup (combined start screen)', () => {
+      const next = assessmentReducer(state, submitParticipant());
+      expect(next).toEqual({ screen: 'cameraSetup', cameraStatus: 'requesting' });
+    });
+
     it('ignores invalid events', () => {
       const next = assessmentReducer(state, { type: 'CAMERA_READY' });
       expect(next).toBe(state);
@@ -111,6 +116,14 @@ describe('AssessmentStateMachine', () => {
 
   describe('cameraSetup screen transitions', () => {
     const state: AppState = { screen: 'cameraSetup', cameraStatus: 'requesting' };
+
+    it('CONTINUE_TO_POSITION → positionValidation (instructions merged into setup)', () => {
+      const next = assessmentReducer(state, { type: 'CONTINUE_TO_POSITION' });
+      expect(next).toEqual({
+        screen: 'positionValidation',
+        validation: { isValid: false, checks: [], highestPriorityFail: null, holdProgress: 0 },
+      });
+    });
 
     it('CAMERA_READY → cameraSetup (active)', () => {
       const next = assessmentReducer(state, { type: 'CAMERA_READY' });

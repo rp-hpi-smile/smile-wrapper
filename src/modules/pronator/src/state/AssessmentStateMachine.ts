@@ -5,7 +5,10 @@
  * Enforces strict workflow ordering: invalid events for the current screen
  * are no-ops (return current state unchanged).
  *
- * State diagram:
+ * State diagram (wrapper flow):
+ *   Welcome (details + declaration) → CameraSetup (camera + instructions) → PositionValidation
+ *
+ * Legacy diagram (still supported):
  *   Welcome → SafetyConfirmation → CameraSetup → Instruction → PositionValidation
  *   → Calibration → AssessmentStart → Assessment → Completion → Results
  *
@@ -76,6 +79,10 @@ function handleWelcome(_state: AppState, event: AppEvent): AppState {
       return { screen: 'participantInfo' }
     case 'SHOW_HOW_IT_WORKS':
       return { screen: 'howItWorks' }
+    case 'PARTICIPANT_INFO_SUBMITTED':
+      // Combined start screen: details + declaration are confirmed on the
+      // welcome screen itself, so go straight to camera setup.
+      return { screen: 'cameraSetup', cameraStatus: 'requesting' }
     default:
       return _state
   }
@@ -121,6 +128,18 @@ function handleCameraSetup(_state: AppState, event: AppEvent): AppState {
       return { screen: 'cameraSetup', cameraStatus: 'active' }
     case 'ALL_CHECKS_PASS':
       return { screen: 'instruction' }
+    case 'CONTINUE_TO_POSITION':
+      // Combined setup screen: instructions are given alongside the camera
+      // preview, so skip the separate instruction screen.
+      return {
+        screen: 'positionValidation',
+        validation: {
+          isValid: false,
+          checks: [],
+          highestPriorityFail: null,
+          holdProgress: 0,
+        },
+      }
     default:
       return _state
   }

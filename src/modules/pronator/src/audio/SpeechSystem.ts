@@ -1,7 +1,9 @@
 /**
  * Speech System - Manages text-to-speech and caption synchronization.
  *
- * Selects a neutral English voice from speechSynthesis.getVoices(),
+ * Selects the most natural-sounding English voice from speechSynthesis.getVoices()
+ * (neural / premium / enhanced voices first; robotic legacy voices last),
+ * speaks sentence by sentence with short natural pauses,
  * maps 130-160 WPM to SpeechSynthesisUtterance.rate (~0.85-1.05),
  * emits caption events synchronized with onstart/onend,
  * and falls back to on-screen-only captions if speechSynthesis is unavailable.
@@ -33,6 +35,8 @@ export interface ISpeechSystem {
   isAvailable(): boolean;
   getCurrentCaption(): string | null;
   onCaptionChange(callback: (caption: string | null) => void): void;
+  offCaptionChange?(callback: (caption: string | null) => void): void;
+  prime?(): void;
 }
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -79,50 +83,130 @@ export function estimateCaptionDurationMs(text: string, wpm: number = DEFAULT_WP
   return Math.max(1000, Math.min(30000, ms));
 }
 
+/** Voices known to sound robotic (legacy desktop SAPI / eSpeak / novelty). */
+const ROBOTIC_VOICE_PATTERNS = [
+  /\bmicrosoft (david|zira|mark|hazel|george|susan|james|catherine|richard|linda|sean|heera|ravi)\b(?!.*natural)/i,
+  /espeak/i,
+  /\bfred\b|\balbert\b|\bjunior\b|\bralph\b|\bkathy\b|\bvicki\b|\bvictoria\b/i,
+];
+
+/** Novelty voices to never use. */
+const NOVELTY_KEYWORDS = [
+  'whisper',
+  'singing',
+  'novelty',
+  'cartoon',
+  'robotic',
+  'alien',
+  'monster',
+  'child',
+  'kid',
+  'zarvox',
+  'trinoids',
+  'hysterical',
+  'bells',
+  'boing',
+  'bad news',
+  'good news',
+  'bubbles',
+  'cellos',
+  'deranged',
+  'pipe organ',
+  'organ',
+  'jester',
+  'superstar',
+  'wobble',
+];
+
+/** Locale preference for an English-speaking participant in Singapore. */
+const LOCALE_BONUS: Record<string, number> = {
+  'en-SG': 12,
+  'en-GB': 10,
+  'en-US': 8,
+  'en-AU': 6,
+  'en-IE': 5,
+  'en-NZ': 5,
+  'en-CA': 5,
+  'en-IN': 4,
+};
+
 /**
- * Selects a neutral English voice from available system voices.
- * Prefers voices that don't use exaggerated intonation (avoids novelty voices).
+ * Scores a voice for how natural (human-like) it is likely to sound.
+ * Higher is better. Negative means "avoid unless nothing else exists".
+ *
+ * Signals, strongest first:
+ *  - Edge / Windows neural voices: "… Online (Natural) …", "Neural"
+ *  - Apple downloadable voices: "(Premium)", "(Enhanced)", Siri voices
+ *  - Google network voices on Chrome / Android ("Google UK English Female")
+ *  - Robotic legacy voices (Microsoft David/Zira desktop, eSpeak) are penalised
+ */
+export function scoreVoiceNaturalness(v: SpeechSynthesisVoice): number {
+  const name = (v.name || '').toLowerCase();
+  const lang = (v.lang || '').replace('_', '-');
+  if (NOVELTY_KEYWORDS.some((k) => name.includes(k))) return -1000;
+
+  let score = 0;
+  if (/natural|neural/.test(name)) score += 100;
+  if (/premium/.test(name)) score += 90;
+  if (/siri/.test(name)) score += 80;
+  if (/enhanced/.test(name)) score += 75;
+  if (/^google\b/.test(name)) score += 60;
+  // Good-quality Apple voices that are often installed by default on iPad/Mac.
+  if (
+    /\b(samantha|ava|allison|susan|zoe|evan|nathan|tom|karen|daniel|moira|serena|kate|oliver|tessa|fiona|lee)\b/.test(
+      name,
+    )
+  ) {
+    score += 30;
+  }
+  if (/compact/.test(name)) score -= 30;
+  if (ROBOTIC_VOICE_PATTERNS.some((re) => re.test(v.name || ''))) score -= 60;
+
+  const exact = LOCALE_BONUS[lang];
+  if (exact !== undefined) score += exact;
+  else if (lang.toLowerCase().startsWith('en')) score += 2;
+  else score -= 200; // non-English voice
+
+  if (v.default) score += 5;
+  return score;
+}
+
+/**
+ * Selects the most natural-sounding English voice available on this device.
+ * Kept under the old name for compatibility.
  */
 function selectNeutralVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   if (voices.length === 0) return null;
-
-  // Filter English voices
-  const englishVoices = voices.filter(
-    (v) => v.lang.startsWith('en-') || v.lang === 'en'
-  );
-
-  if (englishVoices.length === 0) {
-    // Fall back to any available voice
-    return voices[0] ?? null;
+  const english = voices.filter((v) => /^en([-_]|$)/i.test(v.lang || ''));
+  if (english.length === 0) return voices[0] ?? null;
+  let best: SpeechSynthesisVoice | null = null;
+  let bestScore = -Infinity;
+  for (const v of english) {
+    const sc = scoreVoiceNaturalness(v);
+    if (sc > bestScore) {
+      best = v;
+      bestScore = sc;
+    }
   }
-
-  // Prefer non-novelty voices: avoid names containing keywords that suggest novelty
-  const noveltyKeywords = [
-    'whisper', 'singing', 'novelty', 'cartoon', 'robotic',
-    'alien', 'monster', 'child', 'kid', 'zarvox', 'trinoids',
-    'hysterical', 'bells', 'boing', 'bad news', 'good news',
-    'bubbles', 'cellos', 'deranged', 'pipe organ', 'whisper',
-  ];
-
-  const neutralVoices = englishVoices.filter((v) => {
-    const nameLower = v.name.toLowerCase();
-    return !noveltyKeywords.some((keyword) => nameLower.includes(keyword));
-  });
-
-  // Prefer default voice if it's neutral and English
-  const defaultNeutral = neutralVoices.find((v) => v.default);
-  if (defaultNeutral) return defaultNeutral;
-
-  // Prefer US/GB English
-  const preferredLocales = ['en-US', 'en-GB', 'en-AU'];
-  for (const locale of preferredLocales) {
-    const match = neutralVoices.find((v) => v.lang === locale);
-    if (match) return match;
-  }
-
-  // Return first neutral English voice
-  return neutralVoices[0] ?? englishVoices[0] ?? null;
+  return best ?? english[0] ?? null;
 }
+
+/**
+ * Splits text into sentences so each is spoken as its own utterance. Short
+ * utterances sound more natural (prosody resets at each full stop), avoid the
+ * Chrome bug that cuts speech off after ~15 s, and let captions follow along.
+ */
+export function splitIntoSentences(text: string): string[] {
+  const parts = text
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9"'“])/)
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0);
+  // A single sentence is returned untouched (exact text, whitespace included).
+  return parts.length > 1 ? parts : [text];
+}
+
+/** Pause between sentences (ms) — a natural breath. */
+const SENTENCE_PAUSE_MS = 280;
 
 // ─── SpeechSystem Implementation ────────────────────────────────────────────
 
@@ -134,6 +218,9 @@ export class SpeechSystem implements ISpeechSystem {
   private _selectedVoice: SpeechSynthesisVoice | null = null;
   private _voiceLoaded: boolean = false;
   private _currentUtterance: SpeechSynthesisUtterance | null = null;
+  /** Incremented by cancel(); a running multi-sentence speak() stops when it changes. */
+  private _generation = 0;
+  private _primed = false;
 
   constructor() {
     this._initVoice();
@@ -150,13 +237,17 @@ export class SpeechSystem implements ISpeechSystem {
     if (voices.length > 0) {
       this._selectedVoice = selectNeutralVoice(voices);
       this._voiceLoaded = true;
-    } else if (typeof synth.addEventListener === 'function') {
-      // Voices load asynchronously in some browsers (Chrome)
+    }
+    if (typeof synth.addEventListener === 'function') {
+      // Voices load asynchronously (Chrome), and Edge's online "Natural" voices
+      // arrive in a later batch — re-pick the best voice every time the list changes.
       synth.addEventListener('voiceschanged', () => {
         const loadedVoices = synth.getVoices();
-        this._selectedVoice = selectNeutralVoice(loadedVoices);
-        this._voiceLoaded = true;
-      }, { once: true });
+        if (loadedVoices.length > 0) {
+          this._selectedVoice = selectNeutralVoice(loadedVoices);
+          this._voiceLoaded = true;
+        }
+      });
     }
   }
 
@@ -177,24 +268,86 @@ export class SpeechSystem implements ISpeechSystem {
       return this._captionOnlyFallback(text, options);
     }
 
-    try {
-      await this._attemptSpeak(text, options);
-    } catch (_firstError) {
-      // Retry once on failure
-      try {
-        await this._attemptSpeak(text, options);
-      } catch (_retryError) {
-        // Both attempts failed - fall back to caption-only
-        await this._captionOnlyFallback(text, options);
+    // Late voice load: pick now if the list arrived after construction.
+    if (!this._voiceLoaded) {
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) {
+        this._selectedVoice = selectNeutralVoice(voices);
+        this._voiceLoaded = true;
       }
     }
+
+    const sentences = splitIntoSentences(text);
+    const generation = this._generation;
+    let started = false;
+    const onStart = () => {
+      if (!started) {
+        started = true;
+        options?.onStart?.();
+      }
+    };
+
+    for (let i = 0; i < sentences.length; i++) {
+      if (generation !== this._generation) break; // cancelled mid-way
+      const sentence = sentences[i]!;
+      const isLast = i === sentences.length - 1;
+      const chunkOptions: SpeechOptions = { ...options, onStart, onEnd: undefined };
+      // The caption shows the full text for the whole speak() call (one set,
+      // one clear), while the audio is delivered sentence by sentence.
+      try {
+        await this._attemptSpeak(sentence, chunkOptions, text, isLast);
+      } catch (_firstError) {
+        // Retry once on failure
+        try {
+          await this._attemptSpeak(sentence, chunkOptions, text, isLast);
+        } catch (_retryError) {
+          // Both attempts failed - fall back to caption-only for this sentence
+          await this._captionOnlyFallback(sentence, chunkOptions, text, isLast);
+        }
+      }
+      if (i < sentences.length - 1 && generation === this._generation) {
+        await new Promise((r) => setTimeout(r, SENTENCE_PAUSE_MS));
+      }
+    }
+    if (this._currentCaption !== null && generation === this._generation) {
+      this._setCaption(null);
+    }
+    options?.onEnd?.();
+  }
+
+  /**
+   * Unlocks speech on browsers that only allow it after a user gesture
+   * (iPad / iPhone Safari). Call synchronously inside a tap handler before any
+   * later, non-gesture speak() — e.g. on the Start button.
+   */
+  prime(): void {
+    if (this._primed || !this.isAvailable()) return;
+    this._primed = true;
+    try {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      if (this._selectedVoice) u.voice = this._selectedVoice;
+      window.speechSynthesis.speak(u);
+    } catch {
+      // Non-fatal: speech simply stays caption-only until the next gesture.
+    }
+  }
+
+  /** Name of the voice that will be used (for diagnostics / UI). */
+  getVoiceName(): string | null {
+    return this._selectedVoice?.name ?? null;
   }
 
   /**
    * Attempt to speak using Web Speech API.
    * Rejects the promise on error.
    */
-  private _attemptSpeak(text: string, options?: SpeechOptions): Promise<void> {
+  private _attemptSpeak(
+    text: string,
+    options?: SpeechOptions,
+    caption: string = text,
+    clearOnEnd: boolean = true,
+  ): Promise<void> {
     return new Promise<void>((resolve, reject) => {
       const utterance = new SpeechSynthesisUtterance(text);
       this._currentUtterance = utterance;
@@ -213,12 +366,12 @@ export class SpeechSystem implements ISpeechSystem {
 
       // Synchronized caption events
       utterance.onstart = () => {
-        this._setCaption(text);
+        if (this._currentCaption !== caption) this._setCaption(caption);
         options?.onStart?.();
       };
 
       utterance.onend = () => {
-        this._setCaption(null);
+        if (clearOnEnd) this._setCaption(null);
         this._currentUtterance = null;
         options?.onEnd?.();
         resolve();
@@ -246,16 +399,21 @@ export class SpeechSystem implements ISpeechSystem {
    * Caption-only fallback when speech is unavailable or has failed.
    * Shows the caption for a calculated duration based on WPM, then clears it.
    */
-  private _captionOnlyFallback(text: string, options?: SpeechOptions): Promise<void> {
+  private _captionOnlyFallback(
+    text: string,
+    options?: SpeechOptions,
+    caption: string = text,
+    clearOnEnd: boolean = true,
+  ): Promise<void> {
     return new Promise<void>((resolve) => {
       const wpm = options?.rate ?? DEFAULT_WPM;
       const duration = estimateCaptionDurationMs(text, wpm);
 
-      this._setCaption(text);
+      if (this._currentCaption !== caption) this._setCaption(caption);
       options?.onStart?.();
 
       setTimeout(() => {
-        this._setCaption(null);
+        if (clearOnEnd) this._setCaption(null);
         options?.onEnd?.();
         resolve();
       }, duration);
@@ -266,6 +424,7 @@ export class SpeechSystem implements ISpeechSystem {
    * Cancel any ongoing speech.
    */
   cancel(): void {
+    this._generation++;
     if (this.isAvailable()) {
       window.speechSynthesis.cancel();
     }
@@ -319,6 +478,13 @@ export class SpeechSystem implements ISpeechSystem {
    */
   onCaptionChange(callback: CaptionChangeCallback): void {
     this._captionListeners.push(callback);
+  }
+
+  /**
+   * Remove a caption listener registered with onCaptionChange().
+   */
+  offCaptionChange(callback: CaptionChangeCallback): void {
+    this._captionListeners = this._captionListeners.filter((cb) => cb !== callback);
   }
 
   /**
