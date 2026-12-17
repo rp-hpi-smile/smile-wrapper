@@ -23,6 +23,9 @@ import type { CVWorkerManagerConfig } from '../cv/CVWorkerManager'
 import { detectBothArmsExtended } from '../analysis/ArmPoseDetector'
 import { PRIVACY_NOTICE_TEXT } from '../privacy/PrivacyManager'
 import { useAssessmentSession } from '../session/AssessmentSessionContext'
+import type { SpeechSystem } from '../audio/SpeechSystem'
+import { INSTRUCTION_TEXT } from './InstructionScreen'
+import { PdHeader } from '../components/PdHeader'
 import './CameraSetupScreen.css'
 
 // ─── CV Worker Configuration ─────────────────────────────────────────────────
@@ -45,6 +48,14 @@ interface CameraSetupScreenProps {
   dispatch: React.Dispatch<AppEvent>
   /** Which arm is being tested currently */
   testArm?: TestArm
+  /**
+   * Speech system for the spoken position instructions. When provided, the
+   * instructions (formerly a separate screen) play here once the camera is
+   * live, and "Start assessment" goes straight to position validation.
+   */
+  speechSystem?: SpeechSystem | null
+  /** Extra controls rendered in the side panel (e.g. the recording-consent toggle). */
+  extra?: React.ReactNode
 }
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -99,7 +110,12 @@ function describeCameraError(error: Error): string {
   }
 }
 
-export function CameraSetupScreen({ dispatch, testArm = 'left' }: CameraSetupScreenProps) {
+export function CameraSetupScreen({
+  dispatch,
+  testArm = 'left',
+  speechSystem,
+  extra,
+}: CameraSetupScreenProps) {
   // Shared session that persists the camera + CV pipeline across screens.
   const session = useAssessmentSession()
 
@@ -495,18 +511,68 @@ export function CameraSetupScreen({ dispatch, testArm = 'left' }: CameraSetupScr
     }
   }, [permissionState, stream, positionConfirmed, cvReady])
 
+  // ─── Spoken position instructions (merged from InstructionScreen) ────────
+  const [caption, setCaption] = useState<string | null>(null)
+  const [isSpeaking, setIsSpeaking] = useState(false)
+  const spokenOnceRef = useRef(false)
+
+  const speakInstructions = useCallback(async () => {
+    if (!speechSystem) {
+      setCaption(INSTRUCTION_TEXT)
+      return
+    }
+    setIsSpeaking(true)
+    try {
+      await speechSystem.speak(INSTRUCTION_TEXT, { rate: 140 })
+    } catch {
+      if (mountedRef.current) setCaption(INSTRUCTION_TEXT)
+    } finally {
+      if (mountedRef.current) setIsSpeaking(false)
+    }
+  }, [speechSystem])
+
+  // Live captions; listener removed and speech stopped when leaving the screen.
+  useEffect(() => {
+    if (!speechSystem) return
+    const onCaption = (text: string | null) => {
+      if (mountedRef.current) setCaption(text)
+    }
+    speechSystem.onCaptionChange(onCaption)
+    return () => {
+      speechSystem.offCaptionChange?.(onCaption)
+      speechSystem.cancel()
+    }
+  }, [speechSystem])
+
+  // Play once, as soon as the live preview is up.
+  useEffect(() => {
+    if (permissionState !== 'granted' || spokenOnceRef.current) return
+    spokenOnceRef.current = true
+    speakInstructions()
+  }, [permissionState, speakInstructions])
+
+  const handleReplay = useCallback(() => {
+    speechSystem?.cancel()
+    setCaption(null)
+    speakInstructions()
+  }, [speechSystem, speakInstructions])
+
   // ─── Continue Handler ────────────────────────────────────────────────────
 
   const handleContinue = useCallback(() => {
-    dispatch({ type: 'ALL_CHECKS_PASS' })
-  }, [dispatch])
+    speechSystem?.cancel()
+    // Instructions are given on this screen, so go straight to position
+    // validation (the separate instruction screen is skipped).
+    dispatch({ type: speechSystem !== undefined ? 'CONTINUE_TO_POSITION' : 'ALL_CHECKS_PASS' })
+  }, [dispatch, speechSystem])
 
   // ─── Render ──────────────────────────────────────────────────────────────
 
   // Permission denied state
   if (permissionState === 'denied') {
     return (
-      <div className="camera-setup-screen" role="region" aria-label="Camera Setup">
+      <div className="camera-setup-screen pd-setup" role="region" aria-label="Camera Setup">
+        <PdHeader step={1} />
         <div className="camera-setup-screen__permission-denied">
           <h2 className="camera-setup-screen__title">Camera Access Required</h2>
           <p className="camera-setup-screen__permission-message">
@@ -537,7 +603,8 @@ export function CameraSetupScreen({ dispatch, testArm = 'left' }: CameraSetupScr
   // Requesting state
   if (permissionState === 'requesting') {
     return (
-      <div className="camera-setup-screen" role="region" aria-label="Camera Setup">
+      <div className="camera-setup-screen pd-setup" role="region" aria-label="Camera Setup">
+        <PdHeader step={1} />
         <div className="camera-setup-screen__requesting">
           <h2 className="camera-setup-screen__title">Camera Setup</h2>
           <p className="camera-setup-screen__privacy-notice" data-testid="privacy-notice">
@@ -549,141 +616,229 @@ export function CameraSetupScreen({ dispatch, testArm = 'left' }: CameraSetupScr
     )
   }
 
-  // Granted state — show live preview (front-facing, both arms)
-
+  // Granted state — live preview + position instructions on ONE screen
+  const ready = positionConfirmed
   return (
-    <div className="camera-setup-screen" role="region" aria-label="Camera Setup">
-      <h2 className="camera-setup-screen__title">Camera Setup — Face the Camera</h2>
+    <div className="camera-setup-screen pd-setup" role="region" aria-label="Camera Setup">
+      <PdHeader step={1} />
 
-      {/* file:// warning — camera + models are blocked when opened directly */}
-      {isInsecureContext && (
-        <p className="camera-setup-screen__warning" role="alert" style={{ width: '100%' }}>
-          ⚠ You opened this file directly. The camera and pose model are blocked in this mode.
-          Please launch the app with <strong>RunPronatorDrift.bat</strong>
-          (it opens the app at http://localhost so everything works).
-        </p>
-      )}
-
-      {/* CV load error */}
-      {cvError && (
-        <p className="camera-setup-screen__warning" role="alert" style={{ width: '100%' }}>
-          ⚠ {cvError}
-        </p>
-      )}
-
-      {/* Live pose-detection status readout */}
-      <p
-        className="camera-setup-screen__debug"
-        aria-live="polite"
-        style={{
-          width: '100%',
-          textAlign: 'center',
-          fontSize: '0.85rem',
-          color: handDetected ? '#00e676' : 'var(--color-text-secondary)',
-          margin: 0,
-        }}
-      >
-        {debugStatus}
-      </p>
-
-      {/* Live camera preview with side-view overlay */}
-      <div className="camera-setup-screen__preview-container" ref={previewContainerRef}>
-        <video
-          ref={videoRef}
-          className="camera-setup-screen__video"
-          autoPlay
-          playsInline
-          muted
-          data-testid="camera-preview"
-          aria-label="Camera preview - front facing"
-        />
-        <CameraOverlay
-          width={displaySize.width}
-          height={displaySize.height}
-          videoWidth={videoDimensions.width}
-          videoHeight={videoDimensions.height}
-          objectFit="contain"
-          mirrored
-          mode="positioning"
-          testArm={testArm}
-          handLandmarks={handLandmarks}
-          poseLandmarks={poseLandmarks}
-        />
-      </div>
-
-      {/* Side panel with instructions and controls */}
-      <div className="camera-setup-screen__side-panel">
-        {/* Instructions */}
-        <div className="camera-setup-screen__instructions">
-          <p>
-            <strong>1.</strong> Face the camera so your head and both arms are in view
-            <br />
-            <strong>2.</strong> Hold <strong>both arms</strong> straight out in front of you
-            <br />
-            <strong>3.</strong> Turn your <strong>palms up</strong> (as if holding a tray)
-            <br />
-            <strong>4.</strong> Keep arms at shoulder height and close your eyes — the test starts
-            automatically
-          </p>
-        </div>
-
-        {/* Positioning feedback */}
-        <div className="camera-setup-screen__feedback" aria-live="polite" role="status">
-          {positionConfirmed ? (
-            <div className="camera-setup-screen__confirmed" data-testid="position-confirmed">
-              <span className="camera-setup-screen__confirmed-icon" aria-hidden="true">
-                ✓
-              </span>
-              <span className="camera-setup-screen__confirmed-text">
-                Both arms detected — ready!
-              </span>
+      <div className="pd-setup__grid">
+        {/* ── Camera stage ── */}
+        <div className="pd-setup__stage-wrap">
+          <div className="pd-setup__stage">
+            <div className="camera-setup-screen__preview-container" ref={previewContainerRef}>
+              <video
+                ref={videoRef}
+                className="camera-setup-screen__video"
+                autoPlay
+                playsInline
+                muted
+                data-testid="camera-preview"
+                aria-label="Camera preview - front facing"
+              />
+              <CameraOverlay
+                width={displaySize.width}
+                height={displaySize.height}
+                videoWidth={videoDimensions.width}
+                videoHeight={videoDimensions.height}
+                objectFit="contain"
+                mirrored
+                mode="positioning"
+                testArm={testArm}
+                handLandmarks={handLandmarks}
+                poseLandmarks={poseLandmarks}
+              />
             </div>
-          ) : handDetected ? (
-            <p
-              className="camera-setup-screen__correction"
-              data-testid="positioning-feedback"
-              style={{ borderColor: 'rgba(0, 230, 118, 0.4)', color: '#00e676' }}
+
+            <span className="pd-setup__corner pd-setup__corner--tl" aria-hidden="true" />
+            <span className="pd-setup__corner pd-setup__corner--tr" aria-hidden="true" />
+            <span className="pd-setup__corner pd-setup__corner--bl" aria-hidden="true" />
+            <span className="pd-setup__corner pd-setup__corner--br" aria-hidden="true" />
+
+            {/* Spoken instructions as subtitles over the video, where the participant is looking */}
+            <div
+              className={`pd-setup__subs${caption ? ' is-live' : ''}`}
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
             >
-              Both arms detected — hold steady...
+              {caption && <p>{caption}</p>}
+            </div>
+
+            {/* Live pose-detection status readout */}
+            <p
+              className={`camera-setup-screen__debug pd-setup__live${handDetected ? ' is-ok' : ''}`}
+              aria-live="polite"
+            >
+              <i aria-hidden="true" />
+              {debugStatus}
             </p>
-          ) : (
-            <p className="camera-setup-screen__correction" data-testid="positioning-feedback">
-              Waiting — hold both arms out in front at shoulder height, palms up
-            </p>
-          )}
+
+            {(isInsecureContext || cvError) && (
+              <div className="pd-setup__alerts">
+                {/* file:// warning — camera + models are blocked when opened directly */}
+                {isInsecureContext && (
+                  <p className="camera-setup-screen__warning" role="alert">
+                    ⚠ You opened this file directly. The camera and pose model are blocked in this
+                    mode. Please launch the app with <strong>RunPronatorDrift.bat</strong> (it opens
+                    the app at http://localhost so everything works).
+                  </p>
+                )}
+                {/* CV load error */}
+                {cvError && (
+                  <p className="camera-setup-screen__warning" role="alert">
+                    ⚠ {cvError}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Brightness warning */}
-        {brightnessLow && (
-          <p className="camera-setup-screen__warning" data-testid="brightness-warning" role="alert">
-            Lighting appears too low. Please improve lighting conditions.
-          </p>
-        )}
+        {/* ── Side panel: instructions + readiness + start ── */}
+        <aside className="camera-setup-screen__side-panel pd-setup__rail">
+          <section className="pd-card pd-setup__how" aria-label="Position instructions">
+            <h2 className="pd-card__title">
+              <span>01</span> Position
+              <span className="pd-card__title-aside">
+                <button
+                  className="pd-btn pd-btn--ghost pd-setup__replay"
+                  onClick={handleReplay}
+                  type="button"
+                  aria-label="Replay Instructions"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 9v6h4l5 4V5L8 9z" />
+                    <path d="M16 9.5a4 4 0 0 1 0 5" />
+                    {isSpeaking && <path d="M18.5 7a7.5 7.5 0 0 1 0 10" />}
+                  </svg>
+                  {isSpeaking ? 'Speaking' : 'Replay'}
+                </button>
+              </span>
+            </h2>
 
-        {/* Camera switch control */}
-        {cameras.length > 1 && (
-          <button
-            className="camera-setup-screen__btn camera-setup-screen__btn--switch"
-            onClick={handleSwitchCamera}
-            type="button"
-            data-testid="camera-switch-btn"
-            aria-label="Switch camera"
-          >
-            Switch Camera
-          </button>
-        )}
+            <div className="pd-setup__demo">
+              <svg className="pd-setup__figure" viewBox="0 0 200 150" aria-hidden="true">
+                <circle cx="100" cy="30" r="15" />
+                <line x1="100" y1="45" x2="100" y2="112" />
+                <line x1="80" y1="62" x2="120" y2="62" />
+                <line x1="80" y1="62" x2="28" y2="60" />
+                <line x1="120" y1="62" x2="172" y2="60" />
+                <ellipse cx="22" cy="60" rx="7" ry="4" className="palm" />
+                <ellipse cx="178" cy="60" rx="7" ry="4" className="palm" />
+                <line x1="100" y1="112" x2="86" y2="146" />
+                <line x1="100" y1="112" x2="114" y2="146" />
+                <text x="22" y="49" textAnchor="middle">
+                  ↑
+                </text>
+                <text x="178" y="49" textAnchor="middle">
+                  ↑
+                </text>
+              </svg>
+              <ol className="pd-setup__steps camera-setup-screen__instructions">
+                <li>
+                  <span>Face the camera — head and both arms in view</span>
+                </li>
+                <li>
+                  <span>
+                    Hold <strong>both arms</strong> straight out in front at shoulder height
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <strong>Palms up</strong> (like holding a tray), elbows straight, fingers
+                    together
+                  </span>
+                </li>
+                <li>
+                  <span>Look straight ahead — when told, close your eyes and hold for 30 s</span>
+                </li>
+              </ol>
+            </div>
+          </section>
 
-        {/* Continue button — enabled when position confirmed */}
-        {positionConfirmed && (
-          <button
-            className="camera-setup-screen__btn camera-setup-screen__btn--continue"
-            onClick={handleContinue}
-            type="button"
-            data-testid="continue-btn"
+          <section
+            className={`pd-card pd-setup__ready${ready ? ' is-ready' : ''}`}
+            aria-label="Readiness"
           >
-            Start Assessment
-          </button>
-        )}
+            <h2 className="pd-card__title">
+              <span>02</span> Ready check
+            </h2>
+
+            <div className="camera-setup-screen__feedback" aria-live="polite" role="status">
+              {positionConfirmed ? (
+                <div className="camera-setup-screen__confirmed" data-testid="position-confirmed">
+                  <span className="camera-setup-screen__confirmed-icon" aria-hidden="true">
+                    ✓
+                  </span>
+                  <span className="camera-setup-screen__confirmed-text">
+                    Both arms detected — ready!
+                  </span>
+                </div>
+              ) : handDetected ? (
+                <p
+                  className="camera-setup-screen__correction is-holding"
+                  data-testid="positioning-feedback"
+                >
+                  Both arms detected — hold steady...
+                </p>
+              ) : (
+                <p className="camera-setup-screen__correction" data-testid="positioning-feedback">
+                  Waiting — hold both arms out in front at shoulder height, palms up
+                </p>
+              )}
+            </div>
+
+            {/* Brightness warning */}
+            {brightnessLow && (
+              <p
+                className="camera-setup-screen__warning pd-setup__light"
+                data-testid="brightness-warning"
+                role="alert"
+              >
+                Lighting appears too low. Please improve lighting conditions.
+              </p>
+            )}
+
+            {extra}
+
+            <div className="pd-setup__go">
+              {/* Camera switch control */}
+              {cameras.length > 1 && (
+                <button
+                  className="pd-btn pd-btn--ghost camera-setup-screen__btn--switch"
+                  onClick={handleSwitchCamera}
+                  type="button"
+                  data-testid="camera-switch-btn"
+                  aria-label="Switch camera"
+                >
+                  Switch camera
+                </button>
+              )}
+              {/* Start — enabled when position confirmed */}
+              {positionConfirmed ? (
+                <button
+                  className="pd-btn camera-setup-screen__btn--continue"
+                  onClick={handleContinue}
+                  type="button"
+                  data-testid="continue-btn"
+                >
+                  Start assessment <span aria-hidden="true">→</span>
+                </button>
+              ) : (
+                <button
+                  className="pd-btn"
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  data-testid="continue-btn-pending"
+                >
+                  Start assessment <span aria-hidden="true">→</span>
+                </button>
+              )}
+            </div>
+          </section>
+        </aside>
       </div>
     </div>
   )

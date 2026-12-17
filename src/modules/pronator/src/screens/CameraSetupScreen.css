@@ -254,3 +254,490 @@
   text-align: center;
   line-height: 1.5;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+ * Combined Camera Setup + Position Instructions (.pd-setup)
+ * One screen on iPad landscape: large camera stage + side rail.
+ * ═════════════════════════════════════════════════════════════════════ */
+.camera-setup-screen.pd-setup {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  padding: 0;
+  text-align: left;
+}
+.pd-setup .camera-setup-screen__permission-denied,
+.pd-setup .camera-setup-screen__requesting {
+  margin: auto;
+  max-width: 640px;
+}
+.pd-setup__grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  container-type: size;
+  container-name: pdsetup;
+  grid-template-columns: minmax(0, 1fr) clamp(270px, 29%, 380px);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'stage how'
+    'ready how';
+  gap: 14px 16px;
+}
+
+/* Stage: preview sized to the largest 16:9 box that fits */
+.pd-setup__stage-wrap {
+  grid-area: stage;
+  /* inline-size container: cqw = this column's width; cqh resolves to the
+     page grid (size container) so the stage can be capped by its height. */
+  container-type: inline-size;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+}
+.pd-setup__stage {
+  position: relative;
+  /* Largest 16:9 box that fits the column, leaving room for the ready card */
+  width: min(100cqw, (100cqh - 190px) * 16 / 9);
+  aspect-ratio: 16 / 9;
+}
+.pd-setup .camera-setup-screen__preview-container {
+  flex: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(0, 229, 255, 0.08),
+    0 0 32px rgba(0, 229, 255, 0.18),
+    0 18px 48px rgba(0, 0, 0, 0.6);
+}
+.pd-setup__corner {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: 0 solid var(--color-accent-cyan);
+  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.7));
+  pointer-events: none;
+  z-index: 3;
+}
+.pd-setup__corner--tl { top: 12px; left: 12px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 6px; }
+.pd-setup__corner--tr { top: 12px; right: 12px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 6px; }
+.pd-setup__corner--bl { bottom: 12px; left: 12px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 6px; }
+.pd-setup__corner--br { bottom: 12px; right: 12px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 6px; }
+
+/* Live detection chip, top-left of the stage */
+.pd-setup .pd-setup__live {
+  position: absolute;
+  left: 54px;
+  top: 20px;
+  z-index: 3;
+  max-width: calc(100% - 108px);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 7px 14px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-warning);
+  background: rgba(5, 8, 16, 0.75);
+  border: 1px solid rgba(255, 204, 0, 0.45);
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+.pd-setup .pd-setup__live i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.pd-setup .pd-setup__live.is-ok {
+  color: var(--color-success);
+  border-color: rgba(0, 230, 118, 0.5);
+}
+.pd-setup__alerts {
+  position: absolute;
+  top: 62px;
+  left: 56px;
+  right: 56px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pd-setup__alerts .camera-setup-screen__warning {
+  margin: 0;
+  background: rgba(30, 20, 0, 0.88);
+}
+
+/* Rail */
+/* The rail's two cards are placed on the page grid: instructions on the
+   right (full height), the ready check as a bar under the camera. */
+.pd-setup__rail.camera-setup-screen__side-panel {
+  display: contents;
+}
+.pd-setup__how {
+  grid-area: how;
+  min-height: 0;
+  overflow: auto;
+}
+.pd-setup__ready {
+  grid-area: ready;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  grid-template-areas:
+    'title title title'
+    'fb    consent go'
+    'light consent go';
+  grid-template-rows: auto auto 1fr;
+  column-gap: 14px;
+  align-items: start;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.pd-setup__ready > .pd-card__title {
+  grid-area: title;
+  margin-bottom: 10px;
+}
+.pd-setup__ready > .camera-setup-screen__feedback {
+  grid-area: fb;
+  min-height: min-content;
+}
+.pd-setup__ready > .pd-setup__light {
+  grid-area: light;
+}
+.pd-setup__ready > .app__recording-consent {
+  grid-area: consent;
+  margin: 0;
+}
+.pd-setup__ready > .pd-setup__go {
+  grid-area: go;
+  align-self: stretch;
+  margin: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+/* Enough height under the camera: stack the ready card vertically with a
+   full-width Start button at the bottom (no empty band). */
+@container pdsetup (min-height: 640px) {
+  .pd-setup__ready {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      'title   title'
+      'fb      light'
+      'consent consent'
+      'go      go';
+    row-gap: 10px;
+  }
+  .pd-setup__ready:not(:has(.pd-setup__light)) {
+    grid-template-areas:
+      'title   title'
+      'fb      fb'
+      'consent consent'
+      'go      go';
+  }
+  .pd-setup__ready > .pd-setup__light {
+    margin: 0;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+  }
+  .pd-setup__ready > .camera-setup-screen__feedback,
+  .pd-setup__ready > .camera-setup-screen__feedback > * {
+    height: 100%;
+  }
+  .pd-setup__ready > .camera-setup-screen__feedback > * {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+  }
+  .pd-setup__ready > .pd-setup__go {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+  .pd-setup__ready > .pd-setup__go .pd-btn:not(.pd-btn--ghost) {
+    flex: 1;
+    min-height: 60px;
+    font-size: 15px;
+  }
+}
+.pd-setup__ready.is-ready {
+  border-color: rgba(0, 230, 118, 0.55);
+  box-shadow: inset 0 0 28px rgba(0, 230, 118, 0.08);
+}
+
+.pd-setup__replay {
+  min-height: 36px;
+  padding: 0 12px;
+  gap: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+}
+.pd-setup__replay svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pd-setup__demo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pd-setup__figure {
+  flex: 0 1 auto;
+  align-self: center;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  min-height: 60px;
+  max-height: 140px;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  border-radius: 10px;
+  background: radial-gradient(ellipse at center, rgba(0, 229, 255, 0.08), transparent 70%);
+  fill: none;
+  stroke: var(--color-accent-cyan);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.5));
+}
+.pd-setup__figure .palm {
+  fill: var(--color-accent-cyan);
+}
+.pd-setup__figure text {
+  fill: var(--color-accent-orange);
+  stroke: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+.pd-setup .pd-setup__steps.camera-setup-screen__instructions {
+  counter-reset: pdset;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 8px;
+}
+.pd-setup__steps li {
+  counter-increment: pdset;
+  position: relative;
+  flex: 1 1 0;
+  max-height: 84px;
+  display: flex;
+  align-items: center;
+  padding: 6px 10px 6px 44px;
+  background: rgba(0, 229, 255, 0.03);
+  border: 1px solid rgba(0, 229, 255, 0.1);
+  border-radius: 6px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+}
+.pd-setup__steps li strong {
+  color: var(--color-accent-cyan);
+  font-weight: 600;
+}
+.pd-setup__steps li::before {
+  content: counter(pdset);
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-accent-cyan);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 50%;
+  background: var(--color-bg-surface-2);
+}
+
+/* Spoken instructions as subtitles over the video */
+.pd-setup__subs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 0 44px 20px;
+  pointer-events: none;
+}
+.pd-setup__subs.is-live {
+  padding-top: 48px;
+  background: linear-gradient(180deg, transparent, rgba(5, 8, 16, 0.85) 45%, rgba(5, 8, 16, 0.94));
+  border-radius: 0 0 16px 16px;
+}
+.pd-setup__subs p {
+  margin: 0;
+  max-width: 900px;
+  font-size: clamp(15px, 2.4cqh, 22px);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+}
+
+/* Readiness */
+.pd-setup .camera-setup-screen__feedback {
+  min-height: 0;
+  justify-content: stretch;
+}
+.pd-setup .camera-setup-screen__correction,
+.pd-setup .camera-setup-screen__confirmed {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  text-align: left;
+  border-radius: 6px;
+}
+.pd-setup .camera-setup-screen__correction {
+  color: var(--color-warning);
+  background: rgba(255, 204, 0, 0.06);
+  border: 1px solid rgba(255, 204, 0, 0.35);
+}
+.pd-setup .camera-setup-screen__correction.is-holding {
+  color: var(--color-success);
+  background: rgba(0, 230, 118, 0.06);
+  border-color: rgba(0, 230, 118, 0.4);
+}
+.pd-setup .camera-setup-screen__confirmed {
+  background: rgba(0, 230, 118, 0.1);
+  border: 1px solid rgba(0, 230, 118, 0.5);
+}
+.pd-setup .camera-setup-screen__confirmed-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+.pd-setup .pd-setup__light {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  text-align: left;
+}
+
+/* On-device recording consent (rendered by App into the rail) */
+.pd-setup .app__recording-consent {
+  margin-top: 10px;
+}
+.pd-setup .app__recording-consent-label {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.pd-setup .app__recording-consent-label input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent-cyan);
+}
+.pd-setup .app__recording-consent-label:has(input:checked) {
+  color: var(--color-text-primary);
+  border-color: rgba(0, 229, 255, 0.5);
+  background: rgba(0, 229, 255, 0.07);
+}
+
+.pd-setup__go {
+  display: flex;
+  gap: 8px;
+}
+.pd-setup__go .pd-btn--ghost {
+  min-height: 38px;
+}
+
+/* Short landscape screens */
+@media (max-height: 760px) {
+  .camera-setup-screen.pd-setup {
+    gap: 10px;
+  }
+  .pd-setup__grid {
+    gap: 12px;
+  }
+  .pd-setup__rail.camera-setup-screen__side-panel {
+    gap: 10px;
+  }
+  .pd-setup__figure {
+    max-height: 96px;
+  }
+  .pd-setup__steps li {
+    font-size: 13.5px;
+  }
+  .pd-setup__demo {
+    gap: 8px;
+  }
+  .pd-setup .pd-setup__steps.camera-setup-screen__instructions {
+    gap: 5px;
+  }
+  .pd-setup .app__recording-consent-label {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .pd-setup .camera-setup-screen__correction,
+  .pd-setup .camera-setup-screen__confirmed {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .pd-setup__go .pd-btn {
+    min-height: 50px;
+  }
+  .pd-setup__go .pd-btn:not(.pd-btn--ghost) {
+    padding: 0 18px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+}
+/* Tall screens */
+@media (min-height: 950px) {
+  .pd-setup__figure {
+    max-height: 190px;
+    max-width: 300px;
+  }
+  .pd-setup__steps li {
+    font-size: 16.5px;
+  }
+}

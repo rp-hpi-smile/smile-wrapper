@@ -1,0 +1,180 @@
+/* Shared SMILE header for the combined Pronator Drift screens. */
+.pd-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 2px 2px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.pd-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 120px;
+  height: 2px;
+  background: var(--color-accent-cyan);
+  box-shadow: 0 0 10px var(--color-accent-cyan);
+}
+.pd-head__brand {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-right: auto;
+}
+.pd-head__mark {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 0.18em;
+  color: var(--color-accent-cyan);
+  text-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+}
+.pd-head__sub {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.pd-head__steps {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd-head__steps li {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  padding: 6px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+.pd-head__steps li span {
+  color: var(--color-accent-cyan);
+  margin-right: 3px;
+}
+.pd-head__steps li.is-done {
+  color: var(--color-success);
+  border-color: rgba(0, 230, 118, 0.45);
+}
+.pd-head__steps li.is-done span {
+  color: var(--color-success);
+}
+.pd-head__steps li.is-on {
+  color: var(--color-bg-primary);
+  background: var(--color-accent-cyan);
+  border-color: var(--color-accent-cyan);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+}
+.pd-head__steps li.is-on span {
+  color: var(--color-bg-primary);
+}
+
+/* Shared card pattern (cut corner + glowing diagonal, numbered title) */
+.pd-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 20px;
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.05), transparent 40%),
+    var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  display: flex;
+  flex-direction: column;
+}
+.pd-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(100% - 16px);
+  width: 22.6px;
+  height: 1px;
+  background: var(--color-accent-cyan);
+  box-shadow: 0 0 6px var(--color-accent-cyan);
+  transform-origin: top left;
+  transform: rotate(45deg);
+}
+.pd-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+  text-shadow: none;
+}
+.pd-card__title > span:first-child {
+  color: var(--color-accent-orange);
+  text-shadow: 0 0 8px rgba(255, 107, 0, 0.5);
+}
+.pd-card__title-aside {
+  margin-left: auto;
+}
+
+/* Shared primary button with cut corners */
+.pd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--color-accent-orange);
+  border: none;
+  border-radius: 4px;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  box-shadow: none;
+  filter: drop-shadow(0 0 10px rgba(255, 107, 0, 0.55));
+  cursor: pointer;
+  transition: filter 0.2s, opacity 0.15s;
+}
+.pd-btn:hover:not(:disabled) {
+  filter: drop-shadow(0 0 18px rgba(255, 107, 0, 0.9));
+}
+.pd-btn:focus-visible {
+  outline: 2px solid var(--color-accent-cyan);
+  outline-offset: 3px;
+}
+.pd-btn:disabled {
+  color: var(--color-text-muted);
+  background: #1a2238;
+  filter: none;
+  cursor: not-allowed;
+}
+.pd-btn--ghost {
+  min-height: 46px;
+  padding: 0 18px;
+  font-size: 12px;
+  color: var(--color-accent-cyan);
+  background: transparent;
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  clip-path: none;
+  border-radius: 6px;
+  filter: none;
+  box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.08);
+}
+.pd-btn--ghost:hover:not(:disabled) {
+  filter: none;
+  background: rgba(0, 229, 255, 0.08);
+}

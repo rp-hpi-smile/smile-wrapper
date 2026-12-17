@@ -51,6 +51,13 @@ onBeforeUnmount(() => {
 #pronator-app {
   margin: -2rem;
   min-width: 834px;
+  /*
+   * Fill the pane in the app's dark colour (--color-bg-primary) from the first
+   * frame. The app's own stylesheet is only attached once the React chunk has
+   * loaded, so without this the white host body shows while it loads.
+   */
+  min-height: calc(100vh - var(--hub-topbar-height, 0px));
+  background-color: #050810;
 }
 
 /* React root: fill the wrapper, don't expand to 100vh */
@@ -73,5 +80,41 @@ onBeforeUnmount(() => {
 /* Compatibility gate: same fix */
 #pronator-app .compatibility-gate {
   min-height: unset;
+}
+
+/*
+ * One-screen layout for the combined Start (details + declaration) and
+ * Setup (camera + instructions) screens. Everything fits the iPad landscape
+ * viewport — no page scrolling. Other screens (position validation,
+ * calibration, assessment, results) keep the natural-height layout above.
+ */
+#pronator-app:has(.pd-start, .pd-setup) {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+#pronator-app:has(.pd-start, .pd-setup) .app,
+#pronator-app:has(.pd-start, .pd-setup) .compatibility-gate {
+  height: 100%;
+}
+#pronator-app:has(.pd-start, .pd-setup) .app__portrait-container {
+  height: 100%;
+  padding: 16px 22px 18px;
+  justify-content: stretch;
+}
+#pronator-app:has(.pd-start, .pd-setup) .app__screen {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: stretch;
+}
+@media (max-height: 760px) {
+  #pronator-app:has(.pd-start, .pd-setup) .app__portrait-container {
+    padding: 12px 20px 14px;
+  }
 }
 </style>
