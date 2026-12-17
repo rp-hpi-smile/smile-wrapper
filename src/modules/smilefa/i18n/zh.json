@@ -56,6 +56,8 @@
   "s2.tip.light": "面向均匀的光源，避免侧光。",
   "s2.tip.glasses": "如可能请摘下眼镜。",
   "s2.tip.fill": "让脸部填满椭圆，坐直。",
+  "s2.offline": "离线：加载视频文件",
+  "fa.live": "实时 · 人脸网格",
 
   "s3.phases": "阶段",
   "s3.quality": "质量",

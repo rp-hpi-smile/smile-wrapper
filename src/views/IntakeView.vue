@@ -12,6 +12,7 @@ function generateSessionId() {
 
 // Generated once per load; plain const so it never changes while the view is mounted.
 const sessionId = generateSessionId()
+const sessionShort = sessionId.slice(0, 8).toUpperCase()
 
 const router = useRouter()
 const sessionStore = useSessionStore()
@@ -24,6 +25,16 @@ const form = reactive({
 
 const participantId = computed(() => formatParticipantId(form.full_name))
 
+const initials = computed(() => {
+  const parts = form.full_name.trim().split(/\s+/).filter(Boolean)
+  if (!parts.length) return ''
+  const first = parts[0][0]
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : ''
+  return (first + last).toUpperCase()
+})
+
+const SEX_OPTIONS = ['Male', 'Female', 'Other', 'Prefer not to say']
+
 const SAFETY_ITEMS = [
   { id: 'safe-sit-stand', label: 'I can safely sit or stand for the duration of the test' },
   { id: 'clear-space', label: 'I have clear space around me' },
@@ -35,14 +46,35 @@ const SAFETY_ITEMS = [
   },
 ]
 
+const STOP_SIGNS = [
+  'Sudden weakness or numbness on one side',
+  'Difficulty speaking or understanding speech',
+  'Sudden severe headache',
+  'Sudden vision problems',
+  'Loss of balance or coordination',
+]
+
 // Safety confirmations (not persisted with the intake data)
 const confirmed = reactive(Object.fromEntries(SAFETY_ITEMS.map((i) => [i.id, false])))
-const allConfirmed = computed(() => SAFETY_ITEMS.every((i) => confirmed[i.id]))
+const confirmedCount = computed(() => SAFETY_ITEMS.filter((i) => confirmed[i.id]).length)
+const allConfirmed = computed(() => confirmedCount.value === SAFETY_ITEMS.length)
+
+const filled = (v) => String(v).trim() !== ''
+const identityDone = computed(() => Object.values(form).every(filled))
 
 // All fields must be non-empty strings and all safety items confirmed
-const isFormComplete = computed(
-  () => Object.values(form).every((v) => String(v).trim() !== '') && allConfirmed.value,
-)
+const isFormComplete = computed(() => identityDone.value && allConfirmed.value)
+
+// What is still blocking Save, shown beside the button
+const missing = computed(() => {
+  const m = []
+  if (!filled(form.full_name)) m.push('name')
+  if (!filled(form.age)) m.push('age')
+  if (!filled(form.sex)) m.push('sex')
+  const left = SAFETY_ITEMS.length - confirmedCount.value
+  if (left) m.push(`${left} safety check${left > 1 ? 's' : ''}`)
+  return m
+})
 
 function handleSave() {
   if (!isFormComplete.value) return
@@ -59,87 +91,144 @@ function handleSave() {
 
 <template>
   <main class="intake-layout">
-    <!-- Header -->
-    <header class="intake-header">
-      <div class="photo-placeholder" aria-label="Photo placeholder">
-        <span class="photo-label">Photo</span>
-      </div>
-      <div class="session-info">
-        <div class="info-row">
-          <span class="info-label">Participant ID</span>
-          <span class="info-value">{{ participantId }}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Session ID</span>
-          <span class="info-value">{{ sessionId }}</span>
-        </div>
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">SMILE</span>
+        <span class="brand-sub">Session Intake</span>
       </div>
 
-      <div class="urgent-warning" role="alert" aria-live="assertive">
-        <span class="urgent-warning-icon" aria-hidden="true">⚠</span>
-        <div>
-          <strong class="urgent-warning-heading"
-            >STOP immediately and seek emergency medical attention if you experience:</strong
-          >
-          <ul class="urgent-warning-list">
-            <li>Sudden weakness or numbness on one side</li>
-            <li>Difficulty speaking or understanding speech</li>
-            <li>Sudden severe headache</li>
-            <li>Sudden vision problems</li>
-            <li>Loss of balance or coordination</li>
-          </ul>
-        </div>
+      <ol class="steps" aria-label="Progress">
+        <li :class="{ done: identityDone }"><span>01</span> Participant</li>
+        <li :class="{ done: allConfirmed }"><span>02</span> Safety</li>
+        <li :class="{ done: isFormComplete }"><span>03</span> Launch</li>
+      </ol>
+
+      <div class="session-chip" :title="'Session ID: ' + sessionId">
+        <span class="chip-label">Session</span>
+        <span class="chip-value">{{ sessionShort }}</span>
+        <span class="chip-dot" aria-hidden="true"></span>
       </div>
     </header>
 
-    <!-- Two-column form -->
-    <form class="intake-form" @submit.prevent="handleSave" novalidate>
-      <div class="form-grid">
-        <!-- Left column: Demographics -->
-        <fieldset class="form-section">
-          <legend>Demographics</legend>
+    <form class="console" @submit.prevent="handleSave" novalidate>
+      <!-- 01 Participant -->
+      <fieldset class="panel panel-identity" :class="{ complete: identityDone }">
+        <legend class="panel-title"><span class="panel-num">01</span> Participant</legend>
 
-          <div class="field">
-            <label for="full_name">Full Name</label>
-            <input id="full_name" v-model="form.full_name" type="text" autocomplete="name" />
+        <div class="id-card">
+          <div class="avatar" aria-label="Photo placeholder">
+            <span v-if="initials" class="avatar-initials">{{ initials }}</span>
+            <svg v-else viewBox="0 0 24 24" class="avatar-icon" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+            </svg>
           </div>
-
-          <div class="field">
-            <label for="age">Age</label>
-            <input id="age" v-model.number="form.age" type="number" min="0" max="120" />
+          <div class="id-readout">
+            <span class="readout-label">Participant ID</span>
+            <span class="readout-value" :class="{ empty: participantId === '—' }">
+              {{ participantId === '—' ? 'Awaiting name…' : participantId }}
+            </span>
           </div>
+        </div>
 
-          <div class="field">
-            <label for="sex">Sex</label>
-            <select id="sex" v-model="form.sex">
-              <option value="" disabled>Select…</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-              <option value="Other">Other</option>
-              <option value="Prefer not to say">Prefer not to say</option>
-            </select>
+        <div class="field">
+          <label for="full_name">Full name</label>
+          <input
+            id="full_name"
+            v-model="form.full_name"
+            type="text"
+            autocomplete="name"
+            placeholder="e.g. Tan Mei Ling"
+          />
+        </div>
+
+        <div class="field">
+          <label for="age">Age</label>
+          <div class="input-unit">
+            <input
+              id="age"
+              v-model.number="form.age"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="120"
+              placeholder="—"
+            />
+            <span class="unit">years</span>
+          </div>
+        </div>
+
+        <fieldset class="field" id="sex">
+          <legend class="field-legend">Sex</legend>
+          <div class="segmented" role="radiogroup">
+            <label
+              v-for="opt in SEX_OPTIONS"
+              :key="opt"
+              class="seg"
+              :class="{ on: form.sex === opt }"
+            >
+              <input v-model="form.sex" type="radio" name="sex" :value="opt" />
+              <span>{{ opt }}</span>
+            </label>
           </div>
         </fieldset>
+      </fieldset>
 
-        <!-- Right column: Safety confirmation -->
-        <div class="safety-column">
-          <fieldset class="form-section">
-            <legend>Safety Checklist</legend>
-            <label v-for="item in SAFETY_ITEMS" :key="item.id" class="check-row">
-              <input v-model="confirmed[item.id]" type="checkbox" />
-              <span>{{ item.label }}</span>
-            </label>
-          </fieldset>
+      <!-- 02 Safety -->
+      <fieldset class="panel panel-safety" :class="{ complete: allConfirmed }">
+        <legend class="panel-title">
+          <span class="panel-num">02</span> Safety Checklist
+          <span class="counter" aria-live="polite"
+            >{{ confirmedCount }}/{{ SAFETY_ITEMS.length }}</span
+          >
+        </legend>
 
-          <p class="seated-recommendation">
-            We recommend performing this test while seated if you are uncertain about your balance.
-          </p>
+        <div class="meter" aria-hidden="true">
+          <span :style="{ width: (confirmedCount / SAFETY_ITEMS.length) * 100 + '%' }"></span>
         </div>
-      </div>
 
-      <!-- Footer -->
-      <footer class="form-footer">
-        <button type="submit" class="btn-save" :disabled="!isFormComplete">Save</button>
+        <div class="checklist">
+          <label
+            v-for="item in SAFETY_ITEMS"
+            :key="item.id"
+            class="check-tile"
+            :class="{ on: confirmed[item.id] }"
+          >
+            <input v-model="confirmed[item.id]" type="checkbox" />
+            <span class="tick" aria-hidden="true">
+              <svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" /></svg>
+            </span>
+            <span class="check-text">{{ item.label }}</span>
+          </label>
+        </div>
+
+        <p class="note">
+          <span class="note-icon" aria-hidden="true">i</span>
+          We recommend performing this test while seated if you are uncertain about your balance.
+        </p>
+      </fieldset>
+
+      <!-- Stop conditions -->
+      <section class="stop-strip" role="alert" aria-live="assertive">
+        <div class="stop-head">
+          <span class="stop-icon" aria-hidden="true">!</span>
+          <strong>STOP immediately and seek emergency medical attention if you experience:</strong>
+        </div>
+        <ul class="stop-list">
+          <li v-for="s in STOP_SIGNS" :key="s">{{ s }}</li>
+        </ul>
+      </section>
+
+      <!-- Launch bar -->
+      <footer class="launch-bar">
+        <p class="launch-status" :class="{ ready: isFormComplete }" aria-live="polite">
+          <template v-if="isFormComplete">All systems go. Ready to begin.</template>
+          <template v-else>Still needed: {{ missing.join(' · ') }}</template>
+        </p>
+        <button type="submit" class="btn-save" :disabled="!isFormComplete">
+          Save &amp; Continue <span aria-hidden="true">→</span>
+        </button>
       </footer>
     </form>
   </main>
@@ -148,310 +237,885 @@ function handleSave() {
 <style scoped>
 /* ── TRON / BlazePod theme ── */
 .intake-layout {
+  --bg: #050810;
+  --panel: #0b1324;
+  --field: #0f1a30;
+  --cyan: #00e5ff;
+  --cyan-dim: rgba(0, 229, 255, 0.18);
+  --cyan-glow: rgba(0, 229, 255, 0.35);
+  --orange: #ff6b00;
+  --red: #ff2d4a;
+  --text: #e8eaf0;
+  --muted: #7d8bab;
+
   min-height: 100vh;
-  padding: 2rem;
-  background: #050810;
-  color: #e8eaf0;
-  font-family: 'Exo 2', sans-serif;
-  /* faint cyan grid */
-  background-image:
-    linear-gradient(rgba(0, 229, 255, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 229, 255, 0.07) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-
-/* Header */
-.intake-header {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding-bottom: 1.25rem;
-  margin-bottom: 2rem;
-  border-bottom: 1px solid rgba(0, 229, 255, 0.18);
-}
-
-.photo-placeholder {
-  flex-shrink: 0;
-  width: 80px;
-  height: 80px;
-  border-radius: 4px;
-  background: #111d35;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(0, 229, 255, 0.18);
-}
-
-.photo-label {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6b7a99;
-  user-select: none;
-}
-
-.session-info {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  padding: 1.25rem 2rem 0;
+  box-sizing: border-box;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(0, 229, 255, 0.12), transparent 60%),
+    linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    40px 40px,
+    40px 40px;
 }
 
-.info-row {
+/* ── Top bar ── */
+.topbar {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--cyan-dim);
+  position: relative;
+}
+.topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 140px;
+  height: 2px;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+}
+
+.brand {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
-
-.info-label {
+.brand-mark {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 1.35rem;
+  letter-spacing: 0.18em;
+  color: var(--cyan);
+  text-shadow: 0 0 14px var(--cyan-glow);
+}
+.brand-sub {
   font-family: 'Orbitron', sans-serif;
   font-size: 0.65rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: #6b7a99;
-  min-width: 110px;
+  color: var(--muted);
 }
 
-.info-value {
-  font-family: 'Exo 2', sans-serif;
-  font-size: 1rem;
-  font-weight: 600;
-  color: #00e5ff;
-  text-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
-}
-
-/* Form grid */
-.intake-form {
+.steps {
   display: flex;
-  flex-direction: column;
-  gap: 2rem;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--cyan-dim);
+  border-radius: 999px;
+  transition: all 0.25s;
+}
+.steps li span {
+  color: var(--cyan);
+  margin-right: 0.3rem;
+}
+.steps li.done {
+  color: var(--bg);
+  background: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan-glow);
+}
+.steps li.done span {
+  color: var(--bg);
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 480px) minmax(0, 560px);
-  gap: 2rem;
-  align-items: start;
-  justify-content: center;
+.session-chip {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--cyan-dim);
+  border-radius: 4px;
+  background: rgba(0, 229, 255, 0.04);
 }
-
-@media (max-width: 1100px) {
-  .form-grid {
-    grid-template-columns: minmax(0, 1fr);
+.chip-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chip-value {
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--cyan);
+}
+.chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22e58a;
+  box-shadow: 0 0 8px #22e58a;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
   }
 }
 
-/* Safety column */
-.safety-column {
+/* ── Console grid ── */
+.console {
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-areas:
+    'p s'
+    'stop stop'
+    'bar bar';
+  gap: 1.25rem 1.5rem;
+  align-content: start;
+}
+
+/* Panels */
+.panel {
+  margin: 0;
+  min-width: 0;
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.05), transparent 40%), var(--panel);
+  border: 1px solid var(--cyan-dim);
+  border-radius: 8px;
+  position: relative;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+  /* clipped TRON corner */
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}
+.panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(100% - 18px);
+  width: 25.5px;
+  height: 1px;
+  background: var(--cyan);
+  box-shadow: 0 0 6px var(--cyan);
+  transform-origin: top left;
+  transform: rotate(45deg);
+}
+.panel-identity {
+  grid-area: p;
+}
+.panel-safety {
+  grid-area: s;
+}
+.panel.complete {
+  border-color: rgba(0, 229, 255, 0.55);
+  box-shadow: inset 0 0 30px rgba(0, 229, 255, 0.08);
+}
+
+.panel-title {
+  float: left; /* pulls legend inside the box */
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  margin-bottom: 1.1rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.panel-title + * {
+  clear: both;
+}
+.panel-num {
+  color: var(--orange);
+  text-shadow: 0 0 8px rgba(255, 107, 0, 0.5);
+}
+.counter {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--cyan);
+}
+
+/* ID card */
+.id-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem;
+  margin-bottom: 1.25rem;
+  border: 1px dashed var(--cyan-dim);
+  border-radius: 6px;
+  background: rgba(0, 229, 255, 0.03);
+}
+.avatar {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--cyan);
+  box-shadow:
+    0 0 12px var(--cyan-glow),
+    inset 0 0 12px rgba(0, 229, 255, 0.15);
+  background: var(--field);
+}
+.avatar-initials {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--cyan);
+}
+.avatar-icon {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+.id-readout {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.25rem;
+  min-width: 0;
 }
-
-.urgent-warning {
-  flex: 1;
-  max-width: 560px;
-  margin-left: auto;
-  display: flex;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  background: rgba(255, 40, 60, 0.12);
-  border: 1px solid #ff2d4a;
-  border-radius: 6px;
-  color: #ffd9de;
-}
-
-.urgent-warning-icon {
-  font-size: 1.5rem;
-  color: #ff2d4a;
-}
-
-.urgent-warning-heading {
-  display: block;
-  margin-bottom: 0.5rem;
-  color: #ff5c73;
-}
-
-.urgent-warning-list {
-  margin: 0;
-  padding-left: 1.25rem;
-}
-
-.check-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  margin-bottom: 0.9rem;
-  cursor: pointer;
-  line-height: 1.4;
-}
-
-.check-row:last-child {
-  margin-bottom: 0;
-}
-
-.check-row input {
-  flex-shrink: 0;
-  width: 1.1rem;
-  height: 1.1rem;
-  margin-top: 0.2rem;
-  accent-color: #00e5ff;
-}
-
-.seated-recommendation {
-  margin: 0;
-  color: #6b7a99;
-  font-size: 0.9rem;
-}
-
-/* Fieldset / legend */
-.form-section {
-  background: #0d1526;
-  border: 1px solid rgba(0, 229, 255, 0.18);
-  border-top: 3px solid #ff6b00;
-  border-radius: 6px;
-  padding: 1.25rem 1.5rem;
-  margin: 0;
-  box-shadow:
-    0 0 12px rgba(0, 229, 255, 0.5),
-    0 0 28px rgba(0, 229, 255, 0.2);
-}
-
-.form-section legend {
-  padding: 0 0.5rem;
+.readout-label {
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #00e5ff;
-  text-shadow: 0 0 8px rgba(0, 229, 255, 0.4);
+  color: var(--muted);
+}
+.readout-value {
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--cyan);
+  text-shadow: 0 0 8px var(--cyan-glow);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.readout-value.empty {
+  color: var(--muted);
+  text-shadow: none;
+  font-style: italic;
+  font-weight: 400;
 }
 
 /* Fields */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  margin-bottom: 1.1rem;
+  gap: 0.4rem;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
-
 .field:last-child {
   margin-bottom: 0;
 }
-
-.field label {
+.field > label,
+.field-legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.65rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #6b7a99;
+  color: var(--muted);
 }
-
-.field input,
-.field select {
-  padding: 0.625rem 0.75rem;
-  border: 1px solid rgba(0, 229, 255, 0.18);
-  border-radius: 4px;
+.field input[type='text'],
+.field input[type='number'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 0.9rem;
   font-family: 'Exo 2', sans-serif;
-  font-size: 1rem;
-  background: #111d35;
-  color: #e8eaf0;
+  font-size: 1.05rem;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--cyan-dim);
+  border-bottom: 2px solid rgba(0, 229, 255, 0.35);
+  border-radius: 4px;
   outline: none;
   transition:
     border-color 0.15s,
     box-shadow 0.15s;
-  width: 100%;
-  box-sizing: border-box;
 }
-
 .field input::placeholder {
-  color: #6b7a99;
+  color: #4a5675;
 }
-
-.field input:focus,
-.field select:focus {
-  border-color: rgba(0, 229, 255, 0.5);
-  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.25);
+.field input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15);
 }
-
-/* Select arrow retint */
-.field select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2300e5ff'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  padding-right: 2rem;
-}
-
-/* Select options */
-.field select option {
-  background: #111d35;
-  color: #e8eaf0;
-}
-
-/* Input with unit */
-.input-with-unit {
+.input-unit {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
-
-.input-with-unit input {
-  flex: 1;
+.input-unit input {
+  max-width: 140px;
 }
-
 .unit {
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.65rem;
-  letter-spacing: 0.06em;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #6b7a99;
-  white-space: nowrap;
+  color: var(--muted);
+}
+/* hide number spinners */
+.field input[type='number']::-webkit-inner-spin-button,
+.field input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.field input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
-/* Footer */
-.form-footer {
+/* Segmented sex selector */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+}
+.seg {
+  position: relative;
+  cursor: pointer;
+}
+.seg input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.seg span {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 46px;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.15;
+  color: var(--muted);
+  background: var(--field);
+  border: 1px solid var(--cyan-dim);
+  border-radius: 4px;
+  transition: all 0.15s;
+}
+.seg:hover span {
+  color: var(--text);
+  border-color: rgba(0, 229, 255, 0.4);
+}
+.seg.on span {
+  color: var(--bg);
+  font-weight: 700;
+  background: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: 0 0 14px var(--cyan-glow);
+}
+.seg input:focus-visible + span {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* Safety meter */
+.meter {
+  height: 4px;
+  margin-bottom: 1rem;
+  background: rgba(0, 229, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--orange), var(--cyan));
+  box-shadow: 0 0 10px var(--cyan);
+  transition: width 0.3s ease;
+}
+
+/* Checklist tiles */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.check-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 1rem;
+  min-height: 52px;
+  box-sizing: border-box;
+  background: var(--field);
+  border: 1px solid var(--cyan-dim);
+  border-left: 3px solid var(--cyan-dim);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.check-tile:hover {
+  border-color: rgba(0, 229, 255, 0.4);
+}
+.check-tile input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.tick {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba(0, 229, 255, 0.45);
+  border-radius: 4px;
+  transition: all 0.18s;
+}
+.tick svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.check-text {
+  line-height: 1.35;
+  font-size: 0.98rem;
+}
+.check-tile.on {
+  border-color: rgba(0, 229, 255, 0.5);
+  border-left-color: var(--cyan);
+  background: rgba(0, 229, 255, 0.08);
+}
+.check-tile.on .tick {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan-glow);
+}
+.check-tile.on .tick svg {
+  opacity: 1;
+}
+.check-tile input:focus-visible ~ .tick {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.note-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  border-radius: 50%;
+}
+
+/* Stop conditions strip */
+.stop-strip {
+  grid-area: stop;
+  padding: 0.9rem 1.25rem;
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 45, 74, 0.06) 0 10px, transparent 10px 20px),
+    rgba(255, 45, 74, 0.08);
+  border: 1px solid rgba(255, 45, 74, 0.55);
+  border-left: 4px solid var(--red);
+  border-radius: 6px;
+}
+.stop-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+  color: #ff6b80;
+  font-size: 0.95rem;
+}
+.stop-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 0.8rem;
+  color: #fff;
+  background: var(--red);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 45, 74, 0.6);
+}
+.stop-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stop-list li {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+  color: #ffd9de;
+  background: rgba(255, 45, 74, 0.12);
+  border: 1px solid rgba(255, 45, 74, 0.35);
+  border-radius: 999px;
+}
+
+/* Launch bar (sticky) */
+.launch-bar {
+  grid-area: bar;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 1.25rem;
+  margin: 0 -2rem;
+  padding: 1rem 2rem 1.25rem;
+  background: linear-gradient(180deg, transparent, var(--bg) 35%);
+}
+.launch-status {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.launch-status.ready {
+  color: #22e58a;
+  text-shadow: 0 0 8px rgba(34, 229, 138, 0.4);
 }
 
 .btn-save {
-  padding: 0.75rem 2.5rem;
-  background: #ff6b00;
-  color: #fff;
+  padding: 0.9rem 2.25rem;
   font-family: 'Orbitron', sans-serif;
   font-size: 0.85rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: #fff;
+  background: var(--orange);
   border: none;
   border-radius: 4px;
   cursor: pointer;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% 100%,
+    12px 100%,
+    0 calc(100% - 12px)
+  );
   transition:
-    box-shadow 0.2s,
+    filter 0.2s,
     opacity 0.15s;
-  box-shadow:
-    0 0 12px rgba(255, 107, 0, 0.6),
-    0 0 30px rgba(255, 107, 0, 0.25);
+  filter: drop-shadow(0 0 10px rgba(255, 107, 0, 0.6));
 }
-
 .btn-save:hover:not(:disabled) {
-  box-shadow:
-    0 0 18px rgba(255, 107, 0, 0.8),
-    0 0 40px rgba(255, 107, 0, 0.35);
+  filter: drop-shadow(0 0 18px rgba(255, 107, 0, 0.9));
 }
-
 .btn-save:focus-visible {
-  outline: 2px solid #ff6b00;
+  outline: 2px solid var(--cyan);
   outline-offset: 3px;
 }
-
 .btn-save:disabled {
-  opacity: 0.35;
+  color: var(--muted);
+  background: #1a2238;
+  filter: none;
   cursor: not-allowed;
-  box-shadow: none;
+}
+
+/* ── iPad landscape: fit everything on one screen, no scrolling ── */
+@media (orientation: landscape) and (min-width: 1000px) and (max-height: 1080px) {
+  .intake-layout {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) 0
+      max(1.5rem, env(safe-area-inset-left));
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .topbar {
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.7rem;
+  }
+  .console {
+    min-height: 0;
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: clamp(0.7rem, 1.6vh, 1.25rem) 1.25rem;
+  }
+  .panel {
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-title {
+    margin-bottom: 0.8rem;
+  }
+  .id-card {
+    padding: 0.6rem 0.8rem;
+    margin-bottom: 0.9rem;
+  }
+  .avatar {
+    width: 52px;
+    height: 52px;
+  }
+  .field {
+    margin-bottom: 0.8rem;
+  }
+  .field input[type='text'],
+  .field input[type='number'] {
+    padding: 0.6rem 0.85rem;
+  }
+  .seg span {
+    min-height: clamp(44px, 6vh, 60px);
+  }
+  .meter {
+    margin-bottom: 0.75rem;
+  }
+  .panel-identity {
+    justify-content: space-between;
+  }
+  .checklist {
+    gap: clamp(0.4rem, 0.9vh, 0.7rem);
+  }
+  .check-tile {
+    min-height: clamp(44px, 7vh, 72px);
+    padding: 0.5rem 0.9rem;
+  }
+  .note {
+    margin-top: 0.7rem;
+    font-size: 0.82rem;
+  }
+  /* Stop strip: heading and symptom pills on one compact band */
+  .stop-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0.65rem 1rem;
+  }
+  .stop-head {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+  .stop-head strong {
+    font-weight: 600;
+  }
+  .stop-list li {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+  }
+  .launch-bar {
+    position: static;
+    margin: 0;
+    padding: 0 0 max(0.9rem, env(safe-area-inset-bottom));
+    background: none;
+  }
+  .btn-save {
+    padding: 0.85rem 2rem;
+  }
+}
+
+/* Short landscape screens (iPad mini / 10.2" with Safari toolbar) */
+@media (orientation: landscape) and (min-width: 1000px) and (max-height: 720px) {
+  .topbar {
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.5rem;
+  }
+  .id-card {
+    padding: 0.45rem 0.7rem;
+    margin-bottom: 0.6rem;
+  }
+  .avatar {
+    width: 42px;
+    height: 42px;
+  }
+  .avatar-initials {
+    font-size: 1rem;
+  }
+  .panel {
+    padding: 0.8rem 1.1rem;
+  }
+  .panel-title {
+    margin-bottom: 0.6rem;
+  }
+  .field {
+    margin-bottom: 0.6rem;
+  }
+  .field > label,
+  .field-legend {
+    margin-bottom: 0.25rem;
+  }
+  .note {
+    margin-top: 0.5rem;
+  }
+  .stop-strip {
+    padding: 0.5rem 0.9rem;
+  }
+}
+
+/* Mid-height landscape (iPad Air / 11" Pro / 10th gen full-screen): use the height */
+@media (orientation: landscape) and (min-width: 1000px) and (min-height: 780px) {
+  .check-tile {
+    min-height: clamp(56px, 8.6vh, 72px);
+  }
+  .seg span {
+    min-height: clamp(48px, 7vh, 60px);
+  }
+  .field input[type='text'],
+  .field input[type='number'] {
+    padding: 0.75rem 0.9rem;
+  }
+}
+
+/* Tall landscape screens (iPad Pro 12.9"/13"): scale up rather than float */
+@media (orientation: landscape) and (min-width: 1300px) and (min-height: 950px) {
+  .console {
+    gap: 1.25rem 1.75rem;
+  }
+  .panel {
+    padding: 1.5rem 1.75rem;
+  }
+  .panel-title {
+    font-size: 0.9rem;
+    margin-bottom: 1.1rem;
+  }
+  .avatar {
+    width: 76px;
+    height: 76px;
+  }
+  .avatar-initials {
+    font-size: 1.5rem;
+  }
+  .readout-value {
+    font-size: 1.3rem;
+  }
+  .field > label,
+  .field-legend,
+  .readout-label {
+    font-size: 0.72rem;
+  }
+  .field input[type='text'],
+  .field input[type='number'] {
+    font-size: 1.25rem;
+    padding: 0.85rem 1rem;
+  }
+  .seg span {
+    min-height: 68px;
+    font-size: 1.05rem;
+  }
+  .check-tile {
+    min-height: 88px;
+    gap: 1.1rem;
+    padding: 0.75rem 1.2rem;
+  }
+  .tick {
+    width: 28px;
+    height: 28px;
+  }
+  .tick svg {
+    width: 18px;
+    height: 18px;
+  }
+  .check-text {
+    font-size: 1.15rem;
+  }
+  .note {
+    font-size: 0.95rem;
+  }
+  .stop-strip {
+    padding: 0.9rem 1.25rem;
+  }
+  .stop-head {
+    font-size: 1rem;
+  }
+  .stop-list li {
+    font-size: 0.92rem;
+    padding: 0.35rem 0.8rem;
+  }
+  .btn-save {
+    padding: 1.05rem 2.6rem;
+    font-size: 0.95rem;
+  }
+  .launch-status {
+    font-size: 1rem;
+  }
+}
+
+/* ── Portrait / narrow fallback ── */
+@media (max-width: 960px) {
+  .intake-layout {
+    padding: 1rem 1rem 0;
+  }
+  .topbar {
+    grid-template-columns: 1fr auto;
+  }
+  .steps {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: center;
+  }
+  .console {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'p' 's' 'stop' 'bar';
+  }
+  .launch-bar {
+    margin: 0 -1rem;
+    padding: 1rem;
+  }
+  .segmented {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 </style>

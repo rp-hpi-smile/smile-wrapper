@@ -9,6 +9,7 @@
 
 /* Full-screen views must break out of the constrained #app box */
 #app:has(.login-layout),
+#app:has(.landing-layout),
 #app:has(.intake-layout),
 #app:has(.layout) {
   max-width: 100%;
@@ -46,6 +47,7 @@ a,
 
   /* Full-screen views: undo body centering and app grid */
   body:has(.login-layout),
+  body:has(.landing-layout),
   body:has(.intake-layout),
   body:has(.layout) {
     display: block;
