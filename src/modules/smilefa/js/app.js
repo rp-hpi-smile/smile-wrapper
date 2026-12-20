@@ -358,6 +358,8 @@ function resetAssessment() {
   }
 
   setResultNavEnabled(false)
+  // The previous result is discarded, so the hub badge goes back to "not done".
+  window.__smileWrapper?.onModuleReset?.('smilefa')
 
   showScreen('s0')
 }

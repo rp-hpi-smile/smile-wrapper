@@ -17,16 +17,15 @@ import appCss from '@/modules/summary/css/app.css?inline'
 import { fontFacesCss } from '@/modules/summary/app/fontFaces.js'
 import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useSessionStore } from '@/stores/session.js'
+import { startNewParticipant } from '@/utils/newParticipant.js'
 
 const sessionStore = useSessionStore()
 const { participant_id } = storeToRefs(sessionStore)
 const router = useRouter()
 
-// Leave first so the report unmounts (and destroy() runs) before the store is cleared.
-async function newParticipant() {
-  await router.push({ name: 'intake' })
-  sessionStore.reset()
-}
+// Leaves for the intake form first so the report unmounts (and destroy() runs), then
+// clears the session store and every module's own participant data.
+const newParticipant = () => startNewParticipant(router, sessionStore)
 
 // Attach during setup so the styles are present for the first render.
 const detachStyles = attachViewStyles([appCss, fontFacesCss], 'summary')

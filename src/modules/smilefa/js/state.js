@@ -19,6 +19,20 @@ export const state = {
   result: null,
 }
 
+/**
+ * Clear everything tied to the previous participant (identity, consent,
+ * symptoms, last result) ahead of a new participant. The chosen language is a
+ * device setting and is kept.
+ */
+export function resetParticipantState() {
+  for (const key of Object.keys(state.meta)) delete state.meta[key]
+  Object.assign(state.meta, { m10: 'none', m11: [], consent: false })
+  state.screen = 's0'
+  state.mode = 'self_screen'
+  state.session = null
+  state.result = null
+}
+
 const listeners = new Set()
 
 /** Subscribe to screen changes. @param {(screen:string)=>void} fn */

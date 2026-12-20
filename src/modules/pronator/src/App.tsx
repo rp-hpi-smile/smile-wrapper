@@ -220,6 +220,12 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
       // New run: release prior analysis + recording, keep camera/CV for reuse.
       session.reset()
       setRecording(null)
+      // Any previous result is discarded (Repeat Assessment), so the hub badge
+      // goes back to "not done" and the Results buttons lock again.
+      setStatusReportedId(null)
+      ;(
+        window as unknown as { __smileWrapper?: { onModuleReset?: (name: string) => void } }
+      ).__smileWrapper?.onModuleReset?.('pronator')
     }
   }, [state.screen, session])
 

@@ -509,6 +509,7 @@ import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useCameraGuard } from '@/composables/useCameraGuard'
 import { useSessionStore } from '@/stores/session.js'
 import { toSmileFaGender, yearOfBirthFromAge } from '@/utils/participant.js'
+import { registerModuleReset } from '@/utils/newParticipant.js'
 
 const mount = ref(null)
 const router = useRouter()
@@ -520,6 +521,13 @@ function goToNextTest() {
 }
 // Stops the camera if the module left a stream running.
 useCameraGuard()
+
+// The module keeps the participant's details and last result in a singleton that
+// outlives this view; clear them for a new participant.
+registerModuleReset('smilefa', async () => {
+  const { resetParticipantState } = await import('@/modules/smilefa/js/state.js')
+  resetParticipantState()
+})
 
 // Attach during setup so the styles are present for the first render.
 const detachStyles = attachViewStyles([smileFaCss], 'smilefa')

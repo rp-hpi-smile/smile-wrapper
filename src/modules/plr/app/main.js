@@ -877,7 +877,7 @@ function renderResults(result) {
 
   // Repeat / Next stay disabled until the module status is final: immediately
   // when nothing is sent, otherwise once the Sheets upload has finished.
-  const repeatBtn = el('button', { class: 'btn', disabled: true, onclick: () => show('intro') }, [
+  const repeatBtn = el('button', { class: 'btn', disabled: true, onclick: repeatTest }, [
     'Repeat Test',
   ])
   const nextBtn = el(
@@ -905,6 +905,19 @@ function renderResults(result) {
   actionsPad.appendChild(el('div', { class: 'row' }, [repeatBtn, nextBtn]))
 
   body.appendChild(actionsPad)
+}
+
+// Discard the finished run (measurements and the rendered results) and go back
+// to the intro screen. Subject details are kept: it is the same participant.
+function repeatTest() {
+  eyeResults.left = null
+  eyeResults.right = null
+  openResult = null
+  subject.testTakenAt = ''
+  ;(app ?? document).querySelector('#results-body')?.replaceChildren()
+  // The previous result is discarded, so the hub badge goes back to "not done".
+  window.__smileWrapper?.onModuleReset?.('plr')
+  show('intro')
 }
 
 // Send the finished session to Google Sheets automatically. Called once when
@@ -969,6 +982,20 @@ function num(v, dp = 2) {
 }
 
 // ================= BOOT =================
+/**
+ * Clear the subject details and the last measurements ahead of a new
+ * participant. Device settings (config) are kept.
+ */
+export function resetSession() {
+  subject.name = ''
+  subject.age = ''
+  subject.gender = ''
+  subject.testTakenAt = ''
+  eyeResults.left = null
+  eyeResults.right = null
+  openResult = null
+}
+
 /**
  * Mount the PLR app into `container`.
  * Called by PlrView.vue after the Vue component has mounted.

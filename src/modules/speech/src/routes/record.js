@@ -20,6 +20,7 @@ import {
   recordedCount,
   requiredCount,
   resetCaptures,
+  hasRecording,
 } from '../app/state.js'
 import { sendToSheet, sheetConfigured } from '../app/sheet.js'
 import { go, announce } from '../app/router.js'
@@ -88,6 +89,14 @@ function taskName(t, L) {
 
 export async function render(root) {
   const L = () => SCRIPTS[state.lang]
+
+  // A fresh session (first visit, Repeat test, or a new participant) starts on
+  // the first task with no leftover live transcript.
+  if (!hasRecording()) {
+    activeTask = 'read'
+    interimText = { read: '', free: '' }
+    asrIssue = null
+  }
 
   const head = el(
     'div',
@@ -920,6 +929,8 @@ function repeatTest() {
   asrIssue = null
   activeTask = 'read'
   reportedKey = null
+  // The previous result is discarded, so the hub badge goes back to "not done".
+  window.__smileWrapper?.onModuleReset?.('speech')
   notify()
   go('session')
 }
