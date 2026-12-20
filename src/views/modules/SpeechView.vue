@@ -676,7 +676,16 @@ onUnmounted(() => {
   line-height: 1.35;
 }
 
-/* Footer: slim progress bar + View results */
+/* Recorded count (top right of the page head) */
+.speech-shell .page-head .prog-text {
+  font-family: var(--display);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+/* Footer: Repeat test + Next test */
 .speech-shell .page:has(> .record-split) > .record-footer {
   grid-area: foot;
   position: static;
@@ -686,14 +695,10 @@ onUnmounted(() => {
   border-radius: 10px;
   background: var(--panel);
 }
-.speech-shell .record-footer .prog-text {
-  font-family: var(--display);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--cyan);
+.speech-shell .record-footer {
+  gap: 10px;
 }
-.speech-shell .record-footer #viewResults {
+.speech-shell .record-footer button {
   min-width: 190px;
   min-height: 48px;
 }

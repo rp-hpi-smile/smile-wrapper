@@ -64,9 +64,17 @@ const statusText = (item) =>
 window.__smileWrapper = {
   ...window.__smileWrapper,
   onModuleStatus: (name, status) => sessionStore.setModuleStatus(name, status),
+  // "Next test" buttons inside modules: open the module after `name` in the nav order.
+  onNextModule: (name) => {
+    const next = items[items.findIndex((item) => item.key === name) + 1]
+    if (next) router.push(next.route)
+  },
 }
 onUnmounted(() => {
-  if (window.__smileWrapper) delete window.__smileWrapper.onModuleStatus
+  if (window.__smileWrapper) {
+    delete window.__smileWrapper.onModuleStatus
+    delete window.__smileWrapper.onNextModule
+  }
 })
 </script>
 
