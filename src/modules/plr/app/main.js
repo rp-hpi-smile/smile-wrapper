@@ -874,15 +874,35 @@ function renderResults(result) {
   // A live status line reports progress; a Retry button appears only on failure.
   // Tell the Vue wrapper (if present) so the hub nav can show a status badge.
   window.__smileWrapper?.onModuleStatus?.('plr', SHEETS_WEBAPP_URL ? 'sent' : 'done')
+
+  // Repeat / Next stay disabled until the module status is final: immediately
+  // when nothing is sent, otherwise once the Sheets upload has finished.
+  const repeatBtn = el('button', { class: 'btn', disabled: true, onclick: () => show('intro') }, [
+    'Repeat Test',
+  ])
+  const nextBtn = el(
+    'button',
+    {
+      class: 'btn primary',
+      disabled: true,
+      onclick: () => window.__smileWrapper?.onNextModule?.('plr'),
+    },
+    ['Next Test →'],
+  )
+  const enableNav = () => {
+    repeatBtn.disabled = false
+    nextBtn.disabled = false
+  }
+
   if (SHEETS_WEBAPP_URL) {
     const sheetStatus = el('div', { class: 'status-line' }, ['Saving to Google Sheets…'])
     actionsPad.appendChild(sheetStatus)
-    autoSendToSheets(result, sheetStatus, exportRow)
+    autoSendToSheets(result, sheetStatus, exportRow).finally(enableNav)
+  } else {
+    enableNav()
   }
 
-  actionsPad.appendChild(
-    el('button', { class: 'btn primary', onclick: () => show('intro') }, ['New screening']),
-  )
+  actionsPad.appendChild(el('div', { class: 'row' }, [repeatBtn, nextBtn]))
 
   body.appendChild(actionsPad)
 }
