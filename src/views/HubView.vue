@@ -69,11 +69,14 @@ window.__smileWrapper = {
     const next = items[items.findIndex((item) => item.key === name) + 1]
     if (next) router.push(next.route)
   },
+  // "Restart From First" (end of the last module): back to the first module.
+  onRestartFromFirst: () => router.push(items[0].route),
 }
 onUnmounted(() => {
   if (window.__smileWrapper) {
     delete window.__smileWrapper.onModuleStatus
     delete window.__smileWrapper.onNextModule
+    delete window.__smileWrapper.onRestartFromFirst
   }
 })
 </script>

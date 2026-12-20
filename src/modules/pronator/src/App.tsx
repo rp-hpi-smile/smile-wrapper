@@ -146,6 +146,9 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
   // Guards single-shot export per completed assessment so the fire-and-forget
   // Sheets POST is not re-sent on re-render.
   const exportedAssessmentIdRef = useRef<string | null>(null)
+  // Assessment whose module status has been reported to the host; the Results
+  // buttons stay disabled until then.
+  const [statusReportedId, setStatusReportedId] = useState<string | null>(null)
 
   const label = getScreenLabel(state)
   const description = getScreenDescription(state)
@@ -229,7 +232,7 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
     const { assessment } = state
     if (exportedAssessmentIdRef.current === assessment.assessmentId) return
     exportedAssessmentIdRef.current = assessment.assessmentId
-    exportToSheets(assessment)
+    exportToSheets(assessment, () => setStatusReportedId(assessment.assessmentId))
   }, [state])
 
   // Deletes the surfaced recording and releases its on-device resources when the
@@ -352,6 +355,8 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
             assessment={currentState.assessment}
             recording={recording}
             onDeleteRecording={handleDeleteRecording}
+            onRestartFromFirst={getHostRestartFromFirst()}
+            actionsEnabled={statusReportedId === currentState.assessment.assessmentId}
           />
         )
       default:
@@ -390,6 +395,16 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
       </div>
     </BrowserCompatibilityGate>
   )
+}
+
+/**
+ * "Restart From First" hook supplied by the host app (the hub sends the user
+ * back to the first module). Undefined when running standalone.
+ */
+function getHostRestartFromFirst(): (() => void) | undefined {
+  const hook = (window as unknown as { __smileWrapper?: { onRestartFromFirst?: () => void } })
+    .__smileWrapper?.onRestartFromFirst
+  return hook ? () => hook() : undefined
 }
 
 /**
