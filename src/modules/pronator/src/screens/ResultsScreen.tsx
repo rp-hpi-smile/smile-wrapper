@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'react'
 import type {
   AppEvent,
   PronatorDriftAssessment,
@@ -9,7 +9,7 @@ import type {
   TimeSeriesIndicator,
   MicroMovementIndicators,
   NormComparison,
-} from '../types/index';
+} from '../types/index'
 
 /**
  * Builds a display-only wrist-drift TimeSeriesIndicator from a per-arm sample
@@ -17,17 +17,15 @@ import type {
  * the DriftAnalyzer), so we synthesize a plottable indicator from the series the
  * session captured for each arm.
  */
-function wristDriftIndicatorFromSeries(
-  samples: IndicatorSample[]
-): TimeSeriesIndicator {
-  const values = samples.map((s) => s.value);
-  const n = values.length;
-  const mean = n > 0 ? values.reduce((s, v) => s + v, 0) / n : null;
-  const max = n > 0 ? Math.max(...values) : null;
-  let sd: number | null = null;
+function wristDriftIndicatorFromSeries(samples: IndicatorSample[]): TimeSeriesIndicator {
+  const values = samples.map((s) => s.value)
+  const n = values.length
+  const mean = n > 0 ? values.reduce((s, v) => s + v, 0) / n : null
+  const max = n > 0 ? Math.max(...values) : null
+  let sd: number | null = null
   if (n >= 2 && mean !== null) {
-    const variance = values.reduce((s, v) => s + (v - mean) * (v - mean), 0) / n;
-    sd = Math.sqrt(variance);
+    const variance = values.reduce((s, v) => s + (v - mean) * (v - mean), 0) / n
+    sd = Math.sqrt(variance)
   }
   return {
     key: 'wristDrift',
@@ -36,11 +34,11 @@ function wristDriftIndicatorFromSeries(
     samples,
     summary: { mean, max, standardDeviation: sd, validFrameCount: n },
     unit: 'normalized',
-  };
+  }
 }
-import { deleteAllAssessmentData } from '../privacy/PrivacyManager';
-import type { RecordingResult } from '../analysis/RecordingManager';
-import './ResultsScreen.css';
+import { deleteAllAssessmentData } from '../privacy/PrivacyManager'
+import type { RecordingResult } from '../analysis/RecordingManager'
+import './ResultsScreen.css'
 
 /** Non-diagnostic, human-readable label for each derived indicator. */
 const INDICATOR_LABELS: Record<IndicatorKey, string> = {
@@ -55,7 +53,7 @@ const INDICATOR_LABELS: Record<IndicatorKey, string> = {
   stability: 'Stability',
   fingerCurlChange: 'Finger curl change',
   fingerSpreadChange: 'Finger spread change',
-};
+}
 
 /** Ordered list of indicator keys for consistent presentation. */
 const INDICATOR_ORDER: IndicatorKey[] = [
@@ -70,63 +68,59 @@ const INDICATOR_ORDER: IndicatorKey[] = [
   'stability',
   'fingerCurlChange',
   'fingerSpreadChange',
-];
+]
 
 /** Formats a numeric indicator value with its unit for display. */
 function formatIndicatorValue(value: number | null, unit: string): string {
   if (value === null || Number.isNaN(value)) {
-    return 'Not available';
+    return 'Not available'
   }
-  const rounded = Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(2);
-  return unit ? `${rounded} ${unit}` : rounded;
+  const rounded = Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(2)
+  return unit ? `${rounded} ${unit}` : rounded
 }
 
 /** Formats the variability (standard deviation) summary statistic. */
 function formatVariability(indicator: TimeSeriesIndicator): string {
-  const sd = indicator.summary.standardDeviation;
+  const sd = indicator.summary.standardDeviation
   if (sd === null || Number.isNaN(sd)) {
-    return 'Variability not available';
+    return 'Variability not available'
   }
-  const rounded = Math.abs(sd) >= 100 ? sd.toFixed(0) : sd.toFixed(2);
-  return `Variability (standard deviation): ${rounded}${indicator.unit ? ` ${indicator.unit}` : ''}`;
+  const rounded = Math.abs(sd) >= 100 ? sd.toFixed(0) : sd.toFixed(2)
+  return `Variability (standard deviation): ${rounded}${indicator.unit ? ` ${indicator.unit}` : ''}`
 }
 
 /** Maps a norm-comparison outcome to non-diagnostic display text. */
 function getNormOutcomeText(comparison: NormComparison): string {
   switch (comparison.outcome) {
     case 'within':
-      return 'Within typical range';
+      return 'Within typical range'
     case 'outside':
-      return 'Outside typical range';
+      return 'Outside typical range'
     case 'no_reference':
-      return 'No established reference range';
+      return 'No established reference range'
     case 'not_measured':
-      return 'Not measured';
+      return 'Not measured'
   }
 }
 
 /** Returns the ordered indicators that are measurable for presentation. */
-function getMeasurableIndicators(
-  indicators: MicroMovementIndicators
-): TimeSeriesIndicator[] {
+function getMeasurableIndicators(indicators: MicroMovementIndicators): TimeSeriesIndicator[] {
   return INDICATOR_ORDER.map((key) => indicators[key] as TimeSeriesIndicator).filter(
-    (ind) => ind && ind.measurable
-  );
+    (ind) => ind && ind.measurable,
+  )
 }
 
 /** Returns the ordered indicators that were not measurable. */
-function getNotMeasuredIndicators(
-  indicators: MicroMovementIndicators
-): TimeSeriesIndicator[] {
+function getNotMeasuredIndicators(indicators: MicroMovementIndicators): TimeSeriesIndicator[] {
   return INDICATOR_ORDER.map((key) => indicators[key] as TimeSeriesIndicator).filter(
-    (ind) => ind && !ind.measurable
-  );
+    (ind) => ind && !ind.measurable,
+  )
 }
 
 interface TimelinePlotProps {
-  indicator: TimeSeriesIndicator;
-  label: string;
-  durationSeconds: number;
+  indicator: TimeSeriesIndicator
+  label: string
+  durationSeconds: number
 }
 
 /**
@@ -134,29 +128,25 @@ interface TimelinePlotProps {
  * accessible text-alternative summary describing the plotted values.
  */
 function TimelinePlot({ indicator, label, durationSeconds }: TimelinePlotProps) {
-  const samples = indicator.samples;
-  const values = samples.map((s) => s.value);
-  const maxValue = values.length > 0 ? Math.max(...values, 0) : 0;
-  const minValue = values.length > 0 ? Math.min(...values, 0) : 0;
-  const range = maxValue - minValue || 1;
+  const samples = indicator.samples
+  const values = samples.map((s) => s.value)
+  const maxValue = values.length > 0 ? Math.max(...values, 0) : 0
+  const minValue = values.length > 0 ? Math.min(...values, 0) : 0
+  const range = maxValue - minValue || 1
 
   const summaryText =
     samples.length > 0
       ? `Timeline of ${label.toLowerCase()} over the ${durationSeconds}-second window: ` +
         `${samples.length} samples, minimum ${minValue.toFixed(2)}${indicator.unit ? ` ${indicator.unit}` : ''}, ` +
         `maximum ${maxValue.toFixed(2)}${indicator.unit ? ` ${indicator.unit}` : ''}.`
-      : `No timeline data available for ${label.toLowerCase()}.`;
+      : `No timeline data available for ${label.toLowerCase()}.`
 
   return (
     <div className="results-screen__plot">
       <span className="results-screen__detail-label">{label}</span>
-      <div
-        className="results-screen__plot-bars"
-        role="img"
-        aria-label={summaryText}
-      >
+      <div className="results-screen__plot-bars" role="img" aria-label={summaryText}>
         {samples.map((sample, idx) => {
-          const heightPct = ((sample.value - minValue) / range) * 100;
+          const heightPct = ((sample.value - minValue) / range) * 100
           return (
             <div
               key={idx}
@@ -164,20 +154,20 @@ function TimelinePlot({ indicator, label, durationSeconds }: TimelinePlotProps) 
               style={{ height: `${Math.max(2, heightPct)}%` }}
               aria-hidden="true"
             />
-          );
+          )
         })}
       </div>
       <p className="results-screen__plot-summary">{summaryText}</p>
     </div>
-  );
+  )
 }
 
 interface IndicatorArmListProps {
-  title: string;
-  indicators: MicroMovementIndicators;
+  title: string
+  indicators: MicroMovementIndicators
   /** Real wrist-drift samples for this arm (the indicator's own are empty). */
-  wristDriftSamples: IndicatorSample[];
-  testIdPrefix: string;
+  wristDriftSamples: IndicatorSample[]
+  testIdPrefix: string
 }
 
 /**
@@ -190,10 +180,10 @@ function IndicatorArmList({
   wristDriftSamples,
   testIdPrefix,
 }: IndicatorArmListProps) {
-  const wristDrift = wristDriftIndicatorFromSeries(wristDriftSamples);
+  const wristDrift = wristDriftIndicatorFromSeries(wristDriftSamples)
   const rows = INDICATOR_ORDER.map((key) =>
-    key === 'wristDrift' ? wristDrift : (indicators[key] as TimeSeriesIndicator)
-  ).filter(Boolean);
+    key === 'wristDrift' ? wristDrift : (indicators[key] as TimeSeriesIndicator),
+  ).filter(Boolean)
 
   return (
     <div className="results-screen__arm-indicators" data-testid={`arm-indicators-${testIdPrefix}`}>
@@ -208,7 +198,7 @@ function IndicatorArmList({
             <span className="results-screen__indicator-label">
               {INDICATOR_LABELS[indicator.key]}
               {indicator.poseOnly && (
-                <span className="results-screen__pose-only-badge">{' '}(pose-only)</span>
+                <span className="results-screen__pose-only-badge"> (pose-only)</span>
               )}
             </span>
             <span className="results-screen__indicator-value">
@@ -225,24 +215,35 @@ function IndicatorArmList({
         ))}
       </ul>
     </div>
-  );
+  )
 }
 
 interface ResultsScreenProps {
-  dispatch: React.Dispatch<AppEvent>;
-  assessment: PronatorDriftAssessment;
+  dispatch: React.Dispatch<AppEvent>
+  assessment: PronatorDriftAssessment
   /**
    * Optional on-device recording of the assessment. When present with a
    * playable `objectUrl`, the Results screen offers playback and deletion
    * controls. Kept optional so existing usages that pass only `{ dispatch,
    * assessment }` continue to work (Req 12.1, 12.3).
    */
-  recording?: RecordingResult | null;
+  recording?: RecordingResult | null
   /**
    * Optional callback invoked when the user requests deletion of the recorded
    * video. The owner (App) releases the on-device resources (Req 11.4).
    */
-  onDeleteRecording?: () => void;
+  onDeleteRecording?: () => void
+  /**
+   * Optional callback for "Restart From First" (the host sends the user back to
+   * the first module). When omitted the button dispatches RETURN_HOME, so the
+   * standalone app still returns to its welcome screen.
+   */
+  onRestartFromFirst?: () => void
+  /**
+   * Whether the Repeat / Restart buttons can be used. The host turns this on
+   * once the module status has been reported. Defaults to true.
+   */
+  actionsEnabled?: boolean
 }
 
 /**
@@ -252,19 +253,19 @@ interface ResultsScreenProps {
 function getClassificationDisplayText(classification: OverallClassification): string {
   switch (classification) {
     case 'no_significant_drift':
-      return 'No significant arm drift was observed';
+      return 'No significant arm drift was observed'
     case 'possible_left_pronator_drift':
-      return 'Possible pronator drift was observed in the left arm';
+      return 'Possible pronator drift was observed in the left arm'
     case 'possible_right_pronator_drift':
-      return 'Possible pronator drift was observed in the right arm';
+      return 'Possible pronator drift was observed in the right arm'
     case 'possible_bilateral_drift':
-      return 'Possible bilateral arm drift was observed';
+      return 'Possible bilateral arm drift was observed'
     case 'drift_without_clear_pronation':
-      return 'Arm drift was detected without clear pronation';
+      return 'Arm drift was detected without clear pronation'
     case 'possible_pronation_without_drift':
-      return 'Possible pronation was detected without significant arm drift';
+      return 'Possible pronation was detected without significant arm drift'
     case 'unable_to_assess':
-      return 'Assessment could not be interpreted reliably';
+      return 'Assessment could not be interpreted reliably'
   }
 }
 
@@ -274,13 +275,13 @@ function getClassificationDisplayText(classification: OverallClassification): st
 function getQualityDisplayText(rating: QualityRating): string {
   switch (rating) {
     case 'good':
-      return 'Good quality';
+      return 'Good quality'
     case 'acceptable':
-      return 'Acceptable quality';
+      return 'Acceptable quality'
     case 'low':
-      return 'Low quality — results may be less reliable. Consider repeating the assessment.';
+      return 'Low quality — results may be less reliable. Consider repeating the assessment.'
     case 'unable_to_assess':
-      return 'Unable to assess quality';
+      return 'Unable to assess quality'
   }
 }
 
@@ -290,11 +291,11 @@ function getQualityDisplayText(rating: QualityRating): string {
 function getAffectedSide(classification: OverallClassification): string | null {
   switch (classification) {
     case 'possible_left_pronator_drift':
-      return 'Left side';
+      return 'Left side'
     case 'possible_right_pronator_drift':
-      return 'Right side';
+      return 'Right side'
     default:
-      return null;
+      return null
   }
 }
 
@@ -305,13 +306,13 @@ function getAffectedSide(classification: OverallClassification): string | null {
 function getQualityIndicatorClass(rating: QualityRating): string {
   switch (rating) {
     case 'good':
-      return 'results-screen__quality--good';
+      return 'results-screen__quality--good'
     case 'acceptable':
-      return 'results-screen__quality--acceptable';
+      return 'results-screen__quality--acceptable'
     case 'low':
-      return 'results-screen__quality--low';
+      return 'results-screen__quality--low'
     case 'unable_to_assess':
-      return 'results-screen__quality--unable';
+      return 'results-screen__quality--unable'
   }
 }
 
@@ -319,7 +320,7 @@ function getQualityIndicatorClass(rating: QualityRating): string {
  * Formats a normalized drift value as a percentage string.
  */
 function formatDriftPercent(value: number): string {
-  return `${(value * 100).toFixed(1)}%`;
+  return `${(value * 100).toFixed(1)}%`
 }
 
 /**
@@ -327,32 +328,32 @@ function formatDriftPercent(value: number): string {
  */
 function formatPronation(degrees: number | null): string {
   if (degrees === null) {
-    return 'Not measured';
+    return 'Not measured'
   }
-  return `${degrees.toFixed(1)}°`;
+  return `${degrees.toFixed(1)}°`
 }
 
 /** Human-readable gender label for the participant summary. */
 function formatGender(gender: string): string {
   switch (gender) {
     case 'male':
-      return 'Male';
+      return 'Male'
     case 'female':
-      return 'Female';
+      return 'Female'
     case 'other':
-      return 'Other';
+      return 'Other'
     case 'prefer_not_to_say':
-      return 'Prefer not to say';
+      return 'Prefer not to say'
     default:
-      return gender;
+      return gender
   }
 }
 
 /** Formats an ISO timestamp for on-screen display (locale-aware, safe). */
 function formatDateTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString();
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  return d.toLocaleString()
 }
 
 /**
@@ -375,10 +376,12 @@ export function ResultsScreen({
   assessment,
   recording,
   onDeleteRecording,
+  onRestartFromFirst,
+  actionsEnabled = true,
 }: ResultsScreenProps) {
-  const [detailsExpanded, setDetailsExpanded] = useState(false);
-  const [dataDeleted, setDataDeleted] = useState(false);
-  const [recordingDeleted, setRecordingDeleted] = useState(false);
+  const [detailsExpanded, setDetailsExpanded] = useState(false)
+  const [dataDeleted, setDataDeleted] = useState(false)
+  const [recordingDeleted, setRecordingDeleted] = useState(false)
 
   // A recording is playable when it exists, was not skipped, and has a local
   // object URL to feed the <video> element (Req 12.1). Once the user deletes
@@ -387,27 +390,25 @@ export function ResultsScreen({
     !recordingDeleted &&
     recording != null &&
     recording.status !== 'skipped' &&
-    recording.objectUrl != null;
+    recording.objectUrl != null
 
-  const { quality, overallClassification, leftArm, rightArm } = assessment;
-  const isUnableToAssess = quality.overall === 'unable_to_assess';
-  const isLowQuality = quality.overall === 'low';
-  const affectedSide = getAffectedSide(overallClassification);
+  const { quality, overallClassification, leftArm, rightArm } = assessment
+  const isUnableToAssess = quality.overall === 'unable_to_assess'
+  const isLowQuality = quality.overall === 'low'
+  const affectedSide = getAffectedSide(overallClassification)
 
-  const indicators = assessment.indicators;
-  const leftIndicators = assessment.leftIndicators;
-  const rightIndicators = assessment.rightIndicators;
-  const wristDriftSeries = assessment.wristDriftSeries;
-  const normComparisons = assessment.normComparisons ?? [];
-  const usedPoseOnlyPath = indicators?.usedPoseOnlyPath ?? false;
-  const frameRateBelowMinimum = assessment.analysisMeta?.frameRateBelowMinimum ?? false;
+  const indicators = assessment.indicators
+  const leftIndicators = assessment.leftIndicators
+  const rightIndicators = assessment.rightIndicators
+  const wristDriftSeries = assessment.wristDriftSeries
+  const normComparisons = assessment.normComparisons ?? []
+  const usedPoseOnlyPath = indicators?.usedPoseOnlyPath ?? false
+  const frameRateBelowMinimum = assessment.analysisMeta?.frameRateBelowMinimum ?? false
 
   // Consult recommendation is shown exactly when at least one indicator is
   // outside its typical range (Req 14.3). Assessments without norm comparisons
   // behave as before (no consult recommendation).
-  const anyIndicatorOutsideRange = normComparisons.some(
-    (c) => c.outcome === 'outside'
-  );
+  const anyIndicatorOutsideRange = normComparisons.some((c) => c.outcome === 'outside')
 
   return (
     <div className="results-screen" role="region" aria-label="Assessment Results">
@@ -445,10 +446,7 @@ export function ResultsScreen({
 
       {/* Non-diagnostic framing — always shown (Req 14.1).
           Makes explicit that results are a screening indication, not a diagnosis. */}
-      <p
-        className="results-screen__screening-statement"
-        data-testid="screening-not-diagnosis"
-      >
+      <p className="results-screen__screening-statement" data-testid="screening-not-diagnosis">
         These results are a screening indication, not a medical diagnosis.
       </p>
 
@@ -468,9 +466,7 @@ export function ResultsScreen({
               Assessment could not be interpreted reliably
             </p>
             {quality.primaryFailureReason && (
-              <p className="results-screen__failure-reason">
-                {quality.primaryFailureReason}
-              </p>
+              <p className="results-screen__failure-reason">{quality.primaryFailureReason}</p>
             )}
           </>
         ) : (
@@ -479,9 +475,7 @@ export function ResultsScreen({
               {getClassificationDisplayText(overallClassification)}
             </p>
             {affectedSide && (
-              <p className="results-screen__affected-side">
-                Affected side: {affectedSide}
-              </p>
+              <p className="results-screen__affected-side">Affected side: {affectedSide}</p>
             )}
           </>
         )}
@@ -490,7 +484,9 @@ export function ResultsScreen({
       {/* Quality Rating */}
       <section className="results-screen__quality-section" aria-label="Assessment quality">
         <div className={`results-screen__quality ${getQualityIndicatorClass(quality.overall)}`}>
-          <span className="results-screen__quality-icon" aria-hidden="true">◆</span>
+          <span className="results-screen__quality-icon" aria-hidden="true">
+            ◆
+          </span>
           <span className="results-screen__quality-text">
             {getQualityDisplayText(quality.overall)}
           </span>
@@ -499,8 +495,8 @@ export function ResultsScreen({
         {isLowQuality && !isUnableToAssess && (
           <p className="results-screen__quality-warning">
             Assessment quality was reduced
-            {quality.primaryFailureReason && `: ${quality.primaryFailureReason}`}.
-            Consider repeating the assessment under improved conditions.
+            {quality.primaryFailureReason && `: ${quality.primaryFailureReason}`}. Consider
+            repeating the assessment under improved conditions.
           </p>
         )}
       </section>
@@ -519,10 +515,7 @@ export function ResultsScreen({
         {hasPlayableRecording ? (
           <>
             {recording?.status === 'incomplete' && (
-              <p
-                className="results-screen__recording-note"
-                data-testid="recording-incomplete-note"
-              >
+              <p className="results-screen__recording-note" data-testid="recording-incomplete-note">
                 Recording was incomplete; only partial footage is available.
               </p>
             )}
@@ -543,8 +536,8 @@ export function ResultsScreen({
                 data-testid="delete-recording-btn"
                 aria-label="Delete recorded video"
                 onClick={() => {
-                  onDeleteRecording?.();
-                  setRecordingDeleted(true);
+                  onDeleteRecording?.()
+                  setRecordingDeleted(true)
                 }}
               >
                 Delete recorded video
@@ -552,10 +545,7 @@ export function ResultsScreen({
             </div>
           </>
         ) : (
-          <p
-            className="results-screen__no-recording"
-            data-testid="no-recording"
-          >
+          <p className="results-screen__no-recording" data-testid="no-recording">
             No recording available.
           </p>
         )}
@@ -578,10 +568,7 @@ export function ResultsScreen({
           </button>
 
           {detailsExpanded && (
-            <div
-              id="movement-details"
-              className="results-screen__details-content"
-            >
+            <div id="movement-details" className="results-screen__details-content">
               <div className="results-screen__details-grid">
                 <div className="results-screen__detail-item">
                   <span className="results-screen__detail-label">Max left arm drift</span>
@@ -622,7 +609,9 @@ export function ResultsScreen({
                   {leftArm.driftOnsetSeconds !== null && (
                     <div
                       className="results-screen__timeline-marker results-screen__timeline-marker--left"
-                      style={{ left: `${(leftArm.driftOnsetSeconds / assessment.durationSeconds) * 100}%` }}
+                      style={{
+                        left: `${(leftArm.driftOnsetSeconds / assessment.durationSeconds) * 100}%`,
+                      }}
                       aria-label={`Left arm drift onset at ${leftArm.driftOnsetSeconds.toFixed(1)}s`}
                       title={`Left arm drift onset: ${leftArm.driftOnsetSeconds.toFixed(1)}s`}
                     />
@@ -630,7 +619,9 @@ export function ResultsScreen({
                   {rightArm.driftOnsetSeconds !== null && (
                     <div
                       className="results-screen__timeline-marker results-screen__timeline-marker--right"
-                      style={{ left: `${(rightArm.driftOnsetSeconds / assessment.durationSeconds) * 100}%` }}
+                      style={{
+                        left: `${(rightArm.driftOnsetSeconds / assessment.durationSeconds) * 100}%`,
+                      }}
                       aria-label={`Right arm drift onset at ${rightArm.driftOnsetSeconds.toFixed(1)}s`}
                       title={`Right arm drift onset: ${rightArm.driftOnsetSeconds.toFixed(1)}s`}
                     />
@@ -648,24 +639,17 @@ export function ResultsScreen({
 
       {/* Reduced-reliability note (non-diagnostic) when frame rate is below minimum */}
       {frameRateBelowMinimum && (
-        <section
-          className="results-screen__reliability-note"
-          aria-label="Analysis reliability"
-        >
+        <section className="results-screen__reliability-note" aria-label="Analysis reliability">
           <p data-testid="reduced-reliability-note">
-            The analysis frame rate was lower than recommended, so these observations
-            may be less reliable. Consider repeating the assessment under improved
-            conditions.
+            The analysis frame rate was lower than recommended, so these observations may be less
+            reliable. Consider repeating the assessment under improved conditions.
           </p>
         </section>
       )}
 
       {/* Derived Micro-Movement Indicators */}
       {indicators && !isUnableToAssess && (
-        <section
-          className="results-screen__indicators-section"
-          aria-label="Movement indicators"
-        >
+        <section className="results-screen__indicators-section" aria-label="Movement indicators">
           <h2 className="results-screen__section-heading">Movement indicators</h2>
 
           {usedPoseOnlyPath && (
@@ -793,7 +777,7 @@ export function ResultsScreen({
                     ? wristDriftIndicatorFromSeries(
                         (assessment.assessedArm === 'right'
                           ? wristDriftSeries.right
-                          : wristDriftSeries.left) ?? []
+                          : wristDriftSeries.left) ?? [],
                       )
                     : indicators.wristDrift
                 }
@@ -817,10 +801,7 @@ export function ResultsScreen({
 
       {/* Norm Comparisons */}
       {indicators && normComparisons.length > 0 && !isUnableToAssess && (
-        <section
-          className="results-screen__norms-section"
-          aria-label="Reference range comparisons"
-        >
+        <section className="results-screen__norms-section" aria-label="Reference range comparisons">
           <h2 className="results-screen__section-heading">Reference range comparisons</h2>
           <p className="results-screen__norms-prototype-note">
             All reference ranges are prototype values pending clinical validation.
@@ -837,10 +818,7 @@ export function ResultsScreen({
                 </span>
                 <span className="results-screen__norm-value">
                   {comparison.value !== null
-                    ? formatIndicatorValue(
-                        comparison.value,
-                        comparison.range?.unit ?? ''
-                      )
+                    ? formatIndicatorValue(comparison.value, comparison.range?.unit ?? '')
                     : '—'}
                 </span>
                 <span className="results-screen__norm-outcome">
@@ -865,14 +843,10 @@ export function ResultsScreen({
           non-diagnostic language and never names or asserts a medical
           condition (Req 14.2). */}
       {anyIndicatorOutsideRange && (
-        <section
-          className="results-screen__consult-recommendation"
-          aria-label="Recommendation"
-        >
+        <section className="results-screen__consult-recommendation" aria-label="Recommendation">
           <p data-testid="consult-recommendation">
-            One or more observed indicators were outside their typical range.
-            Consider consulting a qualified healthcare professional to discuss
-            these screening observations.
+            One or more observed indicators were outside their typical range. Consider consulting a
+            qualified healthcare professional to discuss these screening observations.
           </p>
         </section>
       )}
@@ -880,27 +854,31 @@ export function ResultsScreen({
       {/* Action Buttons */}
       <div className="results-screen__actions">
         <button
-          className="results-screen__btn results-screen__btn--primary"
+          className="results-screen__btn results-screen__btn--secondary"
           onClick={() => dispatch({ type: 'REPEAT_ASSESSMENT' })}
+          disabled={!actionsEnabled}
           type="button"
         >
           Repeat Assessment
         </button>
         <button
-          className="results-screen__btn results-screen__btn--secondary"
-          onClick={() => dispatch({ type: 'RETURN_HOME' })}
+          className="results-screen__btn results-screen__btn--primary"
+          onClick={() =>
+            onRestartFromFirst ? onRestartFromFirst() : dispatch({ type: 'RETURN_HOME' })
+          }
+          disabled={!actionsEnabled}
           type="button"
         >
-          Return Home
+          Restart From First
         </button>
       </div>
 
       {/* Medical Disclaimer */}
       <footer className="results-screen__disclaimer">
         <p>
-          This screening does not constitute a medical diagnosis. The observations
-          are based on detected movement patterns and should be discussed with a
-          qualified healthcare provider for proper clinical evaluation.
+          This screening does not constitute a medical diagnosis. The observations are based on
+          detected movement patterns and should be discussed with a qualified healthcare provider
+          for proper clinical evaluation.
         </p>
       </footer>
 
@@ -914,8 +892,8 @@ export function ResultsScreen({
           <button
             className="results-screen__delete-data-btn"
             onClick={() => {
-              deleteAllAssessmentData();
-              setDataDeleted(true);
+              deleteAllAssessmentData()
+              setDataDeleted(true)
             }}
             type="button"
             data-testid="delete-assessment-data-btn"
@@ -925,5 +903,5 @@ export function ResultsScreen({
         )}
       </div>
     </div>
-  );
+  )
 }

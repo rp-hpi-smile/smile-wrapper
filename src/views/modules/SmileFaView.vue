@@ -430,11 +430,21 @@
           <h3 class="result-card__title">Interpretation</h3>
           <ul id="interpretation" class="interpretation"></ul>
           <div class="result-actions">
-            <button id="btn-repeat" class="btn btn--primary" type="button">Repeat test</button>
-            <button id="btn-save-baseline" class="btn btn--outline" type="button">
+            <button
+              id="btn-next-test"
+              class="btn btn--primary"
+              type="button"
+              disabled
+              @click="goToNextTest"
+            >
+              Next test →
+            </button>
+            <button id="btn-repeat" class="btn btn--outline" type="button" disabled>
+              Repeat test
+            </button>
+            <button id="btn-save-baseline" class="btn btn--outline" type="button" disabled>
               Save as baseline
             </button>
-            <button id="btn-clinician" class="btn-link" type="button">Clinician view →</button>
           </div>
         </div>
       </div>
@@ -491,6 +501,7 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
 // Loaded as text and attached only while this view is mounted, so SmileFa's
 // global rules (html/body, headings, buttons, inputs) don't leak.
 import smileFaCss from '@/modules/smilefa/css/app.css?inline'
@@ -498,11 +509,25 @@ import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useCameraGuard } from '@/composables/useCameraGuard'
 import { useSessionStore } from '@/stores/session.js'
 import { toSmileFaGender, yearOfBirthFromAge } from '@/utils/participant.js'
+import { registerModuleReset } from '@/utils/newParticipant.js'
 
 const mount = ref(null)
+const router = useRouter()
 const sessionStore = useSessionStore()
+
+// Next module in the hub order (Face → Speech → Pupil → Arm).
+function goToNextTest() {
+  router.push({ name: 'speech' })
+}
 // Stops the camera if the module left a stream running.
 useCameraGuard()
+
+// The module keeps the participant's details and last result in a singleton that
+// outlives this view; clear them for a new participant.
+registerModuleReset('smilefa', async () => {
+  const { resetParticipantState } = await import('@/modules/smilefa/js/state.js')
+  resetParticipantState()
+})
 
 // Attach during setup so the styles are present for the first render.
 const detachStyles = attachViewStyles([smileFaCss], 'smilefa')
