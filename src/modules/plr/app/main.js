@@ -72,6 +72,9 @@ function screen(id) {
 function show(id) {
   ;(app ?? document).querySelectorAll('.screen').forEach((s) => s.classList.remove('active'))
   ;(app ?? document).querySelector(`#screen-${id}`)?.classList.add('active')
+  // Tell the host app (SMILE wrapper hub) the phase so it can fold its side menu.
+  const phase = id === 'capture' ? 'capture' : id === 'results' ? 'result' : 'setup'
+  window.postMessage({ type: 'smile:phase', phase }, window.location.origin)
 }
 
 // ================= INTRO SCREEN =================
@@ -201,6 +204,9 @@ function capBadge(label, ok) {
 // ---------- Subject details form ----------
 // Optional demographic fields recorded alongside the screening. Stored on-device
 // and included in the JSON/CSV export. They never influence the measurement.
+// Participant ID supplied by the host app, shown instead of the name field.
+let hostParticipantId = ''
+
 function buildSubjectCard() {
   const card = el('div', { class: 'card' }, [
     el('h2', {}, ['Subject details']),
@@ -209,14 +215,22 @@ function buildSubjectCard() {
     ]),
   ])
 
-  const nameInput = el('input', {
-    type: 'text',
-    placeholder: 'Full name',
-    autocomplete: 'off',
-    value: subject.name,
-    oninput: (e) => (subject.name = e.target.value),
-  })
-  card.appendChild(field('Name', nameInput))
+  // With a host session (SMILE wrapper Intake) the participant ID is shown
+  // read-only; subject.name keeps the full name that is recorded and exported.
+  const nameInput = hostParticipantId
+    ? el('input', { type: 'text', autocomplete: 'off', value: hostParticipantId })
+    : el('input', {
+        type: 'text',
+        placeholder: 'Full name',
+        autocomplete: 'off',
+        value: subject.name,
+        oninput: (e) => (subject.name = e.target.value),
+      })
+  if (hostParticipantId) {
+    nameInput.readOnly = true
+    nameInput.classList.add('host-locked')
+  }
+  card.appendChild(field(hostParticipantId ? 'Participant ID' : 'Name', nameInput))
 
   const ageInput = el('input', {
     type: 'number',
@@ -1006,6 +1020,7 @@ export function resetSession() {
  *   fields render pre-filled; they remain editable.
  */
 export function init(container, prefill = {}) {
+  hostParticipantId = prefill.participantId || ''
   if (prefill.name !== undefined) subject.name = prefill.name
   if (prefill.age !== undefined) subject.age = String(prefill.age)
   if (prefill.gender !== undefined) subject.gender = prefill.gender

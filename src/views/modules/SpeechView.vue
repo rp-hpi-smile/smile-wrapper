@@ -65,7 +65,8 @@ import appCss from '@/modules/speech/src/styles/app.css?inline'
 import routesCss from '@/modules/speech/src/styles/routes.css?inline'
 import { attachViewStyles } from '@/utils/viewStyles.js'
 import { mountSpeech, destroySpeech, navigate } from '@/modules/speech/src/app/library.js'
-import { setParticipant, resetSession } from '@/modules/speech/src/app/state.js'
+import { setParticipant, setHostSession, resetSession } from '@/modules/speech/src/app/state.js'
+import { SCRIPTS } from '@/modules/speech/src/data/scripts.js'
 import { registerModuleReset } from '@/utils/newParticipant.js'
 import { useSessionStore } from '@/stores/session.js'
 import { ageFromStore, toSpeechSex, safeParticipantId } from '@/utils/participant.js'
@@ -100,6 +101,12 @@ onMounted(async () => {
     age: ageFromStore(sessionStore.age),
     sex: toSpeechSex(sessionStore.sex),
   })
+  // Language from Intake, read-only with a "Change" link. The participant ID is
+  // shown read-only in the participant field; the exported value stays the name.
+  const lang = SCRIPTS[sessionStore.language] ? sessionStore.language : undefined
+  const participantId =
+    typeof sessionStore.participant_id === 'string' ? sessionStore.participant_id.trim() : ''
+  setHostSession({ lang, lockLang: !!lang, participantId })
   await mountSpeech(mainRef.value, liveRef.value)
 })
 
@@ -123,8 +130,8 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   margin: -2rem;
-  height: 100vh;
-  height: 100dvh;
+  /* Visible viewport inside the hub (browser bars and safe areas excluded). */
+  height: var(--smile-safe-h, 100vh);
   overflow: hidden;
 }
 
@@ -369,6 +376,30 @@ onUnmounted(() => {
 .speech-shell .start-row > .dim {
   font-size: 12px;
   text-align: center;
+}
+
+/* Values set in Intake: read-only, with a small "Change" link under the field */
+.speech-shell [data-host-locked] {
+  opacity: 1;
+  color: var(--cyan);
+  background: rgba(0, 229, 255, 0.04);
+  border-style: dashed;
+  cursor: default;
+}
+.speech-shell .session-grid button.host-change {
+  align-self: flex-start;
+  min-height: 0;
+  margin-top: 2px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--cyan);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-decoration: underline;
+  text-transform: none;
+  cursor: pointer;
 }
 
 /* Participant fields: code / age / sex / timepoint on one row, language below */

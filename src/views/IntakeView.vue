@@ -1,9 +1,10 @@
 <script setup>
-import { reactive, computed } from 'vue'
+import { reactive, ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSessionStore } from '../stores/session.js'
 import { md5 } from '../utils/md5.js'
 import { formatParticipantId } from '../utils/participant.js'
+import { SESSION_LANGUAGES, DEFAULT_LANGUAGE } from '../utils/session.js'
 
 // Session_ID seed is a timestamp plus randomness only; never participant-identifying data.
 function generateSessionId() {
@@ -22,6 +23,9 @@ const form = reactive({
   age: '',
   sex: '',
 })
+
+// Language is pre-selected, so it never blocks Save (kept out of `form`).
+const language = ref(DEFAULT_LANGUAGE)
 
 const participantId = computed(() => formatParticipantId(form.full_name))
 
@@ -84,6 +88,7 @@ function handleSave() {
     full_name: form.full_name,
     age: form.age,
     sex: form.sex,
+    language: language.value,
   })
   router.push({ name: 'hub' })
 }
@@ -170,6 +175,21 @@ function handleSave() {
             >
               <input v-model="form.sex" type="radio" name="sex" :value="opt" />
               <span>{{ opt }}</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field" id="session-language">
+          <legend class="field-legend">Language (all modules)</legend>
+          <div class="segmented" role="radiogroup">
+            <label
+              v-for="opt in SESSION_LANGUAGES"
+              :key="opt.code"
+              class="seg"
+              :class="{ on: language === opt.code }"
+            >
+              <input v-model="language" type="radio" name="session-language" :value="opt.code" />
+              <span>{{ opt.label }}</span>
             </label>
           </div>
         </fieldset>

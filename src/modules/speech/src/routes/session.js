@@ -158,8 +158,34 @@ export async function render(root) {
     langSel.appendChild(og)
   }
 
+  // With a host session the participant ID is shown read-only in this field;
+  // state.meta.participant (exported) keeps the value the host pre-filled.
+  const hostId = state.hostParticipantId
+  if (hostId) {
+    pid.value = hostId
+    pid.readOnly = true
+    pid.setAttribute('data-host-locked', '')
+    pid.setAttribute('aria-label', 'Participant ID')
+  }
+  // A language set in the host app's Intake is read-only until "Change" is tapped.
+  let langChange = null
+  if (state.hostLocks.lang) {
+    langSel.setAttribute('data-host-locked', '')
+    langSel.disabled = true
+    langChange = el(
+      'button',
+      { type: 'button', class: 'host-change', 'aria-label': 'Change language' },
+      'Change',
+    )
+    langChange.addEventListener('click', () => {
+      langSel.removeAttribute('data-host-locked')
+      langSel.disabled = false
+      langChange.remove()
+      langSel.focus()
+    })
+  }
   pid.addEventListener('input', () => {
-    state.meta.participant = pid.value
+    if (!hostId) state.meta.participant = pid.value
   })
   age.addEventListener('input', () => {
     state.meta.age = age.value
@@ -191,7 +217,7 @@ export async function render(root) {
     el(
       'div',
       { class: 'setup-fields' },
-      el('div', { class: 'field' }, el('label', { for: 'pid' }, 'Participant code'), pid),
+      el('div', { class: 'field' }, el('label', { for: 'pid' }, hostId ? 'Participant ID' : 'Participant code'), pid),
       el('div', { class: 'field' }, el('label', { for: 'age' }, 'Age'), age),
       el('div', { class: 'field' }, el('label', { for: 'sex' }, 'Sex'), sex),
       el('div', { class: 'field' }, el('label', { for: 'cond' }, 'Timepoint'), cond),
@@ -200,6 +226,7 @@ export async function render(root) {
         { class: 'field full' },
         el('label', { for: 'lang' }, 'Language (drives the whole protocol)'),
         langSel,
+        langChange,
       ),
     ),
     el(

@@ -34,7 +34,9 @@ onMounted(async () => {
   if (disposed || !mount.value) return
   // Pre-fill the subject details from the intake saved in the session store.
   // Undefined values are left blank for the operator to complete.
+  // The participant ID is shown read-only; the recorded name stays full_name.
   plr.init(mount.value, {
+    participantId: sessionStore.participant_id || undefined,
     name: sessionStore.full_name || undefined,
     age: ageFromStore(sessionStore.age),
     gender: toPlrGender(sessionStore.sex),
@@ -56,7 +58,16 @@ onBeforeUnmount(() => {
  */
 #plr-app {
   margin: -2rem;
-  min-width: 834px;
-  min-height: calc(100vh - var(--hub-topbar-height, 0px));
+  /* 1024 px iPad with the full 200 px menu leaves 824 px. */
+  min-width: 800px;
+  /* Visible viewport inside the hub (browser bars and safe areas excluded). */
+  min-height: var(--smile-safe-h, 100vh);
+}
+
+/* Participant ID from Intake: read-only. */
+#plr-app input.host-locked {
+  color: #00e5ff;
+  border-style: dashed;
+  cursor: default;
 }
 </style>

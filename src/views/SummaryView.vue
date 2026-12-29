@@ -2,7 +2,15 @@
   <div v-if="!participant_id" class="summary-missing">
     No participant is registered. Register a participant before a report can be shown.
   </div>
-  <div v-else ref="mount" id="summary-app" class="summary-app"></div>
+  <template v-else>
+    <div v-if="language" class="summary-session" data-testid="summary-session">
+      <span class="summary-session__label">Participant ID</span>
+      <span class="summary-session__code">{{ participant_id }}</span>
+      <span class="summary-session__label">Language</span>
+      <span>{{ languageLabel(language) }}</span>
+    </div>
+    <div ref="mount" id="summary-app" class="summary-app"></div>
+  </template>
 </template>
 
 <script setup>
@@ -18,9 +26,10 @@ import { fontFacesCss } from '@/modules/summary/app/fontFaces.js'
 import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useSessionStore } from '@/stores/session.js'
 import { startNewParticipant } from '@/utils/newParticipant.js'
+import { languageLabel } from '@/utils/session.js'
 
 const sessionStore = useSessionStore()
-const { participant_id } = storeToRefs(sessionStore)
+const { participant_id, language } = storeToRefs(sessionStore)
 const router = useRouter()
 
 // Leaves for the intake form first so the report unmounts (and destroy() runs), then
@@ -58,5 +67,29 @@ onBeforeUnmount(() => {
 <style scoped>
 .summary-missing {
   padding: 1rem;
+}
+
+/* Session set-up from Intake, read-only. */
+.summary-session {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1.5rem 0.5rem;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+  background: #050810;
+  color: #e8eaf0;
+  font-family: 'Exo 2', sans-serif;
+  font-size: 0.9rem;
+}
+.summary-session__label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7d8bab;
+}
+.summary-session__code {
+  margin-right: 1rem;
+  color: #00e5ff;
 }
 </style>

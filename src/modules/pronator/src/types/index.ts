@@ -237,6 +237,11 @@ export type ParticipantGender = 'male' | 'female' | 'other' | 'prefer_not_to_say
  */
 export interface ParticipantPrefill {
   name?: string
+  /**
+   * Host session participant ID. When set, it is shown read-only in place of
+   * the name field; `name` is still what is recorded and exported.
+   */
+  participantId?: string
   gender?: ParticipantGender
   age?: number
 }

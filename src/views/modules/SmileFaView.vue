@@ -145,8 +145,27 @@
 
         <div class="fc-grid">
           <div class="fc-field fc-field--name">
-            <label class="fc-label" for="participant-name" data-i18n="s1.name">Full name</label>
+            <!-- With an Intake session the participant ID is shown read-only; the
+                 hidden #participant-name still holds the full name SmileFA records. -->
+            <template v-if="sessionStore.participant_id">
+              <label class="fc-label" for="participant-id-display">Participant ID</label>
+              <input
+                type="text"
+                id="participant-id-display"
+                class="select fc-input host-locked-id"
+                :value="sessionStore.participant_id"
+                readonly
+              />
+            </template>
+            <label
+              v-show="!sessionStore.participant_id"
+              class="fc-label"
+              for="participant-name"
+              data-i18n="s1.name"
+              >Full name</label
+            >
             <input
+              v-show="!sessionStore.participant_id"
               type="text"
               id="participant-name"
               class="select fc-input"
@@ -565,6 +584,50 @@ function prefillParticipant() {
   }
 }
 
+/**
+ * Apply the Intake language and show it read-only on S0 with a "Change" link
+ * that brings back SmileFA's own language buttons for this run.
+ */
+async function applySessionLanguage() {
+  const root = mount.value
+  const lang = sessionStore.language
+  if (!root || !lang) return
+  const [{ SUPPORTED, setLanguage, getLang }, { setVoiceLang }, { state }] = await Promise.all([
+    import('@/modules/smilefa/js/i18n.js'),
+    import('@/modules/smilefa/js/voice.js'),
+    import('@/modules/smilefa/js/state.js'),
+  ])
+  if (!SUPPORTED.includes(lang)) return
+  await setLanguage(lang)
+  state.lang = getLang()
+  setVoiceLang(state.lang)
+
+  const select = root.querySelector('#language-select')
+  if (!select) return
+  const buttons = select.querySelectorAll('.lang-btn')
+  buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)))
+  const label = select.querySelector(`.lang-btn[data-lang="${state.lang}"]`)?.textContent ?? lang
+
+  const readout = document.createElement('div')
+  readout.className = 'host-locked-lang'
+  const value = document.createElement('span')
+  value.className = 'host-locked-lang__value'
+  value.textContent = label
+  const change = document.createElement('button')
+  change.type = 'button'
+  change.className = 'host-change'
+  change.setAttribute('aria-label', 'Change language')
+  change.textContent = 'Change'
+  change.addEventListener('click', () => {
+    select.hidden = false
+    readout.remove()
+    select.querySelector('[aria-pressed="true"]')?.focus()
+  })
+  readout.append(value, change)
+  select.hidden = true
+  select.before(readout)
+}
+
 onMounted(async () => {
   const { init } = await import('@/modules/smilefa/js/app.js')
 
@@ -580,6 +643,7 @@ onMounted(async () => {
 
   // Listeners are wired by init(), so pre-fill afterwards.
   prefillParticipant()
+  await applySessionLanguage()
 })
 
 // onUnmounted(() => {
@@ -599,12 +663,17 @@ onMounted(async () => {
  * so negative margins safely pull #smilefa-app out to the padding edges.
  * calc(100% + 4rem) restores the full width (2rem reclaimed on each side).
  *
- * Height: smilefa's own `.app { height: 100vh }` rule handles vertical
- * sizing already — no override needed here.
+ * Height: overrides smilefa's own `.app { height: 100dvh }` with the hub's
+ * visible height, so the safe-area padding of the Home Screen app is not
+ * counted twice.
  */
 #smilefa-app {
   margin: -2rem;
-  min-width: 834px;
+  /* 1024 px iPad with the full 200 px menu leaves 824 px. */
+  min-width: 800px;
+  /* Visible viewport inside the hub; replaces smilefa's own .app 100dvh. */
+  height: var(--smile-safe-h, 100vh);
+  box-sizing: border-box;
   /* Undo Pronator's global `.app` flex/overflow rules if that view was visited. */
   display: block;
   align-items: normal;
@@ -614,6 +683,47 @@ onMounted(async () => {
 /* Pronator's `.app::before` draws a fixed grid overlay; not wanted here. */
 #smilefa-app::before {
   content: none;
+}
+
+/* Participant ID from Intake: read-only. */
+#smilefa-app .host-locked-id {
+  color: #00e5ff;
+  border-style: dashed;
+  background: rgba(0, 229, 255, 0.04);
+  cursor: default;
+}
+
+/* Language set in Intake: read-only on S0 until "Change" is tapped. */
+#smilefa-app #language-select[hidden] {
+  display: none;
+}
+#smilefa-app .host-locked-lang {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 48px;
+  padding: 0.5rem 0.9rem;
+  border: 1px dashed rgba(0, 229, 255, 0.45);
+  border-radius: 6px;
+  background: rgba(0, 229, 255, 0.04);
+}
+#smilefa-app .host-locked-lang__value {
+  font-weight: 600;
+  color: #00e5ff;
+}
+#smilefa-app .host-locked-lang .host-change {
+  margin-left: auto;
+  min-height: 0;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #00e5ff;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  cursor: pointer;
 }
 
 /*

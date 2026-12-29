@@ -30,11 +30,42 @@
           </router-link>
         </li>
       </ul>
+      <div
+        v-if="!collapsed && sessionStore.participant_id"
+        class="session-tag"
+        title="Set in Intake"
+      >
+        <span class="session-tag-code">{{ sessionStore.participant_id }}</span>
+        <span class="session-tag-lang">{{ languageLabel(sessionStore.language) }}</span>
+      </div>
     </nav>
 
     <main class="content">
       <router-view />
     </main>
+
+    <div
+      v-if="showPlacement"
+      class="placement-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="placement-title"
+    >
+      <section class="placement-card">
+        <h2 id="placement-title">Set up the iPad</h2>
+        <p>
+          Place the iPad on a stand at chest height, 1.5-2 m from the participant, with a plain wall
+          behind. Nothing in front of the participant. Stand beside the iPad, out of the camera
+          view.
+        </p>
+        <div class="placement-actions">
+          <button type="button" class="btn-ghost" @click="dismissPlacement(true)">
+            Don't show again
+          </button>
+          <button type="button" class="btn-primary" @click="dismissPlacement(false)">Got it</button>
+        </div>
+      </section>
+    </div>
 
     <div v-if="allCompleted" class="summary-overlay" :class="{ collapsed }">
       <button type="button" class="btn-summary" @click="router.push({ name: 'summary' })">
@@ -45,12 +76,19 @@
 </template>
 
 <script setup>
-import { ref, computed, onUnmounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useSessionStore } from '@/stores/session.js'
 import { startNewParticipant } from '@/utils/newParticipant.js'
+import {
+  languageLabel,
+  phaseFromMessage,
+  placementCardHidden,
+  hidePlacementCard,
+} from '@/utils/session.js'
 
 const router = useRouter()
+const route = useRoute()
 const collapsed = ref(false)
 const items = [
   { key: 'smilefa', icon: '🙂', title: 'Face', route: '/hub/smilefa' },
@@ -60,6 +98,33 @@ const items = [
 ]
 
 const sessionStore = useSessionStore()
+
+// Modules post {type:'smile:phase', phase} from their own screen changes: fold the
+// menu to the icon rail for camera / recording steps, open it again on results.
+// 'setup' leaves it as it is, and the ☰ button still toggles it by hand.
+function onPhaseMessage(event) {
+  const phase = phaseFromMessage(event)
+  if (phase === 'capture') collapsed.value = true
+  else if (phase === 'result') collapsed.value = false
+}
+onMounted(() => window.addEventListener('message', onPhaseMessage))
+onUnmounted(() => window.removeEventListener('message', onPhaseMessage))
+// Opening another module starts with the menu open.
+watch(
+  () => route.name,
+  () => {
+    collapsed.value = false
+  },
+)
+
+// iPad placement card: once per participant, before the first camera step
+// (the hub opens on Face's start screen, which has no camera yet).
+const showPlacement = ref(!sessionStore.placement_ack && !placementCardHidden())
+function dismissPlacement(forever) {
+  if (forever) hidePlacementCard()
+  sessionStore.placement_ack = true
+  showPlacement.value = false
+}
 
 // SMILE title: back to the intake form with a blank session and blank module
 // data for the next participant.
@@ -102,25 +167,48 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+/* Fill the visible viewport; safe-area insets (Home Screen app) become padding,
+   so .content is exactly --smile-safe-h tall. */
 .layout {
   display: flex;
   flex-direction: row;
-  height: 100vh;
-  min-width: 1100px;
+  height: var(--smile-vh, 100vh);
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: #050810;
   overflow: hidden;
 }
 
 .sidebar {
+  flex: none;
   width: 200px;
   background: #1e293b;
   color: #fff;
   transition: width 0.3s;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .sidebar.collapsed {
-  width: 60px;
+  width: 64px;
+}
+
+/* Participant ID + language from Intake, read-only. */
+.session-tag {
+  margin-top: auto;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+.session-tag-code {
+  color: #00e5ff;
+  overflow-wrap: anywhere;
 }
 
 .sidebar-header {
@@ -223,6 +311,7 @@ onUnmounted(() => {
 
 .content {
   flex: 1;
+  min-width: 0;
   min-height: 0; /* Allow flex child to shrink so overflow-y: auto can scroll */
   padding: 2rem;
   overflow-y: auto;
@@ -237,17 +326,84 @@ onUnmounted(() => {
 .summary-overlay {
   position: fixed;
   bottom: 0;
-  left: 200px;
+  left: calc(200px + env(safe-area-inset-left, 0px));
   right: 0;
   display: flex;
   justify-content: flex-end;
-  padding: 0.75rem 2rem;
+  padding: 0.75rem calc(2rem + env(safe-area-inset-right, 0px))
+    calc(0.75rem + env(safe-area-inset-bottom, 0px)) 2rem;
   background: rgba(30, 41, 59, 0.95);
   z-index: 900;
 }
 
 .summary-overlay.collapsed {
-  left: 60px;
+  left: calc(64px + env(safe-area-inset-left, 0px));
+}
+
+/* iPad placement card (TRON style, matches Intake) */
+.placement-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: rgba(5, 8, 16, 0.88);
+}
+.placement-card {
+  max-width: 640px;
+  padding: 2rem 2.25rem;
+  background: linear-gradient(180deg, rgba(0, 229, 255, 0.06), transparent 40%), #0b1324;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: 8px;
+  box-shadow: 0 0 30px rgba(0, 229, 255, 0.15);
+  color: #e8eaf0;
+  font-family: 'Exo 2', sans-serif;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+}
+.placement-card h2 {
+  margin: 0 0 1rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #00e5ff;
+}
+.placement-card p {
+  margin: 0 0 1.75rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+.placement-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+.placement-actions button {
+  min-height: 48px;
+  padding: 0 1.75rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.btn-primary {
+  color: #fff;
+  background: #ff6b00;
+  border: none;
+  box-shadow: 0 0 12px rgba(255, 107, 0, 0.6);
+}
+.btn-ghost {
+  color: #00e5ff;
+  background: transparent;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+}
+.placement-actions button:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 3px;
 }
 
 .btn-summary {
