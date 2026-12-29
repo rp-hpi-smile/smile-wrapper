@@ -305,15 +305,26 @@ main {
 .identity .fld div {
   font-size: 15px;
 }
+/* Warning badges: shared .smile-chip--caution look
+   (src/styles/smile-components.css). */
 .badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 600;
-  border: 1px solid var(--yellow);
-  color: var(--yellow);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
   margin-left: 6px;
+  color: var(--smile-amber);
+  background: rgb(var(--smile-amber-rgb) / 0.08);
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-12);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .strip {
@@ -440,21 +451,38 @@ main {
 .kpi.unable .v {
   color: var(--muted);
 }
+/* Status labels: shared .smile-chip look; within / borderline / flagged /
+   unable map to --ok / --caution / --flag / --na. Long labels may wrap. */
 .stat {
-  font-family: var(--font-head);
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-12);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
 }
 .stat.within {
-  color: var(--green);
+  color: var(--smile-green);
+  background: rgb(var(--smile-green-rgb) / 0.08);
 }
 .stat.borderline {
-  color: var(--yellow);
+  color: var(--smile-amber);
+  background: rgb(var(--smile-amber-rgb) / 0.08);
 }
 .stat.flagged {
-  color: var(--red);
+  color: var(--smile-red);
+  background: rgb(var(--smile-red-rgb) / 0.1);
 }
 .stat.unable {
-  color: var(--muted);
+  color: var(--smile-muted);
+  background: rgb(var(--smile-muted-rgb) / 0.08);
 }
 
 .chartbox {

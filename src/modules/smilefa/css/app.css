@@ -709,53 +709,48 @@ legend {
 }
 
 /* ---- Indicator pill --------------------------------------------------- */
+/* Shared .smile-chip look (src/styles/smile-components.css), kept at
+   verdict size: green / amber / red / unable = --ok / --caution / --flag / --na. */
 .indicator {
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
   padding: var(--s2) var(--s4);
   border-radius: 999px;
+  font-family: var(--smile-display);
   font-size: var(--fs-base);
   font-weight: var(--fw-semibold);
-  background: var(--panel-2);
-  border: 1px solid var(--line);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--smile-muted);
+  background: rgb(var(--smile-muted-rgb) / 0.08);
+  border: 1px solid currentColor;
 }
 .indicator__dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--text-dim);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
 }
 .indicator[data-state='green'] {
-  color: var(--green);
-  background: var(--green-tint);
-  border-color: rgba(52, 211, 153, 0.4);
-}
-.indicator[data-state='green'] .indicator__dot {
-  background: var(--green);
-  box-shadow: 0 0 12px var(--green);
+  color: var(--smile-green);
+  background: rgb(var(--smile-green-rgb) / 0.08);
 }
 .indicator[data-state='amber'] {
-  color: var(--amber);
-  background: var(--amber-tint);
-  border-color: rgba(251, 191, 36, 0.4);
-}
-.indicator[data-state='amber'] .indicator__dot {
-  background: var(--amber);
-  box-shadow: 0 0 12px var(--amber);
+  color: var(--smile-amber);
+  background: rgb(var(--smile-amber-rgb) / 0.08);
 }
 .indicator[data-state='red'] {
-  color: var(--red);
-  background: var(--red-tint);
-  border-color: rgba(248, 113, 113, 0.45);
-}
-.indicator[data-state='red'] .indicator__dot {
-  background: var(--red);
-  box-shadow: 0 0 12px var(--red);
+  color: var(--smile-red);
+  background: rgb(var(--smile-red-rgb) / 0.1);
 }
 .indicator[data-state='unable'] {
-  color: var(--text-dim);
+  color: var(--smile-muted);
+  background: rgb(var(--smile-muted-rgb) / 0.08);
+}
+.indicator[data-state='unable'] .indicator__dot {
+  box-shadow: none;
 }
 
 /* ---- Score ring ------------------------------------------------------- */
