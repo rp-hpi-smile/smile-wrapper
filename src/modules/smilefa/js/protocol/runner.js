@@ -24,6 +24,14 @@ import { bs, sideBsName } from '../engine/frameMetrics.js';
  * @property {(remainMs:number, phase:object)=>void} onTick
  * @property {(text:string)=>void} onInstruction
  * @property {(paused:boolean, reason?:string)=>void} onPauseState
+ *           reason = the check that caused the pause (sample.pauseReason),
+ *           re-sent whenever it changes while paused
+ * @property {(secondsLeft:number)=>void} [onResumeCountdown]
+ *           called while the 3-2-1 before resuming runs
+ * @property {number} [resumeCountdownMs] hold after a pause before the clock and
+ *           recording restart (0 = resume on the first valid frame)
+ * @property {number} [resumeCountdownAfterMs] only pauses at least this long get
+ *           the countdown; shorter blips resume at once
  * @property {(buffers:Record<string, object[]>)=>void} onComplete
  * @property {boolean} [assisted] whether optional phases may be skipped
  */
@@ -41,6 +49,8 @@ export class ProtocolRunner {
     this.paused = false;
     this.pausedAccum = 0;
     this.pauseBegan = 0;
+    this.pauseReason = null;
+    this.resumeFrom = null; // first valid frame of the current 3-2-1, or null
     this.repeatUsed = {};
     this.complianceHits = 0;
     this.finished = false;
@@ -88,15 +98,35 @@ export class ProtocolRunner {
 
     // Pause/resume on hard gate state (R3.3): only pause during timed phases.
     if (!sample.valid) {
-      if (!this.paused) {
+      const reason = sample.pauseReason || 'quality';
+      const wasPaused = this.paused;
+      if (!wasPaused) {
         this.paused = true;
         this.pauseBegan = nowMs;
-        this.d.onPauseState(true, 'quality');
       }
+      if (!wasPaused || this.resumeFrom != null || reason !== this.pauseReason) {
+        this.pauseReason = reason;
+        this.d.onPauseState(true, reason);
+      }
+      this.resumeFrom = null; // a running 3-2-1 starts again on the next valid frame
       return; // do not accumulate invalid frames or advance the clock
     }
     if (this.paused) {
+      // After a real pause, hold for a 3-2-1 with the check passing before the
+      // clock and recording restart. Frames during the countdown are not kept.
+      const hold = this.d.resumeCountdownMs || 0;
+      const longPause = nowMs - this.pauseBegan >= (this.d.resumeCountdownAfterMs || 0);
+      if (hold > 0 && (longPause || this.resumeFrom != null)) {
+        if (this.resumeFrom == null) this.resumeFrom = nowMs;
+        const left = hold - (nowMs - this.resumeFrom);
+        if (left > 0) {
+          if (this.d.onResumeCountdown) this.d.onResumeCountdown(Math.ceil(left / 1000));
+          return;
+        }
+      }
       this.paused = false;
+      this.resumeFrom = null;
+      this.pauseReason = null;
       this.pausedAccum += nowMs - this.pauseBegan;
       this.d.onPauseState(false);
     }

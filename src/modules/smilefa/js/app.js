@@ -195,7 +195,7 @@ async function finishTest(buffers) {
   const result = analyzeSession(buffers, ctx.cfg, { ...buildMeta(), baselineZ })
   ctx.lastResult = result
 
-  renderPublicResult(result)
+  renderPublicResult(result, { bands: ctx.cfg?.thresholds?.composite_index_bands })
   const emotionSummary = ctx.emotion ? ctx.emotion.summary() : null
   ctx.lastEmotion = emotionSummary
   // Pass per-phase buffers so the clinician view can draw time-series charts.
@@ -336,6 +336,10 @@ function resetAssessment() {
   text('score-value', '0')
   text('instruction', '')
   text('countdown-ring', '')
+  text('setup-hint', '')
+  const pause = document.getElementById('pause-overlay')
+  if (pause) pause.hidden = true
+  document.getElementById('setup-hint')?.classList.add('is-empty')
   const ring = document.getElementById('score-ring-fill')
   if (ring) ring.style.strokeDashoffset = ''
   const fill = document.getElementById('quality-fill')

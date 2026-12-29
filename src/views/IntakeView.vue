@@ -5,6 +5,7 @@ import { useSessionStore } from '../stores/session.js'
 import { md5 } from '../utils/md5.js'
 import { formatParticipantId } from '../utils/participant.js'
 import { SESSION_LANGUAGES, DEFAULT_LANGUAGE } from '../utils/session.js'
+import { useKeepFocusedVisible } from '../composables/useKeepFocusedVisible.js'
 
 // Session_ID seed is a timestamp plus randomness only; never participant-identifying data.
 function generateSessionId() {
@@ -80,6 +81,29 @@ const missing = computed(() => {
   return m
 })
 
+// On iPad the form scrolls inside .intake-layout; keep the focused field above
+// the on-screen keyboard by scrolling that container, never the page.
+const layoutEl = ref(null)
+const ageEl = ref(null)
+useKeepFocusedVisible(layoutEl)
+
+// Age is a text field (so pattern/inputmode give the iPad numeric keypad);
+// keep digits only and store a number, as the number input did.
+function onAgeInput(e) {
+  const digits = e.target.value.replace(/\D/g, '').slice(0, 3)
+  if (e.target.value !== digits) e.target.value = digits
+  form.age = digits === '' ? '' : Number(digits)
+}
+
+// Keyboard "Next" moves from Full name to Age; "Done" on Age closes the
+// keyboard. Neither submits the form.
+function focusAge() {
+  ageEl.value?.focus({ preventScroll: true })
+}
+function closeKeyboard(e) {
+  e.target.blur()
+}
+
 function handleSave() {
   if (!isFormComplete.value) return
   sessionStore.setIntake({
@@ -95,7 +119,7 @@ function handleSave() {
 </script>
 
 <template>
-  <main class="intake-layout">
+  <main ref="layoutEl" class="intake-layout">
     <!-- Top bar -->
     <header class="topbar">
       <div class="brand">
@@ -144,7 +168,9 @@ function handleSave() {
             v-model="form.full_name"
             type="text"
             autocomplete="name"
+            enterkeyhint="next"
             placeholder="e.g. Tan Mei Ling"
+            @keydown.enter.prevent="focusAge"
           />
         </div>
 
@@ -153,12 +179,17 @@ function handleSave() {
           <div class="input-unit">
             <input
               id="age"
-              v-model.number="form.age"
-              type="number"
+              ref="ageEl"
+              :value="form.age"
+              type="text"
               inputmode="numeric"
-              min="0"
-              max="120"
+              pattern="[0-9]*"
+              maxlength="3"
+              enterkeyhint="done"
+              autocomplete="off"
               placeholder="—"
+              @input="onAgeInput"
+              @keydown.enter.prevent="closeKeyboard"
             />
             <span class="unit">years</span>
           </div>
@@ -423,7 +454,8 @@ function handleSave() {
   margin: 0;
   min-width: 0;
   padding: 1.25rem 1.5rem 1.5rem;
-  background: linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent 40%), var(--panel);
+  background:
+    linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent 40%), var(--panel);
   border: 1px solid var(--cyan-dim);
   border-radius: 8px;
   position: relative;
@@ -903,12 +935,23 @@ function handleSave() {
       max(1.5rem, env(safe-area-inset-left));
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* While the on-screen keyboard is open, useKeepFocusedVisible sets
+     --kb-inset (keyboard height). A spacer of that height after the form
+     gives the container room to scroll the focused field above the keyboard
+     without squeezing the form (which would push its top off-screen). */
+  .intake-layout::after {
+    content: '';
+    flex: none;
+    height: var(--kb-inset, 0px);
   }
   .topbar {
     margin-bottom: 0.9rem;
     padding-bottom: 0.7rem;
   }
   .console {
+    flex: 1 0 auto;
     min-height: 0;
     grid-template-rows: auto auto auto;
     align-content: center;
