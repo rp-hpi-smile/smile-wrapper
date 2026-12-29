@@ -26,17 +26,7 @@ const acronym = [
     </div>
 
     <div class="hero-content">
-      <!-- Wordmark with the main Start action beside it. -->
-      <div class="hero-row">
-        <h1 class="hero-title">SMILE</h1>
-        <button
-          type="button"
-          class="hero-start smile-btn smile-btn--primary"
-          @click="router.push({ name: 'intake' })"
-        >
-          Start <span aria-hidden="true">→</span>
-        </button>
-      </div>
+      <h1 class="hero-title">SMILE</h1>
       <p class="hero-subtitle">
         <template v-for="part in acronym" :key="part.letter">
           <span class="accent">{{ part.letter }}</span
@@ -44,10 +34,17 @@ const acronym = [
         </template>
       </p>
 
-      <button type="button" class="scroll-hint" @click="router.push({ name: 'intake' })">
-        <div class="scroll-line"></div>
-        <span>Start Scan</span>
-      </button>
+      <!-- Start action where the "Start Scan" hint was, as a shared secondary button. -->
+      <div class="hero-start-wrap">
+        <div class="scroll-line" aria-hidden="true"></div>
+        <button
+          type="button"
+          class="hero-start smile-btn smile-btn--secondary"
+          @click="router.push({ name: 'intake' })"
+        >
+          Start <span aria-hidden="true">→</span>
+        </button>
+      </div>
     </div>
 
     <div class="corner corner-tl"></div>
@@ -152,20 +149,6 @@ const acronym = [
   animation: rise-50 1s cubic-bezier(0.215, 0.61, 0.355, 1) 1s both;
 }
 
-/* Wordmark + Start button on one line. */
-.hero-row {
-  display: flex;
-  align-items: center;
-  gap: clamp(24px, 4vw, 56px);
-}
-/* Large shared primary button (look: .smile-btn--primary). */
-.hero-start {
-  min-height: 72px;
-  padding: 0 var(--smile-sp-32);
-  font-size: var(--smile-fs-24);
-  animation: rise-50 1s cubic-bezier(0.215, 0.61, 0.355, 1) 1.2s both;
-}
-
 /* mt-4 text-lg md:text-2xl text-white/90 font-light tracking-widest max-w-2xl */
 .hero-subtitle {
   margin: 1rem 0 0;
@@ -186,8 +169,9 @@ const acronym = [
   color: var(--smile-cyan);
 }
 
-/* absolute bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 */
-.scroll-hint {
+/* Start action in the old "Start Scan" spot: bottom centre, under the cyan line.
+   absolute bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 */
+.hero-start-wrap {
   position: absolute;
   bottom: 5rem;
   left: 50%;
@@ -196,22 +180,6 @@ const acronym = [
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: none;
-  border: none;
-  font: inherit;
-  cursor: pointer;
-}
-
-.scroll-hint:hover span,
-.scroll-hint:focus-visible span {
-  color: var(--smile-cyan);
-  text-shadow: 0 0 10px rgb(var(--smile-cyan-rgb) / 0.6);
-}
-
-.scroll-hint:focus-visible {
-  outline: 2px solid var(--smile-cyan);
-  outline-offset: 4px;
 }
 
 .scroll-line {
@@ -220,12 +188,11 @@ const acronym = [
   background: linear-gradient(to bottom, transparent, var(--smile-cyan), transparent);
 }
 
-.scroll-hint span {
-  font-size: 0.75rem;
-  line-height: 1rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgb(var(--smile-cyan-rgb) / 0.6);
+/* Shared secondary button (look: .smile-btn--secondary). */
+.hero-start {
+  min-width: 200px;
+  backdrop-filter: blur(4px);
+  animation: rise-30 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) 1.8s both;
 }
 
 /* Corner brackets: absolute 2rem in, w-16 h-16, border-2 var(--smile-cyan)/40 */
