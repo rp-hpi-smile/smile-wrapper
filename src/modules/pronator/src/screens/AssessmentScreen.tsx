@@ -3,6 +3,7 @@ import type { AppEvent, CVFrameResult } from '../types/index';
 import type { SpeechSystem } from '../audio/SpeechSystem';
 import { useOptionalAssessmentSession } from '../session/AssessmentSessionContext';
 import { CameraOverlay } from '../components/CameraOverlay';
+import { PdHeader } from '../components/PdHeader';
 import './AssessmentScreen.css';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
@@ -319,6 +320,7 @@ export function AssessmentScreen({ dispatch, speechSystem }: AssessmentScreenPro
   if (phase === 'error') {
     return (
       <div className="assessment-screen assessment-screen--error" role="region" aria-label="Assessment Error">
+        <PdHeader step={2} />
         <div className="assessment-screen__error-container">
           <div className="assessment-screen__error-icon" aria-hidden="true">⚠</div>
           <p className="assessment-screen__error-message" role="alert">
@@ -339,6 +341,7 @@ export function AssessmentScreen({ dispatch, speechSystem }: AssessmentScreenPro
 
   return (
     <div className="assessment-screen" role="region" aria-label="Assessment in Progress">
+      <PdHeader step={2} />
       {/* Timer display */}
       <div className="assessment-screen__timer-container">
         <div
