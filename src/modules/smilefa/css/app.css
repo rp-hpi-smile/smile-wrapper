@@ -8,37 +8,37 @@
 /* ---- Design tokens (TRON / Virtual BlazePod theme) -------------------- */
 :root {
   /* Surfaces — deep space black → lighter raised surfaces. */
-  --bg: #050810; /* deep space black */
+  --bg: var(--smile-bg); /* deep space black */
   --bg-2: #0a0f1e;
-  --panel: #0d1526; /* card surface */
-  --panel-2: #111d35; /* raised / inset surface */
+  --panel: var(--smile-surface); /* card surface */
+  --panel-2: var(--smile-surface-2); /* raised / inset surface */
   --panel-3: #17264a; /* hover / active */
-  --line: rgba(0, 229, 255, 0.18); /* cyan hairline borders */
-  --line-soft: rgba(0, 229, 255, 0.1);
-  --grid-line: rgba(0, 229, 255, 0.07); /* decorative background grid */
-  --text: #e8eaf0;
+  --line: rgb(var(--smile-cyan-rgb) / 0.18); /* cyan hairline borders */
+  --line-soft: rgb(var(--smile-cyan-rgb) / 0.1);
+  --grid-line: rgb(var(--smile-cyan-rgb) / 0.07); /* decorative background grid */
+  --text: var(--smile-text);
   --text-dim: #9fb0cc;
-  --text-mute: #6b7a99;
+  --text-mute: var(--smile-muted);
 
   /* Brand + semantic palette: neon orange primary, neon cyan secondary. */
-  --orange: #ff6b00; /* primary action / emphasis */
+  --orange: var(--smile-orange); /* primary action / emphasis */
   --orange-2: #ff8a33;
-  --cyan: #00e5ff; /* secondary / accents, headings */
+  --cyan: var(--smile-cyan); /* secondary / accents, headings */
   --cyan-2: #00b8d4;
-  --green: #00e676;
-  --amber: #ffcc00;
-  --red: #ff3333;
+  --green: var(--smile-green);
+  --amber: var(--smile-amber);
+  --red: var(--smile-red);
 
   /* Soft tints for state backgrounds. */
-  --green-tint: rgba(0, 230, 118, 0.12);
-  --amber-tint: rgba(255, 204, 0, 0.12);
-  --red-tint: rgba(255, 51, 51, 0.12);
-  --cyan-tint: rgba(0, 229, 255, 0.12);
-  --orange-tint: rgba(255, 107, 0, 0.14);
+  --green-tint: rgb(var(--smile-green-rgb) / 0.12);
+  --amber-tint: rgb(var(--smile-amber-rgb) / 0.12);
+  --red-tint: rgb(var(--smile-red-rgb) / 0.12);
+  --cyan-tint: rgb(var(--smile-cyan-rgb) / 0.12);
+  --orange-tint: rgb(var(--smile-orange-rgb) / 0.14);
 
   /* Neon glows */
-  --glow-orange: 0 0 12px rgba(255, 107, 0, 0.6), 0 0 30px rgba(255, 107, 0, 0.25);
-  --glow-cyan: 0 0 12px rgba(0, 229, 255, 0.5), 0 0 28px rgba(0, 229, 255, 0.2);
+  --glow-orange: 0 0 12px rgb(var(--smile-orange-rgb) / 0.6), 0 0 30px rgb(var(--smile-orange-rgb) / 0.25);
+  --glow-cyan: 0 0 12px rgb(var(--smile-cyan-rgb) / 0.5), 0 0 28px rgb(var(--smile-cyan-rgb) / 0.2);
 
   /* Elevation */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -46,11 +46,10 @@
   --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
   --ring: 0 0 0 1px var(--line);
 
-  /* Typography — Orbitron for headings/labels/buttons, Exo 2 for body/UI. */
+  /* Typography — display font (--smile-display) for headings/labels/buttons, Exo 2 for body/UI. */
   --font:
-    'Exo 2', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans SC',
-    'Noto Sans Tamil', sans-serif;
-  --font-display: 'Orbitron', var(--font);
+    var(--smile-body);
+  --font-display: var(--smile-display);
   --fs-xs: 12px;
   --fs-sm: 14px;
   --fs-base: 16px;
@@ -151,7 +150,7 @@ select {
 :focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--smile-orange-rgb) / 0.25);
 }
 
 /* ---- App shell / screens --------------------------------------------- */
@@ -190,7 +189,7 @@ select {
   overflow: auto;
   box-shadow:
     var(--shadow-md),
-    inset 0 1px 0 rgba(0, 229, 255, 0.05);
+    inset 0 1px 0 rgb(var(--smile-cyan-rgb) / 0.05);
 }
 
 .col--center-hero {
@@ -260,7 +259,7 @@ select {
 }
 .btn--danger:hover:not(:disabled) {
   background: var(--red-tint);
-  box-shadow: 0 0 12px rgba(255, 51, 51, 0.4);
+  box-shadow: 0 0 12px rgb(var(--smile-red-rgb) / 0.4);
 }
 .btn--lg {
   min-height: 56px;
@@ -391,7 +390,7 @@ legend {
 .select:focus-visible {
   outline: none;
   border-color: var(--orange);
-  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--smile-orange-rgb) / 0.25);
 }
 
 /* ---- Emergency banner (M10 sudden_now) -------------------------------- */
@@ -401,7 +400,7 @@ legend {
   border-radius: var(--radius);
   padding: var(--gap);
   color: var(--text);
-  box-shadow: 0 0 16px rgba(255, 51, 51, 0.35);
+  box-shadow: 0 0 16px rgb(var(--smile-red-rgb) / 0.35);
 }
 .emergency-banner strong {
   color: var(--red);
@@ -491,10 +490,10 @@ legend {
   transform: translate(-50%, -50%);
   width: 46%;
   height: 82%;
-  border: 3px dashed rgba(0, 229, 255, 0.8);
+  border: 3px dashed rgb(var(--smile-cyan-rgb) / 0.8);
   border-radius: 50% / 42%;
   pointer-events: none;
-  box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 0 18px rgb(var(--smile-cyan-rgb) / 0.25);
 }
 
 .countdown-ring {
@@ -509,7 +508,7 @@ legend {
   place-items: center;
   font-family: var(--font-display);
   font-weight: 700;
-  background: rgba(5, 8, 16, 0.6);
+  background: rgb(var(--smile-bg-rgb) / 0.6);
   box-shadow: var(--glow-cyan);
 }
 
@@ -668,7 +667,7 @@ legend {
   padding: var(--s4) var(--s6);
   background: linear-gradient(
     90deg,
-    rgba(0, 229, 255, 0.08) 0%,
+    rgb(var(--smile-cyan-rgb) / 0.08) 0%,
     var(--panel) 45%,
     var(--panel) 100%
   );
@@ -725,7 +724,7 @@ legend {
   overflow: auto;
   box-shadow:
     var(--shadow-md),
-    inset 0 1px 0 rgba(0, 229, 255, 0.05);
+    inset 0 1px 0 rgb(var(--smile-cyan-rgb) / 0.05);
 }
 .result-card--verdict {
   align-items: center;
@@ -831,7 +830,7 @@ legend {
 }
 .score-ring__track {
   fill: none;
-  stroke: rgba(0, 229, 255, 0.14);
+  stroke: rgb(var(--smile-cyan-rgb) / 0.14);
   stroke-width: 11;
 }
 .score-ring__fill {
@@ -901,8 +900,8 @@ legend {
   letter-spacing: 0.04em;
   font-size: var(--fs-md);
   box-shadow:
-    0 0 12px rgba(255, 51, 51, 0.6),
-    0 0 30px rgba(255, 51, 51, 0.25);
+    0 0 12px rgb(var(--smile-red-rgb) / 0.6),
+    0 0 30px rgb(var(--smile-red-rgb) / 0.25);
   border: 1px solid rgba(255, 255, 255, 0.15);
   transition:
     filter 0.15s ease,
@@ -1180,7 +1179,7 @@ legend {
 .kpi-card--accent {
   border-color: var(--cyan);
   box-shadow:
-    0 0 0 1px rgba(0, 229, 255, 0.2),
+    0 0 0 1px rgb(var(--smile-cyan-rgb) / 0.2),
     var(--glow-cyan);
 }
 .kpi-card__value.is-amber {

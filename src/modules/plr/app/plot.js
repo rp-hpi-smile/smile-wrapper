@@ -1,10 +1,11 @@
+import { smileColor, smileFont } from '../../../styles/smileTokens.js'
 // TRON palette (matches the app theme): cyan = left eye, orange = right eye.
-const LEFT_COLOR = "#00e5ff";
-const RIGHT_COLOR = "#ff6b00";
-const GRID_COLOR = "rgba(0, 229, 255, 0.18)";
-const GRID_FAINT = "rgba(0, 229, 255, 0.08)";
-const AXIS_TEXT = "#6b7a99";
-const MARKER_COLOR = "#ff6b00";
+const LEFT_COLOR = smileColor('cyan');
+const RIGHT_COLOR = smileColor('orange');
+const GRID_COLOR = smileColor('cyan', 0.18);
+const GRID_FAINT = smileColor('cyan', 0.08);
+const AXIS_TEXT = smileColor('muted');
+const MARKER_COLOR = smileColor('orange');
 
 export const PLOT_COLORS = { left: LEFT_COLOR, right: RIGHT_COLOR };
 
@@ -47,7 +48,7 @@ export function drawPlot(canvas, left, right) {
 
   if (!isFinite(tMin) || !isFinite(dMin)) {
     ctx.fillStyle = AXIS_TEXT;
-    ctx.font = "13px 'Exo 2', system-ui";
+    ctx.font = "13px " + smileFont('body');
     ctx.textAlign = "center";
     ctx.fillText("No plottable data", cssW / 2, cssH / 2);
     return;
@@ -70,7 +71,7 @@ export function drawPlot(canvas, left, right) {
   ctx.stroke();
 
   ctx.fillStyle = AXIS_TEXT;
-  ctx.font = "10px 'Exo 2', system-ui";
+  ctx.font = "10px " + smileFont('body');
   ctx.textAlign = "right";
   const yticks = 4;
   for (let i = 0; i <= yticks; i++) {

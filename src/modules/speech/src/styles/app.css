@@ -80,7 +80,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:22px 20px 60px}
 /* ---------- panel chrome ---------- */
 .panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
   padding:18px 18px;backdrop-filter:blur(3px);
-  box-shadow:0 0 22px rgba(0,229,255,.06), inset 0 0 0 1px rgba(0,229,255,.02)}
+  box-shadow:0 0 22px rgb(var(--smile-cyan-rgb) / .06), inset 0 0 0 1px rgb(var(--smile-cyan-rgb) / .02)}
 /* orange top-accent line */
 .panel{border-top:2px solid var(--orange)}
 .panel::before,.panel::after{content:"";position:absolute;width:13px;height:13px;
@@ -89,7 +89,7 @@ main{max-width:var(--maxw);margin:0 auto;padding:22px 20px 60px}
 .panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-radius:0 0 var(--radius) 0}
 .ptitle{font-family:var(--display);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);
   display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;
-  font-weight:700;text-shadow:0 0 10px rgba(0,229,255,.35)}
+  font-weight:700;text-shadow:0 0 10px rgb(var(--smile-cyan-rgb) / .35)}
 .ptitle .meta{color:var(--dim);letter-spacing:.04em;text-transform:none;font-size:11.5px;font-variant:normal}
 
 /* ---------- forms ---------- */
@@ -98,7 +98,7 @@ input,select,textarea{background:var(--panel2);border:1px solid var(--line);colo
   border-radius:6px;padding:9px 11px;width:100%;min-width:0}
 input::placeholder{color:#42607A}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
-  box-shadow:0 0 0 2px rgba(255,107,0,0.25)}
+  box-shadow:0 0 0 2px rgb(var(--smile-orange-rgb) / 0.25)}
 select{cursor:pointer}
 .field{display:flex;flex-direction:column}
 .fieldrow{display:grid;gap:14px}
@@ -117,9 +117,9 @@ button.go{background:var(--orange);border-color:var(--orange);color:#1a0d00;font
 button.go:hover:not(:disabled){background:#ff7d1f;border-color:#ff7d1f;color:#1a0d00;box-shadow:var(--glow-orange)}
 /* stop / danger */
 button.stop{background:var(--red);border-color:var(--red);color:#fff;
-  box-shadow:0 0 12px rgba(255,51,51,.55),0 0 28px rgba(255,51,51,.22)}
+  box-shadow:0 0 12px rgb(var(--smile-red-rgb) / .55),0 0 28px rgb(var(--smile-red-rgb) / .22)}
 button.stop:hover:not(:disabled){background:#ff4d4d;border-color:#ff4d4d;color:#fff;
-  box-shadow:0 0 12px rgba(255,51,51,.6),0 0 28px rgba(255,51,51,.25)}
+  box-shadow:0 0 12px rgb(var(--smile-red-rgb) / .6),0 0 28px rgb(var(--smile-red-rgb) / .25)}
 button.big{padding:13px 26px;font-size:16px}
 button.ghost{background:transparent;border-color:var(--line)}
 

@@ -1,5 +1,6 @@
 <template>
-  <div class="speech-shell">
+  <!-- .smile-module-speech: root that Speech's stylesheets are scoped to -->
+  <div class="speech-shell smile-module-speech">
     <!-- Top navigation bar — mirrors speech/index.html structure -->
     <header class="topbar">
       <div class="topbar-in">
@@ -159,7 +160,11 @@ onUnmounted(() => {
   position: relative;
   z-index: 39;
   background:
-    repeating-linear-gradient(-45deg, rgba(255, 51, 51, 0.05) 0 10px, transparent 10px 20px),
+    repeating-linear-gradient(
+      -45deg,
+      rgb(var(--smile-red-rgb) / 0.05) 0 10px,
+      transparent 10px 20px
+    ),
     rgba(58, 0, 0, 0.85);
 }
 .speech-shell .emergency-in {
@@ -173,7 +178,7 @@ onUnmounted(() => {
   padding: 5px 12px;
   border: 1px solid var(--red);
   border-radius: 999px;
-  background: rgba(255, 51, 51, 0.18);
+  background: rgb(var(--smile-red-rgb) / 0.18);
   font-size: 12px;
 }
 
@@ -228,7 +233,7 @@ onUnmounted(() => {
   letter-spacing: 0.08em;
   white-space: nowrap;
   color: #fff;
-  text-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+  text-shadow: 0 0 14px rgb(var(--smile-cyan-rgb) / 0.35);
 }
 .speech-shell .page:has(> .session-grid) > .page-head p,
 .speech-shell .page:has(> .record-split) > .page-head p {
@@ -251,7 +256,8 @@ onUnmounted(() => {
   padding: 14px 18px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(0, 229, 255, 0.05), transparent 40%), var(--panel);
+  background:
+    linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent 40%), var(--panel);
   box-shadow: none;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
 }
@@ -287,7 +293,7 @@ onUnmounted(() => {
   counter-increment: card;
   content: counter(card, decimal-leading-zero);
   color: var(--orange);
-  text-shadow: 0 0 8px rgba(255, 107, 0, 0.5);
+  text-shadow: 0 0 8px rgb(var(--smile-orange-rgb) / 0.5);
 }
 .speech-shell .page:has(> .session-grid) .ptitle .meta,
 .speech-shell .page:has(> .record-split) .ptitle .meta {
@@ -382,7 +388,7 @@ onUnmounted(() => {
 .speech-shell [data-host-locked] {
   opacity: 1;
   color: var(--cyan);
-  background: rgba(0, 229, 255, 0.04);
+  background: rgb(var(--smile-cyan-rgb) / 0.04);
   border-style: dashed;
   cursor: default;
 }
@@ -418,7 +424,7 @@ onUnmounted(() => {
 .speech-shell .session-grid select {
   min-height: 44px;
   font-size: 15px;
-  border-bottom: 2px solid rgba(0, 229, 255, 0.35);
+  border-bottom: 2px solid rgb(var(--smile-cyan-rgb) / 0.35);
 }
 
 /* Language consequences: 2-column tiles instead of a tall list */
@@ -485,8 +491,8 @@ onUnmounted(() => {
 .speech-shell #enableMic:disabled {
   opacity: 1;
   color: var(--green);
-  background: rgba(0, 230, 118, 0.08);
-  border-color: rgba(0, 230, 118, 0.5);
+  background: rgb(var(--smile-green-rgb) / 0.08);
+  border-color: rgb(var(--smile-green-rgb) / 0.5);
   box-shadow: none;
 }
 .speech-shell .session-grid .level-check {
@@ -613,10 +619,10 @@ onUnmounted(() => {
   cursor: pointer;
 }
 .speech-shell .record-split .step-chip[data-state='active'] {
-  background: rgba(0, 229, 255, 0.1);
+  background: rgb(var(--smile-cyan-rgb) / 0.1);
 }
 .speech-shell .record-split .step-chip[data-state='done'] {
-  background: rgba(0, 230, 118, 0.06);
+  background: rgb(var(--smile-green-rgb) / 0.06);
 }
 .speech-shell .record-split .script-big {
   flex: 1 0 auto;
@@ -628,7 +634,7 @@ onUnmounted(() => {
   border: 1px solid var(--line);
   border-left: 3px solid var(--cyan);
   border-radius: 8px;
-  background: rgba(0, 229, 255, 0.04);
+  background: rgb(var(--smile-cyan-rgb) / 0.04);
 }
 .speech-shell .record-split .script-big .line {
   font-size: clamp(20px, 3vh, 32px);

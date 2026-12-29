@@ -176,15 +176,23 @@ onUnmounted(() => {
   box-sizing: border-box;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-  background: #050810;
+  background: var(--smile-bg);
   overflow: hidden;
 }
 
+/* Own stacking layer and explicit type, so module overlays and inherited module
+   styles (fixed grids, body fonts) never reach the side menu. */
 .sidebar {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
   flex: none;
   width: 200px;
   background: #1e293b;
   color: #fff;
+  font-family: var(--smile-body);
+  font-size: var(--smile-fs-16);
+  line-height: 1.5;
   transition: width 0.3s;
   display: flex;
   flex-direction: column;
@@ -207,7 +215,7 @@ onUnmounted(() => {
   color: #94a3b8;
 }
 .session-tag-code {
-  color: #00e5ff;
+  color: var(--smile-cyan);
   overflow-wrap: anywhere;
 }
 
@@ -309,7 +317,17 @@ onUnmounted(() => {
   font-size: 10px;
 }
 
+/* One shared TRON grid behind every module (modules no longer paint <body>). */
 .content {
+  position: relative;
+  z-index: 1;
+  background-color: var(--smile-bg);
+  background-image:
+    linear-gradient(var(--smile-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--smile-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: var(--smile-text);
+  font-family: var(--smile-body);
   flex: 1;
   min-width: 0;
   min-height: 0; /* Allow flex child to shrink so overflow-y: auto can scroll */
@@ -348,26 +366,26 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   padding: 2rem;
-  background: rgba(5, 8, 16, 0.88);
+  background: rgb(var(--smile-bg-rgb) / 0.88);
 }
 .placement-card {
   max-width: 640px;
   padding: 2rem 2.25rem;
-  background: linear-gradient(180deg, rgba(0, 229, 255, 0.06), transparent 40%), #0b1324;
-  border: 1px solid rgba(0, 229, 255, 0.45);
+  background: linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.06), transparent 40%), #0b1324;
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.45);
   border-radius: 8px;
-  box-shadow: 0 0 30px rgba(0, 229, 255, 0.15);
-  color: #e8eaf0;
-  font-family: 'Exo 2', sans-serif;
+  box-shadow: 0 0 30px rgb(var(--smile-cyan-rgb) / 0.15);
+  color: var(--smile-text);
+  font-family: var(--smile-body);
   clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
 }
 .placement-card h2 {
   margin: 0 0 1rem;
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 1rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #00e5ff;
+  color: var(--smile-cyan);
 }
 .placement-card p {
   margin: 0 0 1.75rem;
@@ -382,7 +400,7 @@ onUnmounted(() => {
 .placement-actions button {
   min-height: 48px;
   padding: 0 1.75rem;
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -392,25 +410,25 @@ onUnmounted(() => {
 }
 .btn-primary {
   color: #fff;
-  background: #ff6b00;
+  background: var(--smile-orange);
   border: none;
-  box-shadow: 0 0 12px rgba(255, 107, 0, 0.6);
+  box-shadow: 0 0 12px rgb(var(--smile-orange-rgb) / 0.6);
 }
 .btn-ghost {
-  color: #00e5ff;
+  color: var(--smile-cyan);
   background: transparent;
-  border: 1px solid rgba(0, 229, 255, 0.45);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.45);
 }
 .placement-actions button:focus-visible {
-  outline: 2px solid #00e5ff;
+  outline: 2px solid var(--smile-cyan);
   outline-offset: 3px;
 }
 
 .btn-summary {
   padding: 0.75rem 2.5rem;
-  background: #ff6b00;
+  background: var(--smile-orange);
   color: #fff;
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -422,18 +440,18 @@ onUnmounted(() => {
     box-shadow 0.2s,
     opacity 0.15s;
   box-shadow:
-    0 0 12px rgba(255, 107, 0, 0.6),
-    0 0 30px rgba(255, 107, 0, 0.25);
+    0 0 12px rgb(var(--smile-orange-rgb) / 0.6),
+    0 0 30px rgb(var(--smile-orange-rgb) / 0.25);
 }
 
 .btn-summary:hover {
   box-shadow:
-    0 0 18px rgba(255, 107, 0, 0.8),
-    0 0 40px rgba(255, 107, 0, 0.35);
+    0 0 18px rgb(var(--smile-orange-rgb) / 0.8),
+    0 0 40px rgb(var(--smile-orange-rgb) / 0.35);
 }
 
 .btn-summary:focus-visible {
-  outline: 2px solid #ff6b00;
+  outline: 2px solid var(--smile-orange);
   outline-offset: 3px;
 }
 

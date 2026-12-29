@@ -1,5 +1,6 @@
 <template>
-  <div ref="mount" id="plr-app" class="plr-app"></div>
+  <!-- .smile-module-plr: root that PLR's stylesheet is scoped to -->
+  <div ref="mount" id="plr-app" class="plr-app smile-module-plr"></div>
 </template>
 
 <script setup>
@@ -66,7 +67,7 @@ onBeforeUnmount(() => {
 
 /* Participant ID from Intake: read-only. */
 #plr-app input.host-locked {
-  color: #00e5ff;
+  color: var(--smile-cyan);
   border-style: dashed;
   cursor: default;
 }

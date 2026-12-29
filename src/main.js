@@ -1,3 +1,5 @@
+// Shared design tokens + self-hosted fonts, before any other styles.
+import './styles/smile-tokens.css'
 import './assets/main.css'
 
 import { createApp } from 'vue'

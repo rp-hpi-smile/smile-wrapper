@@ -60,7 +60,7 @@
   color: var(--color-text-secondary);
   line-height: var(--line-height);
   background-color: var(--color-bg-surface);
-  border: var(--border-width) solid rgba(0, 229, 255, 0.2);
+  border: var(--border-width) solid rgb(var(--smile-cyan-rgb) / 0.2);
   border-radius: var(--border-radius-md);
   padding: var(--spacing-md);
 }
@@ -79,7 +79,7 @@
   border-radius: var(--border-radius-lg);
   overflow: hidden;
   background-color: var(--color-bg-surface);
-  border: var(--border-width) solid rgba(0, 229, 255, 0.3);
+  border: var(--border-width) solid rgb(var(--smile-cyan-rgb) / 0.3);
 }
 
 @media (orientation: landscape) {
@@ -144,20 +144,20 @@
   align-items: center;
   gap: var(--spacing-sm);
   padding: var(--spacing-sm) var(--spacing-md);
-  background-color: rgba(0, 230, 118, 0.1);
+  background-color: rgb(var(--smile-green-rgb) / 0.1);
   border-radius: var(--border-radius-md);
-  border: var(--border-width) solid rgba(0, 230, 118, 0.4);
+  border: var(--border-width) solid rgb(var(--smile-green-rgb) / 0.4);
 }
 
 .camera-setup-screen__confirmed-icon {
   font-size: var(--font-size-xl);
-  color: #00e676;
+  color: var(--smile-green);
 }
 
 .camera-setup-screen__confirmed-text {
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-medium);
-  color: #00e676;
+  color: var(--smile-green);
 }
 
 /* ─── Instructions ───────────────────────────────────────────────────── */
@@ -168,8 +168,8 @@
   text-align: center;
   line-height: 1.5;
   padding: var(--spacing-sm);
-  background-color: rgba(0, 229, 255, 0.05);
-  border: var(--border-width) solid rgba(0, 229, 255, 0.15);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.05);
+  border: var(--border-width) solid rgb(var(--smile-cyan-rgb) / 0.15);
   border-radius: var(--border-radius-md);
 }
 
@@ -224,7 +224,7 @@
 }
 
 .camera-setup-screen__btn--switch:hover {
-  background-color: rgba(0, 229, 255, 0.1);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.1);
 }
 
 .camera-setup-screen__btn--continue {
@@ -246,7 +246,7 @@
 .camera-setup-screen__privacy-notice {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  background-color: rgba(0, 229, 255, 0.05);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.05);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--border-radius-sm);
   padding: var(--spacing-sm) var(--spacing-md);
@@ -315,10 +315,10 @@
   max-height: none;
   aspect-ratio: auto;
   border-radius: 16px;
-  border: 1px solid rgba(0, 229, 255, 0.35);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.35);
   box-shadow:
-    0 0 0 1px rgba(0, 229, 255, 0.08),
-    0 0 32px rgba(0, 229, 255, 0.18),
+    0 0 0 1px rgb(var(--smile-cyan-rgb) / 0.08),
+    0 0 32px rgb(var(--smile-cyan-rgb) / 0.18),
     0 18px 48px rgba(0, 0, 0, 0.6);
 }
 .pd-setup__corner {
@@ -326,7 +326,7 @@
   width: 32px;
   height: 32px;
   border: 0 solid var(--color-accent-cyan);
-  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.7));
+  filter: drop-shadow(0 0 6px rgb(var(--smile-cyan-rgb) / 0.7));
   pointer-events: none;
   z-index: 3;
 }
@@ -353,8 +353,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   color: var(--color-warning);
-  background: rgba(5, 8, 16, 0.75);
-  border: 1px solid rgba(255, 204, 0, 0.45);
+  background: rgb(var(--smile-bg-rgb) / 0.75);
+  border: 1px solid rgb(var(--smile-amber-rgb) / 0.45);
   border-radius: 999px;
   backdrop-filter: blur(6px);
 }
@@ -368,7 +368,7 @@
 }
 .pd-setup .pd-setup__live.is-ok {
   color: var(--color-success);
-  border-color: rgba(0, 230, 118, 0.5);
+  border-color: rgb(var(--smile-green-rgb) / 0.5);
 }
 .pd-setup__alerts {
   position: absolute;
@@ -477,8 +477,8 @@
   }
 }
 .pd-setup__ready.is-ready {
-  border-color: rgba(0, 230, 118, 0.55);
-  box-shadow: inset 0 0 28px rgba(0, 230, 118, 0.08);
+  border-color: rgb(var(--smile-green-rgb) / 0.55);
+  box-shadow: inset 0 0 28px rgb(var(--smile-green-rgb) / 0.08);
 }
 
 .pd-setup__replay {
@@ -515,14 +515,14 @@
   max-height: 140px;
   padding: 10px;
   box-sizing: border-box;
-  border: 1px solid rgba(0, 229, 255, 0.15);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.15);
   border-radius: 10px;
-  background: radial-gradient(ellipse at center, rgba(0, 229, 255, 0.08), transparent 70%);
+  background: radial-gradient(ellipse at center, rgb(var(--smile-cyan-rgb) / 0.08), transparent 70%);
   fill: none;
   stroke: var(--color-accent-cyan);
   stroke-width: 3;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.5));
+  filter: drop-shadow(0 0 6px rgb(var(--smile-cyan-rgb) / 0.5));
 }
 .pd-setup__figure .palm {
   fill: var(--color-accent-cyan);
@@ -554,8 +554,8 @@
   display: flex;
   align-items: center;
   padding: 6px 10px 6px 44px;
-  background: rgba(0, 229, 255, 0.03);
-  border: 1px solid rgba(0, 229, 255, 0.1);
+  background: rgb(var(--smile-cyan-rgb) / 0.03);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.1);
   border-radius: 6px;
   font-size: 14.5px;
   line-height: 1.35;
@@ -579,7 +579,7 @@
   font-size: 10px;
   font-weight: 700;
   color: var(--color-accent-cyan);
-  border: 1px solid rgba(0, 229, 255, 0.4);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.4);
   border-radius: 50%;
   background: var(--color-bg-surface-2);
 }
@@ -598,7 +598,7 @@
 }
 .pd-setup__subs.is-live {
   padding-top: 48px;
-  background: linear-gradient(180deg, transparent, rgba(5, 8, 16, 0.85) 45%, rgba(5, 8, 16, 0.94));
+  background: linear-gradient(180deg, transparent, rgb(var(--smile-bg-rgb) / 0.85) 45%, rgb(var(--smile-bg-rgb) / 0.94));
   border-radius: 0 0 16px 16px;
 }
 .pd-setup__subs p {
@@ -628,17 +628,17 @@
 }
 .pd-setup .camera-setup-screen__correction {
   color: var(--color-warning);
-  background: rgba(255, 204, 0, 0.06);
-  border: 1px solid rgba(255, 204, 0, 0.35);
+  background: rgb(var(--smile-amber-rgb) / 0.06);
+  border: 1px solid rgb(var(--smile-amber-rgb) / 0.35);
 }
 .pd-setup .camera-setup-screen__correction.is-holding {
   color: var(--color-success);
-  background: rgba(0, 230, 118, 0.06);
-  border-color: rgba(0, 230, 118, 0.4);
+  background: rgb(var(--smile-green-rgb) / 0.06);
+  border-color: rgb(var(--smile-green-rgb) / 0.4);
 }
 .pd-setup .camera-setup-screen__confirmed {
-  background: rgba(0, 230, 118, 0.1);
-  border: 1px solid rgba(0, 230, 118, 0.5);
+  background: rgb(var(--smile-green-rgb) / 0.1);
+  border: 1px solid rgb(var(--smile-green-rgb) / 0.5);
 }
 .pd-setup .camera-setup-screen__confirmed-icon {
   font-size: 20px;
@@ -678,8 +678,8 @@
 }
 .pd-setup .app__recording-consent-label:has(input:checked) {
   color: var(--color-text-primary);
-  border-color: rgba(0, 229, 255, 0.5);
-  background: rgba(0, 229, 255, 0.07);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.5);
+  background: rgb(var(--smile-cyan-rgb) / 0.07);
 }
 
 .pd-setup__go {

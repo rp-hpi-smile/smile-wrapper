@@ -1,14 +1,15 @@
+import { smileColor, smileFont } from '../../../styles/smileTokens.js'
 /** Chart themes: SMILE TRON (screen) and the light print palette (PDF). Charts take a theme object, never read the DOM. */
 
 /** Screen theme (spec 7.1). */
 export const darkTheme = {
   name: 'dark', print: false,
-  bg: 'transparent', text: '#e8eaf0', muted: '#6b7a99', grid: 'rgba(0,229,255,0.07)', axis: 'rgba(0,229,255,0.18)',
-  left: '#00e5ff', right: '#ff6b00', leftFill: 'rgba(0,229,255,0.75)', rightFill: 'rgba(255,107,0,0.80)',
-  green: '#00e676', yellow: '#ffcc00', red: '#ff3333', grey: '#6b7a99', needle: '#ffffff',
-  band: 'rgba(0,230,118,0.10)', stim: 'rgba(255,204,0,0.12)', surface: '#0d1526',
-  font: "'Exo 2', 'Segoe UI', sans-serif", head: "'Orbitron', 'Segoe UI', sans-serif",
-  emotion: { neutral: '#6b7a99', happy: '#00e676', sad: '#4d7cff', angry: '#ff3333', fearful: '#b061ff', disgusted: '#9acd32', surprised: '#7fe9ff' }
+  bg: 'transparent', text: smileColor('text'), muted: smileColor('muted'), grid: smileColor('cyan', 0.07), axis: smileColor('cyan', 0.18),
+  left: smileColor('cyan'), right: smileColor('orange'), leftFill: smileColor('cyan', 0.75), rightFill: smileColor('orange', 0.8),
+  green: smileColor('green'), yellow: smileColor('amber'), red: smileColor('red'), grey: smileColor('muted'), needle: '#ffffff',
+  band: smileColor('green', 0.1), stim: smileColor('amber', 0.12), surface: smileColor('surface'),
+  font: smileFont('body'), head: smileFont('display'),
+  emotion: { neutral: smileColor('muted'), happy: smileColor('green'), sad: '#4d7cff', angry: smileColor('red'), fearful: '#b061ff', disgusted: '#9acd32', surprised: '#7fe9ff' }
 };
 
 /** Print theme (spec 9.1): white background, darker L/R hues for contrast. */
@@ -34,7 +35,7 @@ export function baseOptions(t, staticRender = false) {
     color: t.text, font: { family: t.font },
     plugins: {
       legend: { labels: { color: t.text, font: { family: t.font, size: 11 }, boxWidth: 12 } },
-      tooltip: { backgroundColor: t.print ? '#fff' : '#111d35', titleColor: t.print ? '#0b2545' : '#00e5ff', bodyColor: t.text, borderColor: t.axis, borderWidth: 1 }
+      tooltip: { backgroundColor: t.print ? '#fff' : smileColor('surface-2'), titleColor: t.print ? '#0b2545' : smileColor('cyan'), bodyColor: t.text, borderColor: t.axis, borderWidth: 1 }
     }
   };
 }

@@ -36,7 +36,7 @@
   max-width: 280px;
   padding: var(--spacing-md);
   background-color: var(--color-bg-surface);
-  border: var(--border-width) solid rgba(0, 229, 255, 0.2);
+  border: var(--border-width) solid rgb(var(--smile-cyan-rgb) / 0.2);
   border-radius: var(--border-radius-lg);
 }
 
@@ -88,7 +88,7 @@
   width: 100%;
   padding: var(--spacing-md);
   background-color: var(--color-bg-secondary);
-  border: var(--border-width) solid rgba(0, 229, 255, 0.1);
+  border: var(--border-width) solid rgb(var(--smile-cyan-rgb) / 0.1);
   border-radius: var(--border-radius-md);
 }
 
@@ -103,7 +103,7 @@
 .instruction-screen__caption {
   width: 100%;
   padding: var(--spacing-sm) var(--spacing-md);
-  background-color: rgba(0, 229, 255, 0.08);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.08);
   border-left: 3px solid var(--color-accent-cyan);
   border-radius: var(--border-radius-sm);
   min-height: 48px;
@@ -171,9 +171,9 @@
 }
 
 .instruction-screen__btn--replay:hover {
-  background-color: rgba(0, 229, 255, 0.1);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.1);
 }
 
 .instruction-screen__btn--replay:active {
-  background-color: rgba(0, 229, 255, 0.2);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.2);
 }

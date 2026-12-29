@@ -17,6 +17,7 @@
 
 import React, { useRef, useEffect, useCallback } from 'react';
 import type { NormalizedLandmark } from '../types';
+import { smileColor } from '../../../../styles/smileTokens.js';
 
 export type TestArm = 'left' | 'right';
 
@@ -54,7 +55,7 @@ export interface CameraOverlayProps {
 // ─── Colors ──────────────────────────────────────────────────────────────────
 
 const COLORS = {
-  guideDash: 'rgba(0, 229, 255, 0.7)',
+  guideDash: smileColor('cyan', 0.7),
   targetZone: 'rgba(0, 255, 136, 0.15)',
   targetBorder: 'rgba(0, 255, 136, 0.7)',
   handPoint: 'rgba(0, 255, 136, 0.95)',
@@ -64,7 +65,7 @@ const COLORS = {
   posePoint: 'rgba(255, 255, 255, 0.95)',
   timerText: 'rgba(255, 255, 255, 0.95)',
   timerShadow: 'rgba(0, 0, 0, 0.6)',
-  qualityGood: '#00e676',
+  qualityGood: smileColor('green'),
   qualityAcceptable: '#ffca28',
   qualityLow: '#ff9100',
   silhouette: 'rgba(255, 255, 255, 0.12)',
@@ -406,7 +407,7 @@ function drawTargetLine(ctx: CanvasRenderingContext2D, w: number, h: number): vo
   ctx.setLineDash([8, 6]);
   ctx.moveTo(0, midY);
   ctx.lineTo(w, midY);
-  ctx.strokeStyle = 'rgba(0, 229, 255, 0.3)';
+  ctx.strokeStyle = smileColor('cyan', 0.3);
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.setLineDash([]);

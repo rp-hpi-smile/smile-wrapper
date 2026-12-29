@@ -30,7 +30,7 @@
 .failure-screen__spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid rgba(0, 229, 255, 0.2);
+  border: 3px solid rgb(var(--smile-cyan-rgb) / 0.2);
   border-top-color: var(--color-accent-cyan);
   border-radius: 50%;
   animation: failure-spin 1s linear infinite;
@@ -86,7 +86,7 @@
   gap: var(--spacing-sm);
   padding: var(--spacing-md);
   background-color: var(--color-bg-surface);
-  border: var(--border-width) solid rgba(0, 229, 255, 0.2);
+  border: var(--border-width) solid rgb(var(--smile-cyan-rgb) / 0.2);
   border-radius: var(--border-radius-lg);
   width: 100%;
   max-width: 360px;
@@ -153,9 +153,9 @@
 }
 
 .failure-screen__btn--secondary:hover {
-  background-color: rgba(0, 229, 255, 0.1);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.1);
 }
 
 .failure-screen__btn--secondary:active {
-  background-color: rgba(0, 229, 255, 0.2);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.2);
 }

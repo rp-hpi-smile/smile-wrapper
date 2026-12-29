@@ -29,7 +29,7 @@
   border-radius: 50%;
   border: 3px solid var(--color-accent-cyan);
   background-color: var(--color-bg-surface);
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.15);
+  box-shadow: 0 0 20px rgb(var(--smile-cyan-rgb) / 0.15);
 }
 
 .assessment-screen__timer {
@@ -72,7 +72,7 @@
   width: 100%;
   max-width: 320px;
   padding: var(--spacing-sm) var(--spacing-md);
-  background-color: rgba(0, 229, 255, 0.08);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.08);
   border-left: 3px solid var(--color-accent-cyan);
   border-radius: var(--border-radius-sm);
   min-height: 44px;

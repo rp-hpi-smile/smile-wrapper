@@ -48,6 +48,7 @@ import {
   useLocalASR,
 } from '../app/media.js'
 import { fit, drawWave } from '../app/charts.js'
+import { smileColor, smileFont } from '../../../../styles/smileTokens.js'
 
 export const title = 'Record'
 
@@ -791,10 +792,10 @@ export async function render(root) {
     const { g, w, h } = fit(liveCanvas)
     if (!liveHist || liveHist.length !== Math.round(w)) liveHist = new Array(Math.round(w)).fill(0)
     const lv = readLevel()
-    g.fillStyle = '#050810'
+    g.fillStyle = smileColor('bg')
     g.fillRect(0, 0, w, h)
     // grid
-    g.strokeStyle = 'rgba(0,229,255,0.10)'
+    g.strokeStyle = smileColor('cyan', 0.1)
     g.lineWidth = 1
     for (let i = 1; i < 4; i++) {
       const y = Math.round((h * i) / 4) + 0.5
@@ -806,7 +807,7 @@ export async function render(root) {
     if (!lv) return
     liveHist.push(lv.peak)
     liveHist.shift()
-    g.strokeStyle = lv.peak > 0.985 ? '#ff3333' : '#00e5ff'
+    g.strokeStyle = lv.peak > 0.985 ? smileColor('red') : smileColor('cyan')
     g.lineWidth = 1.4
     g.beginPath()
     for (let x = 0; x < liveHist.length; x++) {
@@ -819,12 +820,12 @@ export async function render(root) {
     }
     g.stroke()
     if (isRecording()) {
-      g.fillStyle = '#ff3333'
+      g.fillStyle = smileColor('red')
       g.beginPath()
       g.arc(w - 14, 14, 6, 0, 7)
       g.fill()
       g.fillStyle = '#ff8a8a'
-      g.font = '10px ' + cssVar('--sans')
+      g.font = '10px ' + smileFont('body')
       g.textAlign = 'right'
       g.fillText('REC', w - 26, 18)
     }

@@ -1,521 +1,534 @@
 <template>
-  <!-- rotate overlay: smilefa requires landscape ≥ 1024×768 -->
-  <div id="rotate-overlay" class="rotate-overlay" role="alertdialog" aria-live="assertive">
-    <div class="rotate-overlay__card">
-      <div class="rotate-overlay__icon" aria-hidden="true">⟳</div>
-      <h2>Please rotate to landscape</h2>
-      <p>This screen works in landscape on a tablet or desktop (minimum 1024×768).</p>
+  <!-- .smile-module-smilefa: root that SmileFA's stylesheet is scoped to.
+       display: contents keeps the layout exactly as without the wrapper. -->
+  <div class="smile-module-smilefa" style="display: contents">
+    <!-- rotate overlay: smilefa requires landscape ≥ 1024×768 -->
+    <div id="rotate-overlay" class="rotate-overlay" role="alertdialog" aria-live="assertive">
+      <div class="rotate-overlay__card">
+        <div class="rotate-overlay__icon" aria-hidden="true">⟳</div>
+        <h2>Please rotate to landscape</h2>
+        <p>This screen works in landscape on a tablet or desktop (minimum 1024×768).</p>
+      </div>
     </div>
-  </div>
 
-  <!-- App root — mirrors smilefa/index.html structure -->
-  <main ref="mount" id="smilefa-app" class="app" aria-live="polite">
-    <!-- S0 Welcome (shown first — user picks language, then Start → S2 setup) -->
-    <section id="s0-welcome" class="screen" data-screen="s0" aria-label="Welcome">
-      <div class="col col--left">
-        <h2 data-i18n="s0.language">Language</h2>
-        <div
-          id="language-select"
-          class="language-select"
-          role="group"
-          aria-label="Language selection"
-        >
-          <button class="lang-btn" data-lang="en" type="button">English</button>
-          <button class="lang-btn" data-lang="zh" type="button">中文</button>
-          <button class="lang-btn" data-lang="ms" type="button">Bahasa Melayu</button>
-          <button class="lang-btn" data-lang="ta" type="button">தமிழ்</button>
-        </div>
-      </div>
-      <div class="col col--center col--center-hero">
-        <p class="brand-eyebrow" data-i18n="brand.eyebrow">SMILE</p>
-        <h1 class="brand-title" data-i18n="s0.title">Facial Asymmetry Screen</h1>
-        <p class="brand-sub" data-i18n="s0.subtitle">A screening aid — not a diagnostic device.</p>
-        <button id="btn-start" class="btn btn--primary btn--lg" type="button" data-i18n="s0.start">
-          Start
-        </button>
-        <div class="mode-select" role="group" aria-label="Mode">
-          <label class="radio"
-            ><input type="radio" name="mode" value="self_screen" checked />
-            <span data-i18n="s0.mode.self">Self-screen</span></label
+    <!-- App root — mirrors smilefa/index.html structure -->
+    <main ref="mount" id="smilefa-app" class="app" aria-live="polite">
+      <!-- S0 Welcome (shown first — user picks language, then Start → S2 setup) -->
+      <section id="s0-welcome" class="screen" data-screen="s0" aria-label="Welcome">
+        <div class="col col--left">
+          <h2 data-i18n="s0.language">Language</h2>
+          <div
+            id="language-select"
+            class="language-select"
+            role="group"
+            aria-label="Language selection"
           >
-          <label class="radio"
-            ><input type="radio" name="mode" value="assisted" />
-            <span data-i18n="s0.mode.assisted">Assisted</span></label
-          >
+            <button class="lang-btn" data-lang="en" type="button">English</button>
+            <button class="lang-btn" data-lang="zh" type="button">中文</button>
+            <button class="lang-btn" data-lang="ms" type="button">Bahasa Melayu</button>
+            <button class="lang-btn" data-lang="ta" type="button">தமிழ்</button>
+          </div>
         </div>
-      </div>
-      <div class="col col--right">
-        <h2 data-i18n="s0.about">About</h2>
-        <p class="disclaimer" data-i18n="s0.disclaimer">
-          This tool measures facial movement asymmetry. It does not diagnose stroke. If symptoms are
-          sudden, call 995 now.
-        </p>
-      </div>
-    </section>
+        <div class="col col--center col--center-hero">
+          <p class="brand-eyebrow" data-i18n="brand.eyebrow">SMILE</p>
+          <h1 class="brand-title" data-i18n="s0.title">Facial Asymmetry Screen</h1>
+          <p class="brand-sub" data-i18n="s0.subtitle">
+            A screening aid — not a diagnostic device.
+          </p>
+          <button
+            id="btn-start"
+            class="btn btn--primary btn--lg"
+            type="button"
+            data-i18n="s0.start"
+          >
+            Start
+          </button>
+          <div class="mode-select" role="group" aria-label="Mode">
+            <label class="radio"
+              ><input type="radio" name="mode" value="self_screen" checked />
+              <span data-i18n="s0.mode.self">Self-screen</span></label
+            >
+            <label class="radio"
+              ><input type="radio" name="mode" value="assisted" />
+              <span data-i18n="s0.mode.assisted">Assisted</span></label
+            >
+          </div>
+        </div>
+        <div class="col col--right">
+          <h2 data-i18n="s0.about">About</h2>
+          <p class="disclaimer" data-i18n="s0.disclaimer">
+            This tool measures facial movement asymmetry. It does not diagnose stroke. If symptoms
+            are sudden, call 995 now.
+          </p>
+        </div>
+      </section>
 
-    <!-- S1 Consent — single-screen layout. Participant fields are pre-filled from
+      <!-- S1 Consent — single-screen layout. Participant fields are pre-filled from
          Intake; only the consent ticks + Continue are needed. All IDs/names used
          by smilefa's welcome.js are unchanged. -->
-    <section
-      id="s1-consent"
-      class="screen fa-consent"
-      data-screen="s1"
-      aria-label="Consent and symptoms"
-      hidden
-    >
-      <header class="fc-head">
-        <div class="fc-brand">
-          <span class="fc-brand__mark">SMILE</span>
-          <span class="fc-brand__sub" data-i18n="s0.title">Facial Asymmetry Screen</span>
-        </div>
-        <ol class="fc-steps" aria-label="Progress">
-          <li class="on"><span>01</span> <i data-i18n="s1.consent">Consent</i></li>
-          <li><span>02</span></li>
-          <li><span>03</span></li>
-          <li><span>04</span></li>
-        </ol>
-      </header>
+      <section
+        id="s1-consent"
+        class="screen fa-consent"
+        data-screen="s1"
+        aria-label="Consent and symptoms"
+        hidden
+      >
+        <header class="fc-head">
+          <div class="fc-brand">
+            <span class="fc-brand__mark">SMILE</span>
+            <span class="fc-brand__sub" data-i18n="s0.title">Facial Asymmetry Screen</span>
+          </div>
+          <ol class="fc-steps" aria-label="Progress">
+            <li class="on"><span>01</span> <i data-i18n="s1.consent">Consent</i></li>
+            <li><span>02</span></li>
+            <li><span>03</span></li>
+            <li><span>04</span></li>
+          </ol>
+        </header>
 
-      <!-- 01 Consent -->
-      <div class="fc-card fc-card--consent">
-        <h2 class="fc-title"><span>01</span> <i data-i18n="s1.consent">Consent</i></h2>
-        <p class="fc-privacy">
-          <span class="fc-privacy__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />
-              <path d="M9 12l2 2 4-4" />
-            </svg>
-          </span>
-          <span data-i18n="s1.consentText"
-            >Processing happens on this device. No video or images leave the browser.</span
-          >
-        </p>
-
-        <label class="fc-tile fc-tile--req">
-          <input type="checkbox" id="m12-consent" />
-          <span class="fc-tick" aria-hidden="true"
-            ><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" /></svg
-          ></span>
-          <span class="fc-tile__text" data-i18n="s1.agree">I understand and consent (PDPA)</span>
-          <span class="fc-tag">PDPA</span>
-        </label>
-
-        <label class="fc-tile">
-          <input type="checkbox" id="consent-datashare" />
-          <span class="fc-tick" aria-hidden="true"
-            ><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" /></svg
-          ></span>
-          <span class="fc-tile__text" data-i18n="s1.dataShare"
-            >I consent to de-identified results being sent to a secure research spreadsheet</span
-          >
-        </label>
-
-        <div id="emergency-banner" class="emergency-banner fc-emergency" role="alert" hidden>
-          <strong data-i18n="emergency.title">Call 995 now</strong>
-          <p data-i18n="emergency.fast">
-            FAST: Face drooping, Arm weakness, Speech difficulty — Time to call 995.
+        <!-- 01 Consent -->
+        <div class="fc-card fc-card--consent">
+          <h2 class="fc-title"><span>01</span> <i data-i18n="s1.consent">Consent</i></h2>
+          <p class="fc-privacy">
+            <span class="fc-privacy__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </span>
+            <span data-i18n="s1.consentText"
+              >Processing happens on this device. No video or images leave the browser.</span
+            >
           </p>
+
+          <label class="fc-tile fc-tile--req">
+            <input type="checkbox" id="m12-consent" />
+            <span class="fc-tick" aria-hidden="true"
+              ><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" /></svg
+            ></span>
+            <span class="fc-tile__text" data-i18n="s1.agree">I understand and consent (PDPA)</span>
+            <span class="fc-tag">PDPA</span>
+          </label>
+
+          <label class="fc-tile">
+            <input type="checkbox" id="consent-datashare" />
+            <span class="fc-tick" aria-hidden="true"
+              ><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" /></svg
+            ></span>
+            <span class="fc-tile__text" data-i18n="s1.dataShare"
+              >I consent to de-identified results being sent to a secure research spreadsheet</span
+            >
+          </label>
+
+          <div id="emergency-banner" class="emergency-banner fc-emergency" role="alert" hidden>
+            <strong data-i18n="emergency.title">Call 995 now</strong>
+            <p data-i18n="emergency.fast">
+              FAST: Face drooping, Arm weakness, Speech difficulty — Time to call 995.
+            </p>
+          </div>
+
+          <div class="fc-go">
+            <p class="fc-go__status" aria-hidden="true">
+              <span class="fc-wait"
+                ><svg viewBox="0 0 24 24">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
+              ></span>
+              <span class="fc-ready"
+                ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+              ></span>
+            </p>
+            <button id="btn-to-setup" class="btn btn--primary fc-btn" type="button" disabled>
+              <span data-i18n="s1.continue">Continue</span> <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
 
-        <div class="fc-go">
-          <p class="fc-go__status" aria-hidden="true">
-            <span class="fc-wait"
-              ><svg viewBox="0 0 24 24">
-                <rect x="5" y="11" width="14" height="10" rx="2" />
-                <path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg
-            ></span>
-            <span class="fc-ready"
-              ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
-            ></span>
-          </p>
-          <button id="btn-to-setup" class="btn btn--primary fc-btn" type="button" disabled>
-            <span data-i18n="s1.continue">Continue</span> <span aria-hidden="true">→</span>
-          </button>
-        </div>
-      </div>
+        <!-- 02 Participant (pre-filled from Intake, still editable) -->
+        <fieldset class="fc-card fc-card--details">
+          <legend class="fc-title">
+            <span>02</span> <i data-i18n="s1.symptoms">Symptoms &amp; history</i>
+            <em class="fc-badge" title="Pre-filled from intake" aria-label="Pre-filled from intake"
+              ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg
+            ></em>
+          </legend>
 
-      <!-- 02 Participant (pre-filled from Intake, still editable) -->
-      <fieldset class="fc-card fc-card--details">
-        <legend class="fc-title">
-          <span>02</span> <i data-i18n="s1.symptoms">Symptoms &amp; history</i>
-          <em class="fc-badge" title="Pre-filled from intake" aria-label="Pre-filled from intake"
-            ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg
-          ></em>
-        </legend>
-
-        <div class="fc-grid">
-          <div class="fc-field fc-field--name">
-            <!-- With an Intake session the participant ID is shown read-only; the
+          <div class="fc-grid">
+            <div class="fc-field fc-field--name">
+              <!-- With an Intake session the participant ID is shown read-only; the
                  hidden #participant-name still holds the full name SmileFA records. -->
-            <template v-if="sessionStore.participant_id">
-              <label class="fc-label" for="participant-id-display">Participant ID</label>
+              <template v-if="sessionStore.participant_id">
+                <label class="fc-label" for="participant-id-display">Participant ID</label>
+                <input
+                  type="text"
+                  id="participant-id-display"
+                  class="select fc-input host-locked-id"
+                  :value="sessionStore.participant_id"
+                  readonly
+                />
+              </template>
+              <label
+                v-show="!sessionStore.participant_id"
+                class="fc-label"
+                for="participant-name"
+                data-i18n="s1.name"
+                >Full name</label
+              >
               <input
+                v-show="!sessionStore.participant_id"
                 type="text"
-                id="participant-id-display"
-                class="select fc-input host-locked-id"
-                :value="sessionStore.participant_id"
-                readonly
+                id="participant-name"
+                class="select fc-input"
+                placeholder="Your full name"
+                data-i18n-ph="s1.namePlaceholder"
+                autocomplete="name"
               />
-            </template>
-            <label
-              v-show="!sessionStore.participant_id"
-              class="fc-label"
-              for="participant-name"
-              data-i18n="s1.name"
-              >Full name</label
-            >
-            <input
-              v-show="!sessionStore.participant_id"
-              type="text"
-              id="participant-name"
-              class="select fc-input"
-              placeholder="Your full name"
-              data-i18n-ph="s1.namePlaceholder"
-              autocomplete="name"
-            />
-          </div>
-          <div class="fc-field fc-field--yob">
-            <label class="fc-label" for="participant-yob" data-i18n="s1.yob">Year of birth</label>
-            <input
-              type="number"
-              id="participant-yob"
-              class="select fc-input"
-              inputmode="numeric"
-              min="1900"
-              max="2100"
-              step="1"
-              placeholder="e.g. 1985"
-              data-i18n-ph="s1.yobPlaceholder"
-            />
-          </div>
-
-          <div class="fc-field fc-field--full">
-            <span class="fc-label" data-i18n="s1.gender">Gender</span>
-            <div class="fc-seg" role="radiogroup" aria-label="Gender">
-              <label
-                ><input type="radio" name="gender" value="male" /><span data-i18n="s1.gender.male"
-                  >Male</span
-                ></label
-              >
-              <label
-                ><input type="radio" name="gender" value="female" /><span
-                  data-i18n="s1.gender.female"
-                  >Female</span
-                ></label
-              >
-              <label
-                ><input type="radio" name="gender" value="prefer_not" /><span
-                  data-i18n="s1.gender.na"
-                  >Prefer not to say</span
-                ></label
-              >
             </div>
-          </div>
-
-          <div class="fc-field fc-field--full">
-            <label class="fc-label" for="m10-onset" data-i18n="s1.m10">Sudden symptoms now?</label>
-            <select id="m10-onset" class="select fc-input fc-select">
-              <option value="none" data-i18n="s1.m10.none">No</option>
-              <option value="sudden_now" data-i18n="s1.m10.sudden">Yes — sudden, now</option>
-              <option value="earlier" data-i18n="s1.m10.earlier">Earlier</option>
-              <option value="unknown" data-i18n="s1.m10.unknown">Unknown</option>
-            </select>
-          </div>
-
-          <fieldset class="fc-field fc-field--full confounders fc-conf">
-            <legend class="fc-label">
-              <i data-i18n="s1.m11">Confounders</i>
-            </legend>
-            <div class="fc-chips">
-              <label
-                ><input type="checkbox" name="m11" value="glasses" /><span
-                  data-i18n="s1.m11.glasses"
-                  >Glasses</span
-                ></label
-              >
-              <label
-                ><input type="checkbox" name="m11" value="facial_hair" /><span
-                  data-i18n="s1.m11.facialHair"
-                  >Facial hair</span
-                ></label
-              >
-              <label
-                ><input type="checkbox" name="m11" value="dentures_braces" /><span
-                  data-i18n="s1.m11.dentures"
-                  >Dentures / braces</span
-                ></label
-              >
-              <label
-                ><input type="checkbox" name="m11" value="prev_palsy" /><span
-                  data-i18n="s1.m11.prevPalsy"
-                  >Previous facial palsy</span
-                ></label
-              >
-              <label
-                ><input type="checkbox" name="m11" value="prev_stroke" /><span
-                  data-i18n="s1.m11.prevStroke"
-                  >Previous stroke</span
-                ></label
-              >
-              <label
-                ><input type="checkbox" name="m11" value="botox_filler" /><span
-                  data-i18n="s1.m11.botox"
-                  >Recent Botox / filler</span
-                ></label
-              >
-              <label
-                ><input type="checkbox" name="m11" value="facial_surgery" /><span
-                  data-i18n="s1.m11.surgery"
-                  >Facial surgery</span
-                ></label
-              >
+            <div class="fc-field fc-field--yob">
+              <label class="fc-label" for="participant-yob" data-i18n="s1.yob">Year of birth</label>
+              <input
+                type="number"
+                id="participant-yob"
+                class="select fc-input"
+                inputmode="numeric"
+                min="1900"
+                max="2100"
+                step="1"
+                placeholder="e.g. 1985"
+                data-i18n-ph="s1.yobPlaceholder"
+              />
             </div>
-          </fieldset>
-        </div>
-      </fieldset>
-    </section>
 
-    <!-- S2 Setup — same camera-first layout as S3: large stage + slim right rail.
+            <div class="fc-field fc-field--full">
+              <span class="fc-label" data-i18n="s1.gender">Gender</span>
+              <div class="fc-seg" role="radiogroup" aria-label="Gender">
+                <label
+                  ><input type="radio" name="gender" value="male" /><span data-i18n="s1.gender.male"
+                    >Male</span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="gender" value="female" /><span
+                    data-i18n="s1.gender.female"
+                    >Female</span
+                  ></label
+                >
+                <label
+                  ><input type="radio" name="gender" value="prefer_not" /><span
+                    data-i18n="s1.gender.na"
+                    >Prefer not to say</span
+                  ></label
+                >
+              </div>
+            </div>
+
+            <div class="fc-field fc-field--full">
+              <label class="fc-label" for="m10-onset" data-i18n="s1.m10"
+                >Sudden symptoms now?</label
+              >
+              <select id="m10-onset" class="select fc-input fc-select">
+                <option value="none" data-i18n="s1.m10.none">No</option>
+                <option value="sudden_now" data-i18n="s1.m10.sudden">Yes — sudden, now</option>
+                <option value="earlier" data-i18n="s1.m10.earlier">Earlier</option>
+                <option value="unknown" data-i18n="s1.m10.unknown">Unknown</option>
+              </select>
+            </div>
+
+            <fieldset class="fc-field fc-field--full confounders fc-conf">
+              <legend class="fc-label">
+                <i data-i18n="s1.m11">Confounders</i>
+              </legend>
+              <div class="fc-chips">
+                <label
+                  ><input type="checkbox" name="m11" value="glasses" /><span
+                    data-i18n="s1.m11.glasses"
+                    >Glasses</span
+                  ></label
+                >
+                <label
+                  ><input type="checkbox" name="m11" value="facial_hair" /><span
+                    data-i18n="s1.m11.facialHair"
+                    >Facial hair</span
+                  ></label
+                >
+                <label
+                  ><input type="checkbox" name="m11" value="dentures_braces" /><span
+                    data-i18n="s1.m11.dentures"
+                    >Dentures / braces</span
+                  ></label
+                >
+                <label
+                  ><input type="checkbox" name="m11" value="prev_palsy" /><span
+                    data-i18n="s1.m11.prevPalsy"
+                    >Previous facial palsy</span
+                  ></label
+                >
+                <label
+                  ><input type="checkbox" name="m11" value="prev_stroke" /><span
+                    data-i18n="s1.m11.prevStroke"
+                    >Previous stroke</span
+                  ></label
+                >
+                <label
+                  ><input type="checkbox" name="m11" value="botox_filler" /><span
+                    data-i18n="s1.m11.botox"
+                    >Recent Botox / filler</span
+                  ></label
+                >
+                <label
+                  ><input type="checkbox" name="m11" value="facial_surgery" /><span
+                    data-i18n="s1.m11.surgery"
+                    >Facial surgery</span
+                  ></label
+                >
+              </div>
+            </fieldset>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- S2 Setup — same camera-first layout as S3: large stage + slim right rail.
          All element IDs used by smilefa's JS are unchanged. -->
-    <section id="s2-setup" class="screen fa-test" data-screen="s2" aria-label="Setup" hidden>
-      <div class="fa-stage-wrap">
-        <div class="camera-stage fa-stage">
-          <video id="setup-video" class="camera-video" playsinline muted></video>
-          <canvas id="setup-overlay" class="camera-overlay"></canvas>
-          <div class="guide-oval" aria-hidden="true"></div>
+      <section id="s2-setup" class="screen fa-test" data-screen="s2" aria-label="Setup" hidden>
+        <div class="fa-stage-wrap">
+          <div class="camera-stage fa-stage">
+            <video id="setup-video" class="camera-video" playsinline muted></video>
+            <canvas id="setup-overlay" class="camera-overlay"></canvas>
+            <div class="guide-oval" aria-hidden="true"></div>
 
-          <span class="fa-corner fa-corner--tl" aria-hidden="true"></span>
-          <span class="fa-corner fa-corner--tr" aria-hidden="true"></span>
-          <span class="fa-corner fa-corner--bl" aria-hidden="true"></span>
-          <span class="fa-corner fa-corner--br" aria-hidden="true"></span>
-          <span class="fa-live" aria-hidden="true"
-            ><i></i><b data-i18n="fa.live">Live · Face mesh</b></span
-          >
-        </div>
-      </div>
-
-      <aside class="fa-rail">
-        <div class="fa-card fa-card--gates">
-          <h2 class="fa-card__title">
-            <span>01</span> <i data-i18n="s2.checks">Quality checks</i>
-          </h2>
-          <ul id="gate-checklist" class="gate-list" aria-live="polite">
-            <li data-gate="face">
-              <span class="gate-tick" aria-hidden="true">•</span>
-              <b data-i18n="gate.face">Face detected</b>
-            </li>
-            <li data-gate="distance">
-              <span class="gate-tick" aria-hidden="true">•</span>
-              <b data-i18n="gate.distance">Distance</b>
-            </li>
-            <li data-gate="pose">
-              <span class="gate-tick" aria-hidden="true">•</span>
-              <b data-i18n="gate.pose">Head pose</b>
-            </li>
-            <li data-gate="lighting">
-              <span class="gate-tick" aria-hidden="true">•</span>
-              <b data-i18n="gate.lighting">Lighting level</b>
-            </li>
-            <li data-gate="lighting_balance">
-              <span class="gate-tick" aria-hidden="true">•</span>
-              <b data-i18n="gate.lightingBalance">Lighting balance</b>
-            </li>
-            <li data-gate="fps">
-              <span class="gate-tick" aria-hidden="true">•</span>
-              <b data-i18n="gate.fps">Frame rate</b>
-            </li>
-          </ul>
-        </div>
-
-        <div class="fa-card fa-card--tips">
-          <h2 class="fa-card__title"><span>02</span> <i data-i18n="s2.tips">Tips</i></h2>
-          <ul class="tips">
-            <li data-i18n="s2.tip.light">Face an even light source; avoid side lighting.</li>
-            <li data-i18n="s2.tip.glasses">Remove glasses if possible.</li>
-            <li data-i18n="s2.tip.fill">Fill the oval; sit upright.</li>
-          </ul>
-          <label class="field" for="video-file" data-i18n="s2.offline"
-            >Offline: load a video file</label
-          >
-          <input type="file" id="video-file" accept="video/*" class="select" />
-        </div>
-
-        <button
-          id="btn-begin-test"
-          class="btn btn--primary fa-begin"
-          type="button"
-          disabled
-          data-i18n="s2.begin"
-        >
-          Begin test
-        </button>
-      </aside>
-    </section>
-
-    <!-- S3 Test — camera-first layout: large stage + slim right rail.
-         All element IDs used by smilefa's JS are unchanged. -->
-    <section id="s3-test" class="screen fa-test" data-screen="s3" aria-label="Test" hidden>
-      <div class="fa-stage-wrap">
-        <div class="camera-stage fa-stage">
-          <video id="test-video" class="camera-video" playsinline muted></video>
-          <canvas id="test-overlay" class="camera-overlay"></canvas>
-
-          <span class="fa-corner fa-corner--tl" aria-hidden="true"></span>
-          <span class="fa-corner fa-corner--tr" aria-hidden="true"></span>
-          <span class="fa-corner fa-corner--bl" aria-hidden="true"></span>
-          <span class="fa-corner fa-corner--br" aria-hidden="true"></span>
-          <span class="fa-live" aria-hidden="true"
-            ><i></i><b data-i18n="fa.live">Live · Face mesh</b></span
-          >
-
-          <div id="countdown-ring" class="countdown-ring" aria-hidden="true"></div>
-
-          <div class="fa-hud">
-            <img id="pictogram" class="pictogram" alt="" />
-            <p id="instruction" class="instruction" aria-live="assertive"></p>
-          </div>
-        </div>
-      </div>
-
-      <aside class="fa-rail">
-        <div class="fa-card fa-card--phases">
-          <h2 class="fa-card__title"><span>01</span> Phases</h2>
-          <ol id="phase-list" class="phase-list"></ol>
-          <div class="quality-meter" aria-label="Measurement quality">
-            <span class="quality-meter__label">Quality</span>
-            <div class="quality-meter__bar">
-              <div id="quality-fill" class="quality-meter__fill"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="fa-card fa-card--expr">
-          <h2 class="fa-card__title"><span>02</span> Expression</h2>
-          <div class="fa-chart">
-            <canvas id="emotion-chart" class="chart"></canvas>
-          </div>
-          <!-- Not drawn by LiveCharts today; kept in the DOM for compatibility. -->
-          <canvas id="commissure-chart" class="chart chart--mini" hidden></canvas>
-          <canvas id="brow-chart" class="chart chart--mini" hidden></canvas>
-        </div>
-      </aside>
-    </section>
-
-    <!-- S4 Public result -->
-    <section
-      id="s4-public"
-      class="screen screen--result"
-      data-screen="s4"
-      aria-label="Result"
-      hidden
-    >
-      <header class="result-header">
-        <div class="result-header__brand">
-          <span class="result-header__logo">SMILE</span>
-          <span class="result-header__sub">Facial Asymmetry Screen</span>
-        </div>
-        <div class="result-header__org">Republic Polytechnic</div>
-      </header>
-      <div class="result-grid">
-        <div class="result-card result-card--verdict">
-          <div id="indicator" class="indicator" role="status" data-state="green">
-            <span class="indicator__dot" aria-hidden="true"></span>
-            <span id="indicator-label" class="indicator__label"></span>
-          </div>
-          <div class="score-ring" aria-label="Asymmetry score">
-            <svg viewBox="0 0 120 120" width="150" height="150">
-              <circle class="score-ring__track" cx="60" cy="60" r="52" />
-              <circle id="score-ring-fill" class="score-ring__fill" cx="60" cy="60" r="52" />
-            </svg>
-            <div class="score-ring__label">
-              <span id="score-value" class="score-ring__value">0</span>
-              <span class="score-ring__unit">SMILE-FAI</span>
-            </div>
-          </div>
-          <p id="public-message" class="public-message"></p>
-          <p id="affected-side" class="affected-side"></p>
-        </div>
-        <div class="result-card result-card--diagram">
-          <h3 class="result-card__title">Affected region</h3>
-          <div id="face-diagram" class="face-diagram" aria-label="Affected region diagram"></div>
-        </div>
-        <div class="result-card result-card--details">
-          <a href="tel:995" id="emergency-cta" class="emergency-cta" role="button">
-            <span class="emergency-cta__icon" aria-hidden="true">☎</span>
-            <span class="emergency-cta__text">If symptoms are sudden, call 995 now</span>
-          </a>
-          <h3 class="result-card__title">Key measurements</h3>
-          <ul id="key-metrics" class="key-metrics"></ul>
-          <h3 class="result-card__title">Interpretation</h3>
-          <ul id="interpretation" class="interpretation"></ul>
-          <div class="result-actions">
-            <button
-              id="btn-next-test"
-              class="btn btn--primary"
-              type="button"
-              disabled
-              @click="goToNextTest"
+            <span class="fa-corner fa-corner--tl" aria-hidden="true"></span>
+            <span class="fa-corner fa-corner--tr" aria-hidden="true"></span>
+            <span class="fa-corner fa-corner--bl" aria-hidden="true"></span>
+            <span class="fa-corner fa-corner--br" aria-hidden="true"></span>
+            <span class="fa-live" aria-hidden="true"
+              ><i></i><b data-i18n="fa.live">Live · Face mesh</b></span
             >
-              Next test →
-            </button>
-            <button id="btn-repeat" class="btn btn--outline" type="button" disabled>
-              Repeat test
-            </button>
-            <button id="btn-save-baseline" class="btn btn--outline" type="button" disabled>
-              Save as baseline
-            </button>
           </div>
         </div>
-      </div>
-      <p class="result-footer">
-        Screening aid, not a diagnostic device. Research use only. Thresholds provisional.
-      </p>
-    </section>
 
-    <!-- S5 Clinician view -->
-    <section
-      id="s5-clinician"
-      class="screen screen--full"
-      data-screen="s5"
-      aria-label="Clinician view"
-      hidden
-    >
-      <div class="clin-topbar">
-        <button id="btn-clin-back" class="btn btn--ghost" type="button">← Back to result</button>
-        <div class="clin-topbar__actions">
-          <button id="btn-export-json" class="btn" type="button">Export JSON</button>
-          <button id="btn-export-csv" class="btn" type="button">Export CSV</button>
-          <button id="btn-print" class="btn" type="button">Print report</button>
+        <aside class="fa-rail">
+          <div class="fa-card fa-card--gates">
+            <h2 class="fa-card__title">
+              <span>01</span> <i data-i18n="s2.checks">Quality checks</i>
+            </h2>
+            <ul id="gate-checklist" class="gate-list" aria-live="polite">
+              <li data-gate="face">
+                <span class="gate-tick" aria-hidden="true">•</span>
+                <b data-i18n="gate.face">Face detected</b>
+              </li>
+              <li data-gate="distance">
+                <span class="gate-tick" aria-hidden="true">•</span>
+                <b data-i18n="gate.distance">Distance</b>
+              </li>
+              <li data-gate="pose">
+                <span class="gate-tick" aria-hidden="true">•</span>
+                <b data-i18n="gate.pose">Head pose</b>
+              </li>
+              <li data-gate="lighting">
+                <span class="gate-tick" aria-hidden="true">•</span>
+                <b data-i18n="gate.lighting">Lighting level</b>
+              </li>
+              <li data-gate="lighting_balance">
+                <span class="gate-tick" aria-hidden="true">•</span>
+                <b data-i18n="gate.lightingBalance">Lighting balance</b>
+              </li>
+              <li data-gate="fps">
+                <span class="gate-tick" aria-hidden="true">•</span>
+                <b data-i18n="gate.fps">Frame rate</b>
+              </li>
+            </ul>
+          </div>
+
+          <div class="fa-card fa-card--tips">
+            <h2 class="fa-card__title"><span>02</span> <i data-i18n="s2.tips">Tips</i></h2>
+            <ul class="tips">
+              <li data-i18n="s2.tip.light">Face an even light source; avoid side lighting.</li>
+              <li data-i18n="s2.tip.glasses">Remove glasses if possible.</li>
+              <li data-i18n="s2.tip.fill">Fill the oval; sit upright.</li>
+            </ul>
+            <label class="field" for="video-file" data-i18n="s2.offline"
+              >Offline: load a video file</label
+            >
+            <input type="file" id="video-file" accept="video/*" class="select" />
+          </div>
+
+          <button
+            id="btn-begin-test"
+            class="btn btn--primary fa-begin"
+            type="button"
+            disabled
+            data-i18n="s2.begin"
+          >
+            Begin test
+          </button>
+        </aside>
+      </section>
+
+      <!-- S3 Test — camera-first layout: large stage + slim right rail.
+         All element IDs used by smilefa's JS are unchanged. -->
+      <section id="s3-test" class="screen fa-test" data-screen="s3" aria-label="Test" hidden>
+        <div class="fa-stage-wrap">
+          <div class="camera-stage fa-stage">
+            <video id="test-video" class="camera-video" playsinline muted></video>
+            <canvas id="test-overlay" class="camera-overlay"></canvas>
+
+            <span class="fa-corner fa-corner--tl" aria-hidden="true"></span>
+            <span class="fa-corner fa-corner--tr" aria-hidden="true"></span>
+            <span class="fa-corner fa-corner--bl" aria-hidden="true"></span>
+            <span class="fa-corner fa-corner--br" aria-hidden="true"></span>
+            <span class="fa-live" aria-hidden="true"
+              ><i></i><b data-i18n="fa.live">Live · Face mesh</b></span
+            >
+
+            <div id="countdown-ring" class="countdown-ring" aria-hidden="true"></div>
+
+            <div class="fa-hud">
+              <img id="pictogram" class="pictogram" alt="" />
+              <p id="instruction" class="instruction" aria-live="assertive"></p>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="tabs" role="tablist">
-        <button class="tab" role="tab" aria-selected="true" data-tab="summary">Summary</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="metrics">Metrics</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="emotion">Emotion</button>
-      </div>
-      <div class="tab-panels">
-        <div class="tab-panel" data-panel="summary"></div>
-        <div class="tab-panel" data-panel="metrics" hidden></div>
-        <div class="tab-panel" data-panel="emotion" hidden></div>
-      </div>
-    </section>
 
-    <!-- S6 History -->
-    <section id="s6-history" class="screen" data-screen="s6" aria-label="History" hidden>
-      <div class="col col--left">
-        <h2>Sessions</h2>
-        <ul id="session-list" class="session-list"></ul>
-      </div>
-      <div class="col col--center">
-        <h2>Baseline trends</h2>
-        <canvas id="trend-chart" class="chart"></canvas>
-      </div>
-      <div class="col col--right">
-        <button id="btn-export-all" class="btn" type="button">Export all</button>
-        <button id="btn-delete-all" class="btn btn--danger" type="button">Delete all data</button>
-      </div>
-    </section>
-  </main>
+        <aside class="fa-rail">
+          <div class="fa-card fa-card--phases">
+            <h2 class="fa-card__title"><span>01</span> Phases</h2>
+            <ol id="phase-list" class="phase-list"></ol>
+            <div class="quality-meter" aria-label="Measurement quality">
+              <span class="quality-meter__label">Quality</span>
+              <div class="quality-meter__bar">
+                <div id="quality-fill" class="quality-meter__fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fa-card fa-card--expr">
+            <h2 class="fa-card__title"><span>02</span> Expression</h2>
+            <div class="fa-chart">
+              <canvas id="emotion-chart" class="chart"></canvas>
+            </div>
+            <!-- Not drawn by LiveCharts today; kept in the DOM for compatibility. -->
+            <canvas id="commissure-chart" class="chart chart--mini" hidden></canvas>
+            <canvas id="brow-chart" class="chart chart--mini" hidden></canvas>
+          </div>
+        </aside>
+      </section>
+
+      <!-- S4 Public result -->
+      <section
+        id="s4-public"
+        class="screen screen--result"
+        data-screen="s4"
+        aria-label="Result"
+        hidden
+      >
+        <header class="result-header">
+          <div class="result-header__brand">
+            <span class="result-header__logo">SMILE</span>
+            <span class="result-header__sub">Facial Asymmetry Screen</span>
+          </div>
+          <div class="result-header__org">Republic Polytechnic</div>
+        </header>
+        <div class="result-grid">
+          <div class="result-card result-card--verdict">
+            <div id="indicator" class="indicator" role="status" data-state="green">
+              <span class="indicator__dot" aria-hidden="true"></span>
+              <span id="indicator-label" class="indicator__label"></span>
+            </div>
+            <div class="score-ring" aria-label="Asymmetry score">
+              <svg viewBox="0 0 120 120" width="150" height="150">
+                <circle class="score-ring__track" cx="60" cy="60" r="52" />
+                <circle id="score-ring-fill" class="score-ring__fill" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="score-ring__label">
+                <span id="score-value" class="score-ring__value">0</span>
+                <span class="score-ring__unit">SMILE-FAI</span>
+              </div>
+            </div>
+            <p id="public-message" class="public-message"></p>
+            <p id="affected-side" class="affected-side"></p>
+          </div>
+          <div class="result-card result-card--diagram">
+            <h3 class="result-card__title">Affected region</h3>
+            <div id="face-diagram" class="face-diagram" aria-label="Affected region diagram"></div>
+          </div>
+          <div class="result-card result-card--details">
+            <a href="tel:995" id="emergency-cta" class="emergency-cta" role="button">
+              <span class="emergency-cta__icon" aria-hidden="true">☎</span>
+              <span class="emergency-cta__text">If symptoms are sudden, call 995 now</span>
+            </a>
+            <h3 class="result-card__title">Key measurements</h3>
+            <ul id="key-metrics" class="key-metrics"></ul>
+            <h3 class="result-card__title">Interpretation</h3>
+            <ul id="interpretation" class="interpretation"></ul>
+            <div class="result-actions">
+              <button
+                id="btn-next-test"
+                class="btn btn--primary"
+                type="button"
+                disabled
+                @click="goToNextTest"
+              >
+                Next test →
+              </button>
+              <button id="btn-repeat" class="btn btn--outline" type="button" disabled>
+                Repeat test
+              </button>
+              <button id="btn-save-baseline" class="btn btn--outline" type="button" disabled>
+                Save as baseline
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="result-footer">
+          Screening aid, not a diagnostic device. Research use only. Thresholds provisional.
+        </p>
+      </section>
+
+      <!-- S5 Clinician view -->
+      <section
+        id="s5-clinician"
+        class="screen screen--full"
+        data-screen="s5"
+        aria-label="Clinician view"
+        hidden
+      >
+        <div class="clin-topbar">
+          <button id="btn-clin-back" class="btn btn--ghost" type="button">← Back to result</button>
+          <div class="clin-topbar__actions">
+            <button id="btn-export-json" class="btn" type="button">Export JSON</button>
+            <button id="btn-export-csv" class="btn" type="button">Export CSV</button>
+            <button id="btn-print" class="btn" type="button">Print report</button>
+          </div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" data-tab="summary">Summary</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="metrics">Metrics</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="emotion">Emotion</button>
+        </div>
+        <div class="tab-panels">
+          <div class="tab-panel" data-panel="summary"></div>
+          <div class="tab-panel" data-panel="metrics" hidden></div>
+          <div class="tab-panel" data-panel="emotion" hidden></div>
+        </div>
+      </section>
+
+      <!-- S6 History -->
+      <section id="s6-history" class="screen" data-screen="s6" aria-label="History" hidden>
+        <div class="col col--left">
+          <h2>Sessions</h2>
+          <ul id="session-list" class="session-list"></ul>
+        </div>
+        <div class="col col--center">
+          <h2>Baseline trends</h2>
+          <canvas id="trend-chart" class="chart"></canvas>
+        </div>
+        <div class="col col--right">
+          <button id="btn-export-all" class="btn" type="button">Export all</button>
+          <button id="btn-delete-all" class="btn btn--danger" type="button">Delete all data</button>
+        </div>
+      </section>
+    </main>
+  </div>
 </template>
 
 <script setup>
@@ -687,9 +700,9 @@ onMounted(async () => {
 
 /* Participant ID from Intake: read-only. */
 #smilefa-app .host-locked-id {
-  color: #00e5ff;
+  color: var(--smile-cyan);
   border-style: dashed;
-  background: rgba(0, 229, 255, 0.04);
+  background: rgb(var(--smile-cyan-rgb) / 0.04);
   cursor: default;
 }
 
@@ -703,13 +716,13 @@ onMounted(async () => {
   gap: 1rem;
   min-height: 48px;
   padding: 0.5rem 0.9rem;
-  border: 1px dashed rgba(0, 229, 255, 0.45);
+  border: 1px dashed rgb(var(--smile-cyan-rgb) / 0.45);
   border-radius: 6px;
-  background: rgba(0, 229, 255, 0.04);
+  background: rgb(var(--smile-cyan-rgb) / 0.04);
 }
 #smilefa-app .host-locked-lang__value {
   font-weight: 600;
-  color: #00e5ff;
+  color: var(--smile-cyan);
 }
 #smilefa-app .host-locked-lang .host-change {
   margin-left: auto;
@@ -718,7 +731,7 @@ onMounted(async () => {
   border: 0;
   background: none;
   box-shadow: none;
-  color: #00e5ff;
+  color: var(--smile-cyan);
   font-size: 0.85rem;
   text-decoration: underline;
   text-transform: none;
@@ -769,10 +782,10 @@ onMounted(async () => {
   width: min(100cqw, 100cqh * 16 / 9);
   height: min(100cqh, 100cqw / 0.84);
   border-radius: 16px;
-  border: 1px solid rgba(0, 229, 255, 0.35);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.35);
   box-shadow:
-    0 0 0 1px rgba(0, 229, 255, 0.08),
-    0 0 32px rgba(0, 229, 255, 0.18),
+    0 0 0 1px rgb(var(--smile-cyan-rgb) / 0.08),
+    0 0 32px rgb(var(--smile-cyan-rgb) / 0.18),
     0 18px 48px rgba(0, 0, 0, 0.6);
 }
 
@@ -782,7 +795,7 @@ onMounted(async () => {
   width: 34px;
   height: 34px;
   border: 0 solid var(--cyan);
-  filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.7));
+  filter: drop-shadow(0 0 6px rgb(var(--smile-cyan-rgb) / 0.7));
   pointer-events: none;
   z-index: 2;
 }
@@ -829,8 +842,8 @@ onMounted(async () => {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--cyan);
-  background: rgba(5, 8, 16, 0.6);
-  border: 1px solid rgba(0, 229, 255, 0.35);
+  background: rgb(var(--smile-bg-rgb) / 0.6);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.35);
   border-radius: 999px;
   backdrop-filter: blur(6px);
 }
@@ -864,11 +877,11 @@ onMounted(async () => {
   font-size: clamp(24px, 3.6cqh, 34px);
   color: #fff;
   border-width: 4px;
-  background: rgba(5, 8, 16, 0.65);
+  background: rgb(var(--smile-bg-rgb) / 0.65);
   backdrop-filter: blur(6px);
   box-shadow:
-    0 0 16px rgba(0, 229, 255, 0.7),
-    inset 0 0 14px rgba(0, 229, 255, 0.35);
+    0 0 16px rgb(var(--smile-cyan-rgb) / 0.7),
+    inset 0 0 14px rgb(var(--smile-cyan-rgb) / 0.35);
 }
 #s3-test .countdown-ring:empty {
   display: none;
@@ -885,7 +898,12 @@ onMounted(async () => {
   align-items: center;
   gap: 18px;
   padding: 56px 28px 26px;
-  background: linear-gradient(180deg, transparent, rgba(5, 8, 16, 0.82) 45%, rgba(5, 8, 16, 0.94));
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(var(--smile-bg-rgb) / 0.82) 45%,
+    rgb(var(--smile-bg-rgb) / 0.94)
+  );
 }
 :is(#s2-setup, #s3-test) .fa-hud .pictogram {
   flex-shrink: 0;
@@ -895,9 +913,9 @@ onMounted(async () => {
   max-height: none;
   padding: 6px;
   border-radius: 50%;
-  background: rgba(0, 229, 255, 0.08);
-  border: 1px solid rgba(0, 229, 255, 0.45);
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.3);
+  background: rgb(var(--smile-cyan-rgb) / 0.08);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.45);
+  box-shadow: 0 0 14px rgb(var(--smile-cyan-rgb) / 0.3);
 }
 :is(#s2-setup, #s3-test) .fa-hud .pictogram:not([src]) {
   visibility: hidden;
@@ -924,7 +942,8 @@ onMounted(async () => {
 :is(#s2-setup, #s3-test) .fa-card {
   position: relative;
   padding: 16px 18px;
-  background: linear-gradient(180deg, rgba(0, 229, 255, 0.05), transparent 40%), var(--panel);
+  background:
+    linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent 40%), var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
@@ -966,7 +985,7 @@ onMounted(async () => {
 }
 :is(#s2-setup, #s3-test) .fa-card__title span {
   color: var(--orange);
-  text-shadow: 0 0 8px rgba(255, 107, 0, 0.5);
+  text-shadow: 0 0 8px rgb(var(--smile-orange-rgb) / 0.5);
 }
 
 /* Phase stepper */
@@ -1036,23 +1055,23 @@ onMounted(async () => {
   color: var(--bg);
   background: var(--green);
   border-color: var(--green);
-  box-shadow: 0 0 8px rgba(0, 230, 118, 0.5);
+  box-shadow: 0 0 8px rgb(var(--smile-green-rgb) / 0.5);
 }
 #s3-test .phase-list li.is-done::after {
   background: var(--green);
-  box-shadow: 0 0 4px rgba(0, 230, 118, 0.6);
+  box-shadow: 0 0 4px rgb(var(--smile-green-rgb) / 0.6);
 }
 #s3-test .phase-list li.is-active {
   color: #fff;
   font-weight: 600;
-  background: rgba(0, 229, 255, 0.1);
+  background: rgb(var(--smile-cyan-rgb) / 0.1);
   box-shadow: inset 2px 0 0 var(--cyan);
 }
 #s3-test .phase-list li.is-active::before {
   color: var(--bg);
   background: var(--cyan);
   border-color: var(--cyan);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.8);
+  box-shadow: 0 0 12px rgb(var(--smile-cyan-rgb) / 0.8);
 }
 
 /* Quality */
@@ -1071,7 +1090,7 @@ onMounted(async () => {
 #s3-test .quality-meter__bar {
   height: 6px;
   border: 0;
-  background: rgba(0, 229, 255, 0.1);
+  background: rgb(var(--smile-cyan-rgb) / 0.1);
   margin-top: 8px;
 }
 #s3-test .quality-meter__fill {
@@ -1133,7 +1152,7 @@ onMounted(async () => {
   color: var(--bg);
   background: var(--green);
   border-color: var(--green);
-  box-shadow: 0 0 8px rgba(0, 230, 118, 0.5);
+  box-shadow: 0 0 8px rgb(var(--smile-green-rgb) / 0.5);
 }
 #s2-setup .gate-list li.is-warn .gate-tick {
   color: var(--bg);
@@ -1234,7 +1253,7 @@ onMounted(async () => {
   font-size: 20px;
   letter-spacing: 0.18em;
   color: var(--cyan);
-  text-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+  text-shadow: 0 0 14px rgb(var(--smile-cyan-rgb) / 0.35);
 }
 #s1-consent .fc-brand__sub {
   font-family: var(--font-display);
@@ -1272,7 +1291,7 @@ onMounted(async () => {
   color: var(--bg);
   background: var(--cyan);
   border-color: var(--cyan);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+  box-shadow: 0 0 12px rgb(var(--smile-cyan-rgb) / 0.35);
 }
 #s1-consent .fc-steps li.on span {
   color: var(--bg);
@@ -1285,7 +1304,8 @@ onMounted(async () => {
   min-height: 0;
   margin: 0;
   padding: 18px 22px 20px;
-  background: linear-gradient(180deg, rgba(0, 229, 255, 0.05), transparent 40%), var(--panel);
+  background:
+    linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent 40%), var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
@@ -1308,8 +1328,8 @@ onMounted(async () => {
   transform: rotate(45deg);
 }
 #s1-consent .fc-card--consent:has(#m12-consent:checked) {
-  border-color: rgba(0, 229, 255, 0.55);
-  box-shadow: inset 0 0 30px rgba(0, 229, 255, 0.08);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.55);
+  box-shadow: inset 0 0 30px rgb(var(--smile-cyan-rgb) / 0.08);
 }
 #s1-consent .fc-title {
   float: left;
@@ -1332,7 +1352,7 @@ onMounted(async () => {
 }
 #s1-consent .fc-title > span {
   color: var(--orange);
-  text-shadow: 0 0 8px rgba(255, 107, 0, 0.5);
+  text-shadow: 0 0 8px rgb(var(--smile-orange-rgb) / 0.5);
 }
 #s1-consent .fc-title i {
   font-style: normal;
@@ -1343,10 +1363,10 @@ onMounted(async () => {
   height: 26px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(0, 230, 118, 0.5);
+  border: 1px solid rgb(var(--smile-green-rgb) / 0.5);
   border-radius: 50%;
-  background: rgba(0, 230, 118, 0.1);
-  box-shadow: 0 0 10px rgba(0, 230, 118, 0.25);
+  background: rgb(var(--smile-green-rgb) / 0.1);
+  box-shadow: 0 0 10px rgb(var(--smile-green-rgb) / 0.25);
 }
 #s1-consent .fc-badge svg {
   width: 14px;
@@ -1368,7 +1388,7 @@ onMounted(async () => {
   font-size: 15px;
   line-height: 1.45;
   color: var(--text-dim);
-  background: rgba(0, 229, 255, 0.04);
+  background: rgb(var(--smile-cyan-rgb) / 0.04);
   border: 1px dashed var(--line);
   border-radius: 8px;
 }
@@ -1380,7 +1400,7 @@ onMounted(async () => {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.5));
+  filter: drop-shadow(0 0 4px rgb(var(--smile-cyan-rgb) / 0.5));
 }
 
 /* Consent tiles */
@@ -1399,7 +1419,7 @@ onMounted(async () => {
   color: var(--text);
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-left: 3px solid rgba(255, 107, 0, 0.7);
+  border-left: 3px solid rgb(var(--smile-orange-rgb) / 0.7);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.18s;
@@ -1417,7 +1437,7 @@ onMounted(async () => {
   height: 28px;
   display: grid;
   place-items: center;
-  border: 2px solid rgba(0, 229, 255, 0.5);
+  border: 2px solid rgb(var(--smile-cyan-rgb) / 0.5);
   border-radius: 6px;
   transition: all 0.18s;
 }
@@ -1446,24 +1466,24 @@ onMounted(async () => {
   border-radius: 4px;
 }
 #s1-consent .fc-tile:hover {
-  border-color: rgba(0, 229, 255, 0.45);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.45);
 }
 #s1-consent .fc-tile:has(input:checked) {
-  background: rgba(0, 229, 255, 0.09);
-  border-color: rgba(0, 229, 255, 0.55);
+  background: rgb(var(--smile-cyan-rgb) / 0.09);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.55);
   border-left-color: var(--cyan);
 }
 #s1-consent .fc-tile:has(input:checked) .fc-tick {
   background: var(--cyan);
   border-color: var(--cyan);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+  box-shadow: 0 0 12px rgb(var(--smile-cyan-rgb) / 0.6);
 }
 #s1-consent .fc-tile:has(input:checked) .fc-tick svg {
   opacity: 1;
 }
 #s1-consent .fc-tile:has(input:checked) .fc-tag {
   color: var(--cyan);
-  border-color: rgba(0, 229, 255, 0.5);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.5);
 }
 #s1-consent .fc-tile:has(input:focus-visible) {
   outline: 2px solid var(--orange);
@@ -1512,7 +1532,7 @@ onMounted(async () => {
 #s1-consent .fc-ready svg {
   stroke: var(--green);
   stroke-width: 2.6;
-  filter: drop-shadow(0 0 6px rgba(0, 230, 118, 0.6));
+  filter: drop-shadow(0 0 6px rgb(var(--smile-green-rgb) / 0.6));
 }
 #s1-consent:has(#btn-to-setup:not(:disabled)) .fc-wait {
   display: none;
@@ -1601,12 +1621,12 @@ onMounted(async () => {
   color: var(--text);
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-bottom: 2px solid rgba(0, 229, 255, 0.35);
+  border-bottom: 2px solid rgb(var(--smile-cyan-rgb) / 0.35);
   border-radius: 6px;
 }
 #s1-consent .fc-input:focus {
   border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15);
+  box-shadow: 0 0 0 3px rgb(var(--smile-cyan-rgb) / 0.15);
   outline: none;
 }
 #s1-consent input[type='number'].fc-input {
@@ -1627,7 +1647,7 @@ onMounted(async () => {
 }
 #s1-consent .fc-select:has(option[value='sudden_now']:checked) {
   border-color: var(--red);
-  box-shadow: 0 0 0 3px rgba(255, 51, 51, 0.2);
+  box-shadow: 0 0 0 3px rgb(var(--smile-red-rgb) / 0.2);
 }
 
 /* Segmented gender + confounder chips share the hidden-input pattern */
@@ -1682,13 +1702,13 @@ onMounted(async () => {
   font-weight: 700;
   background: var(--cyan);
   border-color: var(--cyan);
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+  box-shadow: 0 0 14px rgb(var(--smile-cyan-rgb) / 0.35);
 }
 #s1-consent .fc-chips input:checked + span {
   color: #fff;
-  background: rgba(255, 107, 0, 0.16);
+  background: rgb(var(--smile-orange-rgb) / 0.16);
   border-color: var(--orange);
-  box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.4);
+  box-shadow: inset 0 0 0 1px rgb(var(--smile-orange-rgb) / 0.4);
 }
 #s1-consent .fc-seg input:focus-visible + span,
 #s1-consent .fc-chips input:focus-visible + span {

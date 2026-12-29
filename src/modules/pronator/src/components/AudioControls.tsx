@@ -286,9 +286,9 @@ const proceedButtonStyles: React.CSSProperties = {
 const keepAudioButtonStyles: React.CSSProperties = {
   padding: '8px 16px',
   fontSize: 'var(--font-size-sm, 14px)',
-  border: '1px solid var(--color-accent-cyan, #00e5ff)',
+  border: '1px solid var(--smile-cyan)',
   borderRadius: '6px',
-  backgroundColor: 'var(--color-accent-cyan, #00e5ff)',
+  backgroundColor: 'var(--smile-cyan)',
   color: 'var(--color-bg-primary, #0a0e17)',
   cursor: 'pointer',
   fontWeight: 500,

@@ -2,45 +2,44 @@
  * Global styles for Pronator Drift Screening Application
  *
  * Theme: SMILE "TRON / Virtual BlazePod" — deep space black canvas, cyan/orange
- * neon accents, Orbitron display + Exo 2 body type, hairline borders and glows.
+ * neon accents, display font (--smile-display) display + Exo 2 body type, hairline borders and glows.
  * Accessibility: 4.5:1 contrast ratio body text, 3:1 large text against dark background
  */
 
 :root {
   /* ─── Color Palette (TRON tokens) ────────────────────────────────── */
-  --color-bg-primary: #050810;
+  --color-bg-primary: var(--smile-bg);
   --color-bg-primary-2: #0a0f1e;
   --color-bg-secondary: #0a0f1e;
-  --color-bg-surface: #0d1526;
-  --color-bg-surface-2: #111d35;
+  --color-bg-surface: var(--smile-surface);
+  --color-bg-surface-2: var(--smile-surface-2);
 
-  --color-text-primary: #e8eaf0;
+  --color-text-primary: var(--smile-text);
   --color-text-secondary: #b0bcd4;
-  --color-text-muted: #6b7a99;
+  --color-text-muted: var(--smile-muted);
 
   /* Neon orange = primary action / emphasis */
-  --color-accent-orange: #ff6b00;
+  --color-accent-orange: var(--smile-orange);
   /* Neon cyan = secondary / accents / headings */
-  --color-accent-cyan: #00e5ff;
+  --color-accent-cyan: var(--smile-cyan);
   --color-accent-blue: #2979ff;
-  --color-accent-turquoise: #00e5ff;
+  --color-accent-turquoise: var(--smile-cyan);
 
-  --color-error: #ff3333;
-  --color-warning: #ffcc00;
-  --color-success: #00e676;
+  --color-error: var(--smile-red);
+  --color-warning: var(--smile-amber);
+  --color-success: var(--smile-green);
 
   /* Hairline borders + grid lines */
-  --color-border: rgba(0, 229, 255, 0.18);
-  --color-grid: rgba(0, 229, 255, 0.07);
+  --color-border: rgb(var(--smile-cyan-rgb) / 0.18);
+  --color-grid: rgb(var(--smile-cyan-rgb) / 0.07);
 
   /* Neon glows */
-  --glow-orange: 0 0 12px rgba(255, 107, 0, 0.6), 0 0 30px rgba(255, 107, 0, 0.25);
-  --glow-cyan: 0 0 12px rgba(0, 229, 255, 0.5), 0 0 28px rgba(0, 229, 255, 0.2);
+  --glow-orange: 0 0 12px rgb(var(--smile-orange-rgb) / 0.6), 0 0 30px rgb(var(--smile-orange-rgb) / 0.25);
+  --glow-cyan: 0 0 12px rgb(var(--smile-cyan-rgb) / 0.5), 0 0 28px rgb(var(--smile-cyan-rgb) / 0.2);
 
   /* ─── Typography ─────────────────────────────────────────────────── */
-  --font-family: 'Exo 2', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Orbitron', 'Exo 2', system-ui, sans-serif;
+  --font-family: var(--smile-body);
+  --font-display: var(--smile-display);
   --font-size-body: 16px;
   --font-size-sm: 14px;
   --font-size-lg: 20px;
@@ -119,7 +118,7 @@ body {
 /* ─── Selection ─────────────────────────────────────────────────────── */
 
 ::selection {
-  background-color: rgba(0, 229, 255, 0.2);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.2);
   color: var(--color-text-primary);
 }
 
@@ -163,14 +162,14 @@ body {
 body {
   background-color: var(--color-bg-primary);
   background-image:
-    radial-gradient(1200px 800px at 15% -10%, rgba(0, 229, 255, 0.05), transparent 60%),
-    radial-gradient(1000px 700px at 110% 20%, rgba(255, 107, 0, 0.05), transparent 55%);
+    radial-gradient(1200px 800px at 15% -10%, rgb(var(--smile-cyan-rgb) / 0.05), transparent 60%),
+    radial-gradient(1000px 700px at 110% 20%, rgb(var(--smile-orange-rgb) / 0.05), transparent 55%);
   background-attachment: fixed;
 }
 
-/* ─── Display typography (Orbitron) ─────────────────────────────────────
+/* ─── Display typography (display font (--smile-display)) ─────────────────────────────────────
    Screen titles, section headers, KPI numbers, and button labels use
-   Orbitron — uppercase, letter-spaced, with a subtle neon glow. Targets the
+   display font (--smile-display) — uppercase, letter-spaced, with a subtle neon glow. Targets the
    existing BEM heading/title/button classes so no markup changes are needed. */
 [class$="__title"],
 [class*="__section-title"],
@@ -188,7 +187,7 @@ body {
   text-shadow: var(--glow-cyan);
 }
 
-/* Buttons: Orbitron labels, uppercase + letter-spaced. */
+/* Buttons: display font (--smile-display) labels, uppercase + letter-spaced. */
 [class*="__btn"],
 button {
   font-family: var(--font-display);
@@ -215,7 +214,7 @@ button {
   position: relative;
   border: 1px solid var(--color-border);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2), 0 8px 30px rgba(0, 0, 0, 0.45),
-    0 0 24px rgba(0, 229, 255, 0.06);
+    0 0 24px rgb(var(--smile-cyan-rgb) / 0.06);
 }
 
 .welcome-screen__how-it-works::before,
@@ -247,7 +246,7 @@ button {
 .assessment-screen__btn--retry {
   background-color: var(--color-accent-orange);
   border-color: var(--color-accent-orange);
-  color: #050810;
+  color: var(--smile-bg);
   box-shadow: var(--glow-orange);
 }
 
@@ -289,12 +288,12 @@ textarea {
 input:not([type='checkbox']):not([type='radio']):focus,
 select:focus,
 textarea:focus {
-  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--smile-orange-rgb) / 0.25);
   border-color: var(--color-accent-orange);
   outline: none;
 }
 
-/* KPI-style numeric emphasis (timer / countdown values) in Orbitron. */
+/* KPI-style numeric emphasis (timer / countdown values) in display font (--smile-display). */
 [class*="__timer"],
 [class*="__countdown"],
 [class*="__count"] {

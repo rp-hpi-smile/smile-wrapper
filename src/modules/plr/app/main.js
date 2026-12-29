@@ -10,6 +10,7 @@ import { sendToSheets } from './sheets.js'
 import { el, disclaimerBanner } from './ui.js'
 import { WakeListener } from './listen.js'
 import { APP_VERSION, SHEETS_WEBAPP_URL } from './config.js'
+import { smileColor } from '../../../styles/smileTokens.js'
 
 let app = null
 
@@ -613,9 +614,9 @@ function drawOverlay(f) {
 
   if (f.iris) {
     ctx.save()
-    ctx.strokeStyle = '#00e5ff'
+    ctx.strokeStyle = smileColor('cyan')
     ctx.lineWidth = 3
-    ctx.shadowColor = '#00e5ff'
+    ctx.shadowColor = smileColor('cyan')
     ctx.shadowBlur = 12
     ctx.beginPath()
     ctx.arc(f.iris.centerPx.x, f.iris.centerPx.y, f.iris.diameterPx / 2, 0, Math.PI * 2)
