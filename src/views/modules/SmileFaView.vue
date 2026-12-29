@@ -80,6 +80,12 @@
         <!-- 01 Consent -->
         <div class="fc-card smile-card fc-card--consent">
           <h2 class="fc-title"><span>01</span> <i data-i18n="s1.consent">Consent</i></h2>
+          <!-- Start screen skipped (Intake set the language): show what it set
+               and a way back to it. -->
+          <p v-if="startSkipped" class="fc-start-line">
+            <span>{{ startSummary }}</span>
+            <button type="button" class="host-change" @click="openStart">Change</button>
+          </p>
           <p class="fc-privacy">
             <span class="fc-privacy__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24">
@@ -287,19 +293,23 @@
          All element IDs used by smilefa's JS are unchanged. -->
       <section id="s2-setup" class="screen fa-test" data-screen="s2" aria-label="Setup" hidden>
         <div class="fa-stage-wrap">
-          <div class="camera-stage fa-stage smile-camera-stage">
-            <video id="setup-video" class="camera-video" playsinline muted></video>
-            <canvas id="setup-overlay" class="camera-overlay"></canvas>
-            <div class="guide-oval" aria-hidden="true"></div>
+          <div class="fa-stage-box">
+            <div class="camera-stage fa-stage smile-camera-stage">
+              <video id="setup-video" class="camera-video" playsinline muted></video>
+              <canvas id="setup-overlay" class="camera-overlay"></canvas>
+              <div class="guide-oval" aria-hidden="true"></div>
 
-            <span class="fa-corner fa-corner--tl" aria-hidden="true"></span>
-            <span class="fa-corner fa-corner--tr" aria-hidden="true"></span>
-            <span class="fa-corner fa-corner--bl" aria-hidden="true"></span>
-            <span class="fa-corner fa-corner--br" aria-hidden="true"></span>
-            <span class="fa-live" aria-hidden="true"
-              ><i></i><b data-i18n="fa.live">Live · Face mesh</b></span
-            >
+              <span class="fa-corner fa-corner--tl" aria-hidden="true"></span>
+              <span class="fa-corner fa-corner--tr" aria-hidden="true"></span>
+              <span class="fa-corner fa-corner--bl" aria-hidden="true"></span>
+              <span class="fa-corner fa-corner--br" aria-hidden="true"></span>
+              <span class="fa-live" aria-hidden="true"
+                ><i></i><b data-i18n="fa.live">Live · Face mesh</b></span
+              >
+            </div>
           </div>
+          <!-- One plain-language action for the first failing check (ui/setup.js). -->
+          <p id="setup-hint" class="fa-setup-hint is-empty" role="status" aria-live="polite"></p>
         </div>
 
         <aside class="fa-rail">
@@ -337,15 +347,28 @@
 
           <div class="fa-card smile-card fa-card--tips">
             <h2 class="fa-card__title"><span>02</span> <i data-i18n="s2.tips">Tips</i></h2>
+            <!-- Operator menu (top-right of this card): the offline video input
+                 lives here, out of the participant's way. -->
+            <details class="fa-opmenu">
+              <summary class="fa-opmenu__btn" aria-label="Operator menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="5" cy="12" r="2" />
+                  <circle cx="12" cy="12" r="2" />
+                  <circle cx="19" cy="12" r="2" />
+                </svg>
+              </summary>
+              <div class="fa-opmenu__panel">
+                <label class="field" for="video-file" data-i18n="s2.offline"
+                  >Offline: load a video file</label
+                >
+                <input type="file" id="video-file" accept="video/*" class="select" />
+              </div>
+            </details>
             <ul class="tips">
               <li data-i18n="s2.tip.light">Face an even light source; avoid side lighting.</li>
               <li data-i18n="s2.tip.glasses">Remove glasses if possible.</li>
               <li data-i18n="s2.tip.fill">Fill the oval; sit upright.</li>
             </ul>
-            <label class="field" for="video-file" data-i18n="s2.offline"
-              >Offline: load a video file</label
-            >
-            <input type="file" id="video-file" accept="video/*" class="select" />
           </div>
 
           <button
@@ -571,6 +594,7 @@ import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useCameraGuard } from '@/composables/useCameraGuard'
 import { useSessionStore } from '@/stores/session.js'
 import { toSmileFaGender, yearOfBirthFromAge } from '@/utils/participant.js'
+import { SESSION_LANGUAGES } from '@/utils/session.js'
 import { registerModuleReset } from '@/utils/newParticipant.js'
 import SmileHeader from '@/components/smile/SmileHeader.vue'
 import SmileIcon from '@/components/smile/SmileIcon.vue'
@@ -639,19 +663,19 @@ function prefillParticipant() {
 async function applySessionLanguage() {
   const root = mount.value
   const lang = sessionStore.language
-  if (!root || !lang) return
+  if (!root || !lang) return false
   const [{ SUPPORTED, setLanguage, getLang }, { setVoiceLang }, { state }] = await Promise.all([
     import('@/modules/smilefa/js/i18n.js'),
     import('@/modules/smilefa/js/voice.js'),
     import('@/modules/smilefa/js/state.js'),
   ])
-  if (!SUPPORTED.includes(lang)) return
+  if (!SUPPORTED.includes(lang)) return false
   await setLanguage(lang)
   state.lang = getLang()
   setVoiceLang(state.lang)
 
   const select = root.querySelector('#language-select')
-  if (!select) return
+  if (!select) return true
   const buttons = select.querySelectorAll('.lang-btn')
   buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)))
   const label = select.querySelector(`.lang-btn[data-lang="${state.lang}"]`)?.textContent ?? lang
@@ -674,6 +698,7 @@ async function applySessionLanguage() {
   readout.append(value, change)
   select.hidden = true
   select.before(readout)
+  return true
 }
 
 onMounted(async () => {
@@ -691,8 +716,54 @@ onMounted(async () => {
 
   // Listeners are wired by init(), so pre-fill afterwards.
   prefillParticipant()
-  await applySessionLanguage()
+  const languageApplied = await applySessionLanguage()
+  if (languageApplied) await skipStartScreen()
 })
+
+/*
+ * Start screen (S0) skip: when an operator saved Intake (participant
+ * registered) and Intake set a supported language, open on S1 consent in
+ * Assisted mode. The consent ticks stay with the participant. "Change" on S1
+ * brings S0 back; Repeat test lands on S1 again unless S0 was asked for.
+ */
+const startSkipped = ref(false)
+const startSummary = ref('')
+let showStart = false
+let offScreenChange = null
+let showModuleScreen = null
+
+async function skipStartScreen() {
+  const root = mount.value
+  if (!root || !sessionStore.participant_id) return
+  const { showScreen, onScreenChange } = await import('@/modules/smilefa/js/state.js')
+
+  const assisted = root.querySelector('input[name="mode"][value="assisted"]')
+  if (assisted) {
+    assisted.checked = true
+    assisted.dispatchEvent(new Event('change', { bubbles: true }))
+  }
+  const lang = SESSION_LANGUAGES.find((l) => l.code === sessionStore.language)
+  startSummary.value = `${lang ? lang.label : sessionStore.language} · Assisted`
+  startSkipped.value = true
+
+  offScreenChange = onScreenChange((screen) => {
+    if (screen !== 's0') {
+      showStart = false
+      return
+    }
+    // Repeat test returns to S0; go on to S1 unless "Change" asked for S0.
+    if (!showStart) queueMicrotask(() => showScreen('s1'))
+  })
+  showModuleScreen = showScreen
+  showScreen('s1')
+}
+
+function openStart() {
+  showStart = true
+  showModuleScreen?.('s0')
+}
+
+onUnmounted(() => offScreenChange?.())
 
 // onUnmounted(() => {
 //   // Clean up the global wrapper callback to avoid stale references.
@@ -775,7 +846,8 @@ onMounted(async () => {
   font-weight: 600;
   color: var(--smile-cyan);
 }
-#smilefa-app .host-locked-lang .host-change {
+#smilefa-app .host-locked-lang .host-change,
+#smilefa-app .fc-start-line .host-change {
   margin-left: auto;
   min-height: 0;
   padding: 0.25rem 0;
@@ -1214,6 +1286,112 @@ onMounted(async () => {
   width: 100%;
   min-height: 56px;
   font-size: 17px;
+}
+
+/* S2: camera box + one-line action under it. The box is the size container,
+   so the stage keeps its oval-safe sizing and the hint never pushes the
+   screen into scrolling. */
+#s2-setup .fa-stage-wrap {
+  container-type: normal;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: stretch;
+  gap: 10px;
+}
+#s2-setup .fa-stage-box {
+  container-type: size;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+#s2-setup .fa-setup-hint {
+  box-sizing: border-box;
+  min-height: 52px;
+  margin: 0;
+  padding: var(--smile-sp-12) var(--smile-sp-16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--smile-sp-12);
+  border: 1px solid rgb(var(--smile-amber-rgb) / 0.5);
+  border-radius: var(--smile-radius);
+  background: rgb(var(--smile-amber-rgb) / 0.08);
+  color: var(--smile-text);
+  font-size: var(--smile-fs-20);
+  line-height: 1.25;
+  text-align: center;
+}
+#s2-setup .fa-setup-hint::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--smile-amber);
+  box-shadow: 0 0 8px var(--smile-amber);
+}
+/* All checks pass: keep the row's height so nothing moves. */
+#s2-setup .fa-setup-hint.is-empty {
+  visibility: hidden;
+}
+
+/* S2 operator menu (three-dot button, top-right of the Tips card). */
+/* Only the button is pinned top-right; the opened panel sits in the card's
+   flow under the title (the card clips anything positioned outside it). */
+#s2-setup .fa-opmenu__btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 5;
+  list-style: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--smile-muted);
+  cursor: pointer;
+}
+#s2-setup .fa-opmenu__btn::-webkit-details-marker {
+  display: none;
+}
+#s2-setup .fa-opmenu__btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+#s2-setup .fa-opmenu[open] .fa-opmenu__btn,
+#s2-setup .fa-opmenu__btn:hover {
+  color: var(--smile-cyan);
+  background: rgb(var(--smile-cyan-rgb) / 0.08);
+}
+#s2-setup .fa-opmenu__panel {
+  margin: 0 0 12px;
+  padding: var(--smile-sp-12);
+  border: 1px solid var(--smile-line);
+  border-radius: var(--smile-radius);
+  background: var(--smile-surface-2);
+}
+#s2-setup .fa-opmenu__panel .field {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+#s2-setup .fa-opmenu__panel .select {
+  width: 100%;
+}
+
+/* S1: what the skipped Start screen set, with a way back to it. */
+#s1-consent .fc-start-line {
+  display: flex;
+  align-items: center;
+  gap: var(--smile-sp-12);
+  margin: 0 0 var(--smile-sp-12);
+  color: var(--smile-muted);
+  font-size: 14px;
+}
+#smilefa-app #s1-consent .fc-start-line .host-change {
+  min-height: 44px;
 }
 /* Short landscape screens (e.g. iPad with Safari toolbar) */
 @media (max-height: 760px) {

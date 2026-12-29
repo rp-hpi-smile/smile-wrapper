@@ -13,16 +13,8 @@ import { Landmarker } from '../vision/landmarker.js';
 import { sampleLuminance } from '../vision/luminance.js';
 import { frameQuality } from '../engine/quality.js';
 import { buildHeadFrame } from '../engine/headframe.js';
-
-/** Map gate ids in the checklist to the Q-codes that drive them. */
-const GATE_MAP = {
-  face: ['Q01', 'Q02'],
-  distance: ['Q06'],
-  pose: ['Q03', 'Q04', 'Q05'],
-  lighting: ['Q08'],
-  lighting_balance: ['Q09'],
-  fps: ['Q12'],
-};
+// Checklist rows -> Q-codes, and the plain-language action for the first failing row.
+import { GATE_MAP, SETUP_ACTIONS, firstFailingCheck } from './hints.js';
 
 export class SetupController {
   /**
@@ -144,5 +136,18 @@ export class SetupController {
       else if (codes.some((c) => warning.has(c))) li.classList.add('is-warn');
       else li.classList.add('is-pass');
     });
+    this._renderHint(q);
+  }
+
+  /** One plain-language action under the camera for the first failing check. */
+  _renderHint(q) {
+    const el = document.getElementById('setup-hint');
+    if (!el) return;
+    const gate = firstFailingCheck(q.hardFails);
+    const text = gate ? SETUP_ACTIONS[gate] : '';
+    if (el.textContent === text) return; // only touch the DOM (and aria-live) on change
+    el.textContent = text;
+    el.dataset.gate = gate || '';
+    el.classList.toggle('is-empty', !gate);
   }
 }

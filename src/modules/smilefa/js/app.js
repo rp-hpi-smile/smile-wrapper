@@ -336,6 +336,8 @@ function resetAssessment() {
   text('score-value', '0')
   text('instruction', '')
   text('countdown-ring', '')
+  text('setup-hint', '')
+  document.getElementById('setup-hint')?.classList.add('is-empty')
   const ring = document.getElementById('score-ring-fill')
   if (ring) ring.style.strokeDashoffset = ''
   const fill = document.getElementById('quality-fill')
