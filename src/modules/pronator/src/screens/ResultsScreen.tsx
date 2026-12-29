@@ -38,6 +38,7 @@ function wristDriftIndicatorFromSeries(samples: IndicatorSample[]): TimeSeriesIn
 }
 import { deleteAllAssessmentData } from '../privacy/PrivacyManager'
 import type { RecordingResult } from '../analysis/RecordingManager'
+import { PdHeader } from '../components/PdHeader'
 import './ResultsScreen.css'
 
 /** Non-diagnostic, human-readable label for each derived indicator. */
@@ -412,6 +413,7 @@ export function ResultsScreen({
 
   return (
     <div className="results-screen" role="region" aria-label="Assessment Results">
+      <PdHeader step={3} />
       <header className="results-screen__header">
         <h1 className="results-screen__title">Screening Observation</h1>
       </header>

@@ -376,9 +376,13 @@
               ><i></i><b data-i18n="fa.live">Live · Face mesh</b></span
             >
 
-            <div id="countdown-ring" class="countdown-ring" aria-hidden="true"></div>
+            <div
+              id="countdown-ring"
+              class="countdown-ring smile-camera-stage__timer"
+              aria-hidden="true"
+            ></div>
 
-            <div class="fa-hud">
+            <div class="fa-hud smile-camera-stage__instruction">
               <img id="pictogram" class="pictogram" alt="" />
               <p id="instruction" class="instruction" aria-live="assertive"></p>
             </div>
@@ -908,49 +912,43 @@ onMounted(async () => {
   }
 }
 
-/* Countdown: bigger, glowing */
+/* Countdown: shared top-right timer slot (.smile-camera-stage__timer).
+   These reset the ring look from smilefa/css/app.css. */
 #s3-test .countdown-ring {
-  top: 22px;
-  right: 22px;
-  z-index: 3;
-  width: clamp(64px, 9cqh, 88px);
-  height: clamp(64px, 9cqh, 88px);
-  font-size: clamp(24px, 3.6cqh, 34px);
-  color: #fff;
-  border-width: 4px;
-  background: rgb(var(--smile-bg-rgb) / 0.65);
-  backdrop-filter: blur(6px);
-  box-shadow:
-    0 0 16px rgb(var(--smile-cyan-rgb) / 0.7),
-    inset 0 0 14px rgb(var(--smile-cyan-rgb) / 0.35);
+  top: var(--smile-sp-24);
+  right: var(--smile-sp-24);
+  z-index: 4;
+  display: block;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--smile-line);
+  border-radius: 999px;
+  background: rgb(var(--smile-bg-rgb) / 0.75);
+  box-shadow: none;
+  color: var(--smile-cyan);
+  font-size: var(--smile-fs-20);
 }
 #s3-test .countdown-ring:empty {
   display: none;
 }
 
-/* Instruction HUD over the bottom of the video */
+/* Instruction HUD: shared bottom instruction bar
+   (.smile-camera-stage__instruction), pictogram beside the text. */
 :is(#s2-setup, #s3-test) .fa-hud {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 56px 28px 26px;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    rgb(var(--smile-bg-rgb) / 0.82) 45%,
-    rgb(var(--smile-bg-rgb) / 0.94)
-  );
+  justify-content: center;
+  gap: var(--smile-sp-12);
+}
+/* No empty bar between phases. */
+:is(#s2-setup, #s3-test) .fa-hud:has(.instruction:empty):has(.pictogram:not([src])) {
+  display: none;
 }
 :is(#s2-setup, #s3-test) .fa-hud .pictogram {
   flex-shrink: 0;
   margin: 0;
-  width: clamp(56px, 8cqh, 84px);
-  height: clamp(56px, 8cqh, 84px);
+  width: 48px;
+  height: 48px;
   max-height: none;
   padding: 6px;
   border-radius: 50%;
@@ -959,17 +957,15 @@ onMounted(async () => {
   box-shadow: 0 0 14px rgb(var(--smile-cyan-rgb) / 0.3);
 }
 :is(#s2-setup, #s3-test) .fa-hud .pictogram:not([src]) {
-  visibility: hidden;
+  display: none;
 }
 :is(#s2-setup, #s3-test) .fa-hud .instruction {
   margin: 0;
   min-height: 0;
-  text-align: left;
-  font-size: clamp(20px, 3.4cqh, 32px);
-  font-weight: 600;
-  line-height: 1.25;
-  color: #fff;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  text-align: center;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
 }
 
 /* Right rail */

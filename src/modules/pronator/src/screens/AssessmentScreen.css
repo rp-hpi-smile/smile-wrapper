@@ -10,12 +10,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: var(--spacing-xl);
   padding: var(--spacing-xl) var(--spacing-md);
   width: 100%;
   max-width: 100%;
   min-height: 400px;
+}
+
+/* Shared SMILE header: full width, flush with the screen edges. */
+.assessment-screen > .smile-header {
+  align-self: stretch;
+  margin: calc(-1 * var(--spacing-xl)) calc(-1 * var(--spacing-md)) 0;
 }
 
 /* ─── Timer Container ────────────────────────────────────────────────── */
@@ -190,4 +196,72 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+
+/* ─── Camera stage slots ─────────────────────────────────────────────────
+ * With a live session the preview is a .smile-camera-stage and the timer,
+ * status line and caption use its top-right / top / bottom slots
+ * (src/styles/smile-components.css). These rules undo the stacked-layout
+ * styling above for that case only.
+ */
+
+.assessment-screen__preview.smile-camera-stage {
+  max-width: 760px;
+  border: none;
+  border-radius: var(--smile-radius);
+}
+
+.assessment-screen__timer-container.smile-camera-stage__timer {
+  width: auto;
+  height: auto;
+  border: 1px solid var(--smile-line);
+  border-radius: 999px;
+  background: rgb(var(--smile-bg-rgb) / 0.75);
+  box-shadow: none;
+}
+
+.smile-camera-stage__timer .assessment-screen__timer {
+  gap: 0;
+}
+
+.smile-camera-stage__timer .assessment-screen__timer-value {
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-20);
+}
+
+.smile-camera-stage__timer .assessment-screen__timer-label {
+  font-size: 12px;
+}
+
+.assessment-screen__status.smile-camera-stage__status {
+  min-height: 0;
+}
+
+.assessment-screen__status.smile-camera-stage__status:empty {
+  display: none;
+}
+
+.smile-camera-stage__status .assessment-screen__status-text {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: 1.4;
+}
+
+.assessment-screen__caption.smile-camera-stage__instruction {
+  display: block;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  border-left: none;
+  border-radius: 0;
+  background: rgb(var(--smile-bg-rgb) / 0.82);
+}
+
+.smile-camera-stage__instruction .assessment-screen__caption-text {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  font-style: normal;
+  line-height: inherit;
 }

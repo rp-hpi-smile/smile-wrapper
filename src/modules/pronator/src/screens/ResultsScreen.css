@@ -16,6 +16,12 @@
   max-width: 100%;
 }
 
+/* Shared SMILE header: full width, flush with the screen edges. */
+.results-screen > .smile-header {
+  align-self: stretch;
+  margin: calc(-1 * var(--spacing-lg)) calc(-1 * var(--spacing-md)) 0;
+}
+
 /* ─── Header ─────────────────────────────────────────────────────────── */
 
 .results-screen__header {
