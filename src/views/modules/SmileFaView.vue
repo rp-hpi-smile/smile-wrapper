@@ -5,7 +5,7 @@
     <!-- rotate overlay: smilefa requires landscape ≥ 1024×768 -->
     <div id="rotate-overlay" class="rotate-overlay" role="alertdialog" aria-live="assertive">
       <div class="rotate-overlay__card">
-        <div class="rotate-overlay__icon" aria-hidden="true">⟳</div>
+        <div class="rotate-overlay__icon" aria-hidden="true"><SmileIcon name="rotate" /></div>
         <h2>Please rotate to landscape</h2>
         <p>This screen works in landscape on a tablet or desktop (minimum 1024×768).</p>
       </div>
@@ -129,7 +129,12 @@
                 ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
               ></span>
             </p>
-            <button id="btn-to-setup" class="btn btn--primary fc-btn smile-btn smile-btn--primary" type="button" disabled>
+            <button
+              id="btn-to-setup"
+              class="btn btn--primary fc-btn smile-btn smile-btn--primary"
+              type="button"
+              disabled
+            >
               <span data-i18n="s1.continue">Continue</span> <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -444,7 +449,7 @@
           </div>
           <div class="result-card smile-card result-card--details">
             <a href="tel:995" id="emergency-cta" class="emergency-cta" role="button">
-              <span class="emergency-cta__icon" aria-hidden="true">☎</span>
+              <span class="emergency-cta__icon" aria-hidden="true"><SmileIcon name="phone" /></span>
               <span class="emergency-cta__text">If symptoms are sudden, call 995 now</span>
             </a>
             <h3 class="result-card__title">Key measurements</h3>
@@ -461,10 +466,20 @@
               >
                 Next test →
               </button>
-              <button id="btn-repeat" class="btn btn--outline smile-btn smile-btn--secondary" type="button" disabled>
+              <button
+                id="btn-repeat"
+                class="btn btn--outline smile-btn smile-btn--secondary"
+                type="button"
+                disabled
+              >
                 Repeat test
               </button>
-              <button id="btn-save-baseline" class="btn btn--outline smile-btn smile-btn--secondary" type="button" disabled>
+              <button
+                id="btn-save-baseline"
+                class="btn btn--outline smile-btn smile-btn--secondary"
+                type="button"
+                disabled
+              >
                 Save as baseline
               </button>
             </div>
@@ -484,11 +499,23 @@
         hidden
       >
         <div class="clin-topbar">
-          <button id="btn-clin-back" class="btn btn--ghost smile-btn smile-btn--secondary" type="button">← Back to result</button>
+          <button
+            id="btn-clin-back"
+            class="btn btn--ghost smile-btn smile-btn--secondary"
+            type="button"
+          >
+            ← Back to result
+          </button>
           <div class="clin-topbar__actions">
-            <button id="btn-export-json" class="btn smile-btn smile-btn--secondary" type="button">Export JSON</button>
-            <button id="btn-export-csv" class="btn smile-btn smile-btn--secondary" type="button">Export CSV</button>
-            <button id="btn-print" class="btn smile-btn smile-btn--secondary" type="button">Print report</button>
+            <button id="btn-export-json" class="btn smile-btn smile-btn--secondary" type="button">
+              Export JSON
+            </button>
+            <button id="btn-export-csv" class="btn smile-btn smile-btn--secondary" type="button">
+              Export CSV
+            </button>
+            <button id="btn-print" class="btn smile-btn smile-btn--secondary" type="button">
+              Print report
+            </button>
           </div>
         </div>
         <div class="tabs" role="tablist">
@@ -514,8 +541,16 @@
           <canvas id="trend-chart" class="chart"></canvas>
         </div>
         <div class="col smile-card col--right">
-          <button id="btn-export-all" class="btn smile-btn smile-btn--secondary" type="button">Export all</button>
-          <button id="btn-delete-all" class="btn btn--danger smile-btn smile-btn--danger" type="button">Delete all data</button>
+          <button id="btn-export-all" class="btn smile-btn smile-btn--secondary" type="button">
+            Export all
+          </button>
+          <button
+            id="btn-delete-all"
+            class="btn btn--danger smile-btn smile-btn--danger"
+            type="button"
+          >
+            Delete all data
+          </button>
         </div>
       </section>
     </main>
@@ -534,6 +569,7 @@ import { useSessionStore } from '@/stores/session.js'
 import { toSmileFaGender, yearOfBirthFromAge } from '@/utils/participant.js'
 import { registerModuleReset } from '@/utils/newParticipant.js'
 import SmileHeader from '@/components/smile/SmileHeader.vue'
+import SmileIcon from '@/components/smile/SmileIcon.vue'
 import { useModuleStep } from '@/composables/useModuleStep'
 
 const mount = ref(null)

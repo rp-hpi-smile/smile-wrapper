@@ -274,7 +274,7 @@ export async function render(root) {
     { class: 'level-verdict', id: 'lvlVerdict', 'aria-live': 'polite' },
     'Enable the microphone to check your level.',
   )
-  const clipInd = el('span', { class: 'clip-ind out', id: 'clipInd' })
+  const clipInd = el('span', { class: 'clip-ind watch', id: 'clipInd' })
 
   const micPanel = el(
     'section',

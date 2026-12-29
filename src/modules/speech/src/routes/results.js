@@ -182,7 +182,7 @@ export async function render(root) {
           { class: 'read-out' },
           el(
             'div',
-            { class: 'dim', style: 'font-size:10px;letter-spacing:.11em;text-transform:uppercase' },
+            { class: 'dim', style: 'font-size:12px;letter-spacing:.11em;text-transform:uppercase' },
             'Interpretation',
           ),
           el('div', { class: 'verdict ' + vcls }, verdict),
@@ -200,7 +200,7 @@ export async function render(root) {
             'div',
             {
               class: 'dim',
-              style: 'font-size:10px;letter-spacing:.11em;text-transform:uppercase;margin-top:12px',
+              style: 'font-size:12px;letter-spacing:.11em;text-transform:uppercase;margin-top:12px',
             },
             'Reference mode',
           ),
@@ -424,7 +424,7 @@ export async function render(root) {
             el('i', { style: 'width:' + d.score + '%;background:' + col }),
           ),
           el('span', { class: 'v ' + d.flag }, String(d.score)),
-          el('span', { class: d.flag, style: 'font-size:11px;width:auto' }, label),
+          el('span', { class: d.flag, style: 'font-size:12px;width:auto' }, label),
         ),
       )
     })
@@ -584,7 +584,7 @@ export async function render(root) {
       body.appendChild(
         el(
           'div',
-          { class: 'dim', style: 'font-size:11px;margin-top:8px' },
+          { class: 'dim', style: 'font-size:12px;margin-top:8px' },
           'z is scaled so \u00b12 sits on the edge of the reference interval. \u25e6 marks a provisional range with no published cutoff \u2014 ',
           el('a', { href: '#/method' }, 'see Method'),
           '.',
@@ -707,7 +707,7 @@ export async function render(root) {
           { style: 'margin-bottom:8px' },
           el(
             'div',
-            { class: 'dim', style: 'font-size:10px;letter-spacing:.1em;text-transform:uppercase' },
+            { class: 'dim', style: 'font-size:12px;letter-spacing:.1em;text-transform:uppercase' },
             id === 'read' ? 'Reading' : 'Free speech',
           ),
           el('div', { style: 'font-size:14px' }, t),
@@ -800,7 +800,7 @@ export async function render(root) {
           'div',
           {
             class: 'dim',
-            style: 'font-size:10px;letter-spacing:.11em;text-transform:uppercase;margin-bottom:8px',
+            style: 'font-size:12px;letter-spacing:.11em;text-transform:uppercase;margin-bottom:8px',
           },
           'Emotion & sentiment (reported separately)',
         ),

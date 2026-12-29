@@ -26,7 +26,17 @@ const acronym = [
     </div>
 
     <div class="hero-content">
-      <h1 class="hero-title">SMILE</h1>
+      <!-- Wordmark with the main Start action beside it. -->
+      <div class="hero-row">
+        <h1 class="hero-title">SMILE</h1>
+        <button
+          type="button"
+          class="hero-start smile-btn smile-btn--primary"
+          @click="router.push({ name: 'intake' })"
+        >
+          Start <span aria-hidden="true">→</span>
+        </button>
+      </div>
       <p class="hero-subtitle">
         <template v-for="part in acronym" :key="part.letter">
           <span class="accent">{{ part.letter }}</span
@@ -51,7 +61,7 @@ const acronym = [
 .landing-layout {
   position: relative;
   width: 100%;
-  height: 100vh;
+  height: var(--smile-vh, 100vh);
   overflow: hidden;
   background: #000;
   color: #fff;
@@ -140,6 +150,20 @@ const acronym = [
     0 0 60px rgb(var(--smile-cyan-rgb) / 0.3);
   /* GSAP: opacity 0, y 50 -> 1, 0; 1s power3.out, starts at 1.0s */
   animation: rise-50 1s cubic-bezier(0.215, 0.61, 0.355, 1) 1s both;
+}
+
+/* Wordmark + Start button on one line. */
+.hero-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+/* Large shared primary button (look: .smile-btn--primary). */
+.hero-start {
+  min-height: 72px;
+  padding: 0 var(--smile-sp-32);
+  font-size: var(--smile-fs-24);
+  animation: rise-50 1s cubic-bezier(0.215, 0.61, 0.355, 1) 1.2s both;
 }
 
 /* mt-4 text-lg md:text-2xl text-white/90 font-light tracking-widest max-w-2xl */
@@ -299,6 +323,7 @@ const acronym = [
 @media (prefers-reduced-motion: reduce) {
   .hero-media,
   .hero-title,
+  .hero-start,
   .hero-subtitle,
   .scan-line {
     animation: none;

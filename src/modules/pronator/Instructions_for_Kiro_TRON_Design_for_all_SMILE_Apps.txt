@@ -20,65 +20,76 @@ structure, IDs, or behaviour. This is a cosmetic layer only.
 - Read the whole file(s) before editing. Make targeted edits, not rewrites.
 
 
-2. Design tokens (use these exact values)
-------------------------------------------
-Background:        #050810   (deep space black)
-Background 2:      #0a0f1e
-Surface / panel:   #0d1526
-Surface 2:         #111d35
-Neon orange:       #ff6b00   (primary action / emphasis)
-Neon cyan:         #00e5ff   (secondary / accents, headings)
-Success green:     #00e676
-Warning yellow:    #ffcc00
-Danger red:        #ff3333
-Text:              #e8eaf0
-Muted text:        #6b7a99
-Hairline borders:  rgba(0,229,255,0.18)
-Grid lines:        rgba(0,229,255,0.07)
-Orange glow:       0 0 12px rgba(255,107,0,0.6), 0 0 30px rgba(255,107,0,0.25)
-Cyan glow:         0 0 12px rgba(0,229,255,0.5), 0 0 28px rgba(0,229,255,0.2)
+2. Design tokens — src/styles/smile-tokens.css (single source)
+---------------------------------------------------------------
+All SMILE colours, fonts, type sizes, spacing and radii live in ONE file in the
+wrapper repo: src/styles/smile-tokens.css. Use its variables; never copy the
+values into module code. (A standalone app outside the wrapper copies that file
+as-is and loads it first.)
 
-Fonts (Google Fonts):
-  Headings/labels/buttons: "Orbitron" (weights 400,700,900) — uppercase, letter-spacing ~0.08em
-  Body/UI:                 "Exo 2"    (weights 300,400,600,700)
+Colours:   --smile-bg, --smile-surface, --smile-surface-2, --smile-line,
+           --smile-cyan (secondary / accents / headings),
+           --smile-orange (primary action / emphasis),
+           --smile-green (ok), --smile-amber (caution), --smile-red (flagged / Call 995),
+           --smile-text, --smile-muted (muted text, >= 4.5:1 contrast)
+Alpha:     use the RGB triplets, e.g. rgb(var(--smile-cyan-rgb) / 0.18)
+Glows:     --smile-glow-cyan, --smile-glow-orange; grid lines: --smile-grid
+Fonts:     --smile-display (headings, labels, buttons — uppercase, letter-spaced),
+           --smile-body (body, inputs), --smile-mono (numbers)
+Type:      --smile-fs-12 / 14 / 16 / 20 / 24 / 32 / 48
+Spacing:   --smile-sp-4 / 8 / 12 / 16 / 24 / 32
+Shape:     --smile-radius (8px), --smile-cut (10px cut corner)
 
+Canvas / chart code cannot use var(): read tokens with smileColor(name, alpha)
+and smileFont(kind) from src/styles/smileTokens.js at draw time.
 
-3. What the aesthetic looks like (apply consistently)
------------------------------------------------------
-- Deep black canvas with a faint cyan 40px grid behind content (decorative,
-  pointer-events:none).
-- Orbitron for the app title, section/box headers, KPI numbers, button labels,
-  table headers — uppercase, letter-spaced, with a subtle glow (orange for primary
-  emphasis, cyan for secondary).
-- Exo 2 for all body text, inputs, descriptions.
-- Cards/panels: dark surface (#0d1526), thin cyan hairline border, an orange
-  top-accent line, and a soft glow shadow.
-- Primary buttons: solid orange with orange glow; secondary buttons: transparent
-  with cyan border + cyan glow.
-- Inputs: dark surface, cyan hairline border, orange focus ring
-  (box-shadow: 0 0 0 2px rgba(255,107,0,0.25)).
-- Status semantics: symmetric/OK = green, warning = yellow/orange, error/danger = red
-  (dark translucent background + colored border, e.g. disclaimer bars use
-  rgba(58,0,0,0.85) bg + #ff3333 border).
+In a module's own token file, map its old names onto the tokens so existing CSS
+keeps working, e.g.  --accent: var(--smile-cyan);  --font-head: var(--smile-display);
+
+Minimum sizes: participant-facing text 16px, instructions 20px, body 14px,
+operator labels 12px. Nothing below 12px (the build enforces a 12px floor).
+Red is reserved for flagged results and the Call 995 action.
 
 
-4. Load the fonts
------------------
-Add to the document head (HTML apps) or the app's head section:
+3. Shared components — src/styles/smile-components.css
+-------------------------------------------------------
+Use these class names everywhere so every module looks the same:
+- .smile-header — SMILE mark, module name, four step chips Details / Setup /
+  Test / Result (56px). Renderers: SmileHeader.vue (wrapper views),
+  smileHeader() in src/styles/smileComponents.js (plain JS), PdHeader (React).
+  The lit chip follows the module's {type:'smile:phase', step} message.
+- .smile-btn--primary (orange, cut corners), --secondary (cyan outline),
+  --danger (red outline); min-height 48px; one disabled style.
+- .smile-card (surface, 1px line, one cut corner, 16px padding).
+- .smile-chip--ok / --caution / --flag / --info / --na.
+- .smile-camera-stage with cyan corner brackets and slots
+  __timer (top right), __status (top line), __instruction (bottom bar).
+- .smile-notice — one slim amber line; "More" expands the full disclaimer
+  (SmileNotice.vue, smileNotice(), React SmileNotice). The Call 995 button
+  (.smile-call-995) stays red.
+- Icons: thin cyan line icons (SmileIcon.vue), not emoji.
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+To adopt a component in a module: add the .smile-* class next to the module's
+own class, then remove only the visual declarations (background, border, radius,
+clip-path, shadow, colour, font) from the module's rule and keep its layout.
+
+
+4. Fonts and scoping
+--------------------
+- The display and body fonts are self-hosted via @font-face in
+  smile-tokens.css (they load offline). Do not add Google Fonts links for them.
+- Every module stylesheet is scoped to its root element (.smile-module-<name>)
+  at build time (build/postcssSmileScope.js), so module rules cannot reach the
+  hub side menu or other views. Put the class on the module's root element.
 
 
 5. Charts / plots
 -----------------
-- Retint plot colors to the palette (cyan + orange as the two primary series;
-  green/red/muted for semantic states).
-- Give plots dark/transparent backgrounds so they sit on the dark cards; grid lines
-  cyan-tinted; axis/label text in muted/light colors.
-- Do NOT change any plotting logic, data, axes meaning, or which chart shows what —
-  only colors, fonts, gridline colors, and background.
+- Series colours from the tokens (cyan + orange as the two primary series;
+  green / amber / red / muted for semantic states) via smileColor().
+- Dark/transparent plot backgrounds, cyan-tinted grid lines, muted axis text.
+- Do NOT change any plotting logic, data, axes meaning, or which chart shows
+  what — only colours, fonts, gridline colours, and background.
 
 
 6. R Shiny–specific mandatory safeguard (READ THIS — it caused a real outage)

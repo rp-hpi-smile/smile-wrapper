@@ -11,25 +11,41 @@
         >
           SMILE
         </button>
-        <button @click="collapsed = !collapsed">☰</button>
+        <button
+          type="button"
+          class="menu-toggle"
+          :aria-label="collapsed ? 'Open menu' : 'Fold menu'"
+          :aria-expanded="String(!collapsed)"
+          @click="collapsed = !collapsed"
+        >
+          <SmileIcon name="menu" />
+        </button>
       </div>
-      <ul class="nav-list">
-        <li v-for="item in items" :key="item.route">
+      <!-- Progress rail: one node per module on a vertical line; a tick marks a
+           completed module (green = sent to Google Sheets, grey = nothing sent). -->
+      <ol class="nav-list" aria-label="Modules">
+        <li
+          v-for="item in items"
+          :key="item.route"
+          :class="{ 'is-done': statusOf(item) !== 'idle' }"
+        >
           <router-link :to="item.route" class="nav-link">
-            <span class="icon">{{ item.icon }}</span>
+            <span class="node" :class="statusOf(item)">
+              <span
+                v-if="statusOf(item) !== 'idle'"
+                class="status"
+                :class="statusOf(item)"
+                role="img"
+                :title="statusText(item)"
+                :aria-label="statusText(item)"
+                ><SmileIcon name="tick"
+              /></span>
+            </span>
+            <SmileIcon class="icon" :name="item.icon" />
             <span v-if="!collapsed" class="label">{{ item.title }}</span>
-            <span
-              v-if="statusOf(item) !== 'idle'"
-              class="status"
-              :class="statusOf(item)"
-              role="img"
-              :title="statusText(item)"
-              :aria-label="statusText(item)"
-              >✓</span
-            >
           </router-link>
         </li>
-      </ul>
+      </ol>
       <div
         v-if="!collapsed && sessionStore.participant_id"
         class="session-tag"
@@ -51,7 +67,7 @@
       aria-modal="true"
       aria-labelledby="placement-title"
     >
-      <section class="placement-card">
+      <section class="placement-card smile-card">
         <h2 id="placement-title">Set up the iPad</h2>
         <p>
           Place the iPad on a stand at chest height, 1.5-2 m from the participant, with a plain wall
@@ -59,16 +75,30 @@
           view.
         </p>
         <div class="placement-actions">
-          <button type="button" class="btn-ghost" @click="dismissPlacement(true)">
+          <button
+            type="button"
+            class="btn-ghost smile-btn smile-btn--secondary"
+            @click="dismissPlacement(true)"
+          >
             Don't show again
           </button>
-          <button type="button" class="btn-primary" @click="dismissPlacement(false)">Got it</button>
+          <button
+            type="button"
+            class="btn-primary smile-btn smile-btn--primary"
+            @click="dismissPlacement(false)"
+          >
+            Got it
+          </button>
         </div>
       </section>
     </div>
 
     <div v-if="allCompleted" class="summary-overlay" :class="{ collapsed }">
-      <button type="button" class="btn-summary" @click="router.push({ name: 'summary' })">
+      <button
+        type="button"
+        class="btn-summary smile-btn smile-btn--primary"
+        @click="router.push({ name: 'summary' })"
+      >
         Summary
       </button>
     </div>
@@ -80,6 +110,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useSessionStore } from '@/stores/session.js'
 import { startNewParticipant } from '@/utils/newParticipant.js'
+import SmileIcon from '@/components/smile/SmileIcon.vue'
 import {
   languageLabel,
   phaseFromMessage,
@@ -91,10 +122,10 @@ const router = useRouter()
 const route = useRoute()
 const collapsed = ref(false)
 const items = [
-  { key: 'smilefa', icon: '🙂', title: 'Face', route: '/hub/smilefa' },
-  { key: 'speech', icon: '🗨️', title: 'Speech', route: '/hub/speech' },
-  { key: 'plr', icon: '👁️', title: 'Pupil', route: '/hub/plr' },
-  { key: 'pronator', icon: '💪', title: 'Arm', route: '/hub/pronator' },
+  { key: 'smilefa', icon: 'face', title: 'Face', route: '/hub/smilefa' },
+  { key: 'speech', icon: 'speech', title: 'Speech', route: '/hub/speech' },
+  { key: 'plr', icon: 'pupil', title: 'Pupil', route: '/hub/plr' },
+  { key: 'pronator', icon: 'arm', title: 'Arm', route: '/hub/pronator' },
 ]
 
 const sessionStore = useSessionStore()
@@ -188,8 +219,9 @@ onUnmounted(() => {
   isolation: isolate;
   flex: none;
   width: 200px;
-  background: #1e293b;
-  color: #fff;
+  background: var(--smile-surface);
+  border-right: 1px solid var(--smile-line);
+  color: var(--smile-text);
   font-family: var(--smile-body);
   font-size: var(--smile-fs-16);
   line-height: 1.5;
@@ -203,118 +235,182 @@ onUnmounted(() => {
   width: 64px;
 }
 
-/* Participant ID + language from Intake, read-only. */
-.session-tag {
-  margin-top: auto;
-  padding: 0.75rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 0.75rem;
-  color: #94a3b8;
-}
-.session-tag-code {
-  color: var(--smile-cyan);
-  overflow-wrap: anywhere;
-}
-
 .sidebar-header {
-  padding: 1rem;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 10px 0 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid var(--smile-line);
+}
+.sidebar.collapsed .sidebar-header {
+  padding: 0;
+  justify-content: center;
 }
 
 .sidebar-header .brand {
   padding: 0;
   border: 0;
   background: none;
-  color: inherit;
-  font: inherit;
+  color: var(--smile-cyan);
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-20);
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-shadow: 0 0 14px rgb(var(--smile-cyan-rgb) / 0.35);
   cursor: pointer;
 }
-
 .sidebar-header .brand:hover {
   text-decoration: underline;
 }
 
-.nav-list {
-  list-style: none;
+.menu-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  border: 1px solid var(--smile-line);
+  border-radius: var(--smile-radius);
+  background: transparent;
+  color: var(--smile-cyan);
+  cursor: pointer;
+}
+.menu-toggle:hover {
+  border-color: var(--smile-cyan);
+}
+.menu-toggle:focus-visible,
+.nav-link:focus-visible {
+  outline: 2px solid var(--smile-orange);
+  outline-offset: 2px;
+}
+
+/* ---- Progress rail ---- */
+.nav-list {
+  position: relative;
+  list-style: none;
+  padding: var(--smile-sp-12) 0;
   margin: 0;
 }
-
-.nav-list li + li::before {
+/* The rail line runs through the centre of the nodes. */
+.nav-list::before {
   content: '';
-  display: block;
-  width: 16px;
-  height: 24px;
-  margin: 8px 16px;
-  pointer-events: none;
-  background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Cpath d='M8 0v20M2 16l6 6 6-6' stroke='currentColor' stroke-width='2' fill='none'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Cpath d='M8 0v20M2 16l6 6 6-6' stroke='currentColor' stroke-width='2' fill='none'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-}
-
-.nav-link {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  color: #cbd5e1;
-  text-decoration: none;
-  transition: background 0.2s;
-}
-
-.nav-link:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-/* Active state via vue-router */
-.nav-link.router-link-exact-active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  position: absolute;
+  left: 31px;
+  top: 40px;
+  bottom: 40px;
+  width: 2px;
+  background: var(--smile-line);
 }
 
 .nav-link {
   position: relative;
-}
-
-/* Completion badge: green = sent to Google Sheets, grey = done, nothing sent. */
-.status {
-  margin-left: auto;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
+  gap: var(--smile-sp-12);
+  min-height: 56px;
+  padding: 0 var(--smile-sp-12) 0 20px;
+  color: var(--smile-muted);
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.nav-link:hover {
+  color: var(--smile-text);
+  background: rgb(var(--smile-cyan-rgb) / 0.05);
+}
+/* Active module */
+.nav-link.router-link-exact-active {
+  color: var(--smile-cyan);
+  background: rgb(var(--smile-cyan-rgb) / 0.08);
+  box-shadow: inset 3px 0 0 var(--smile-cyan);
 }
 
-.status.sent {
-  background: #22c55e;
+/* Node on the rail: empty ring until the module is completed. */
+.node {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--smile-line);
+  border-radius: 50%;
+  background: var(--smile-surface);
+  box-sizing: border-box;
 }
-
-.status.done {
-  background: #94a3b8;
+.nav-link.router-link-exact-active .node {
+  border-color: var(--smile-cyan);
+  box-shadow: 0 0 8px rgb(var(--smile-cyan-rgb) / 0.5);
 }
-
-/* Collapsed sidebar: pin the badge to the corner of the icon. */
-.sidebar.collapsed .status {
-  position: absolute;
-  top: 4px;
-  right: 6px;
+/* Completion tick: green = sent to Google Sheets, grey = done, nothing sent. */
+.node.sent {
+  border-color: var(--smile-green);
+  background: var(--smile-green);
+}
+.node.done {
+  border-color: var(--smile-muted);
+  background: var(--smile-muted);
+}
+.status {
+  display: grid;
+  place-items: center;
+  color: var(--smile-bg);
+}
+.status :deep(.smile-icon) {
   width: 14px;
   height: 14px;
-  font-size: 10px;
+  stroke-width: 3;
+}
+.nav-link > .icon {
+  flex: none;
+}
+.label {
+  font-size: var(--smile-fs-16);
+  white-space: nowrap;
+}
+/* Folded rail: module icons, with the completion tick as a small badge. */
+.sidebar.collapsed .nav-list::before {
+  display: none;
+}
+.sidebar.collapsed .nav-link {
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+}
+.sidebar.collapsed .node {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 16px;
+  height: 16px;
+  border-width: 1px;
+}
+.sidebar.collapsed .node:not(.sent):not(.done) {
+  display: none;
+}
+.sidebar.collapsed .status :deep(.smile-icon) {
+  width: 10px;
+  height: 10px;
+}
+
+/* Participant ID + language from Intake, read-only. */
+.session-tag {
+  margin-top: auto;
+  padding: var(--smile-sp-12) var(--smile-sp-16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid var(--smile-line);
+  font-size: var(--smile-fs-12);
+  color: var(--smile-muted);
+}
+.session-tag-code {
+  color: var(--smile-cyan);
+  overflow-wrap: anywhere;
 }
 
 /* One shared TRON grid behind every module (modules no longer paint <body>). */
@@ -350,7 +446,8 @@ onUnmounted(() => {
   justify-content: flex-end;
   padding: 0.75rem calc(2rem + env(safe-area-inset-right, 0px))
     calc(0.75rem + env(safe-area-inset-bottom, 0px)) 2rem;
-  background: rgba(30, 41, 59, 0.95);
+  background: rgb(var(--smile-surface-rgb) / 0.95);
+  border-top: 1px solid var(--smile-line);
   z-index: 900;
 }
 
@@ -368,16 +465,11 @@ onUnmounted(() => {
   padding: 2rem;
   background: rgb(var(--smile-bg-rgb) / 0.88);
 }
+/* Look: shared .smile-card. */
 .placement-card {
   max-width: 640px;
-  padding: 2rem 2.25rem;
-  background: linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.06), transparent 40%), #0b1324;
-  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.45);
-  border-radius: 8px;
-  box-shadow: 0 0 30px rgb(var(--smile-cyan-rgb) / 0.15);
-  color: var(--smile-text);
+  padding: var(--smile-sp-32);
   font-family: var(--smile-body);
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
 }
 .placement-card h2 {
   margin: 0 0 1rem;
@@ -397,62 +489,11 @@ onUnmounted(() => {
   justify-content: flex-end;
   gap: 1rem;
 }
-.placement-actions button {
-  min-height: 48px;
-  padding: 0 1.75rem;
-  font-family: var(--smile-display);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-radius: 4px;
-  cursor: pointer;
-}
-.btn-primary {
-  color: #fff;
-  background: var(--smile-orange);
-  border: none;
-  box-shadow: 0 0 12px rgb(var(--smile-orange-rgb) / 0.6);
-}
-.btn-ghost {
-  color: var(--smile-cyan);
-  background: transparent;
-  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.45);
-}
-.placement-actions button:focus-visible {
-  outline: 2px solid var(--smile-cyan);
-  outline-offset: 3px;
-}
+/* Buttons: shared .smile-btn--primary / --secondary. */
 
+/* .btn-summary look: shared .smile-btn--primary */
 .btn-summary {
-  padding: 0.75rem 2.5rem;
-  background: var(--smile-orange);
-  color: #fff;
-  font-family: var(--smile-display);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  transition:
-    box-shadow 0.2s,
-    opacity 0.15s;
-  box-shadow:
-    0 0 12px rgb(var(--smile-orange-rgb) / 0.6),
-    0 0 30px rgb(var(--smile-orange-rgb) / 0.25);
-}
-
-.btn-summary:hover {
-  box-shadow:
-    0 0 18px rgb(var(--smile-orange-rgb) / 0.8),
-    0 0 40px rgb(var(--smile-orange-rgb) / 0.35);
-}
-
-.btn-summary:focus-visible {
-  outline: 2px solid var(--smile-orange);
-  outline-offset: 3px;
+  padding: 0 2.5rem;
 }
 
 @media (max-width: 768px) {

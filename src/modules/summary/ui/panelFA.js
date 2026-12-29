@@ -50,7 +50,7 @@ export function renderFA(cs, C, ui) {
     d.symptomOnset === 'sudden_now' ? h('div', { class: 'alert995', role: 'alert' }, 'Symptom onset recorded as sudden / now. If symptoms are sudden, call 995.') : null,
     h('div', { class: 'legend' }, h('span', null, h('i', { style: { border: `2px dashed ${darkTheme.yellow}` } }), 'borderline line'), h('span', null, h('i', { style: { border: `2px dashed ${darkTheme.red}` } }), 'significant line'), h('span', null, '\u25B2 app flag on weaker side')),
     box,
-    h('h4', { class: 'head', style: { fontSize: '11px', color: 'var(--cyan)', margin: '14px 0 4px' } }, 'Expression profile by procedure'),
+    h('h4', { class: 'head', style: { fontSize: '12px', color: 'var(--cyan)', margin: '14px 0 4px' } }, 'Expression profile by procedure'),
     eb ? eb.box : h('div', { class: 'note' }, 'Expression data not captured for this record. It appears for tests done after the SMILE-FA app update (Emotions tab).'),
     eb ? h('p', { class: 'caption' }, 'Dominant: ' + emo.map(r => `${r.id} ${r.dominant}`).join(' \u00b7 ') + '. ' + EMO_CAPTION) : null
   ];

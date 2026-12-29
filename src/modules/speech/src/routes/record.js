@@ -148,7 +148,7 @@ export async function render(root) {
     el('i', { id: 'recLvl' }),
     el('u', {}),
   )
-  clipEl = el('span', { class: 'clip-ind out', id: 'recClip' })
+  clipEl = el('span', { class: 'clip-ind watch', id: 'recClip' })
   const micStatus = el('span', { class: 'dim', id: 'micStatus' })
 
   const signalPanel = el(
@@ -308,7 +308,7 @@ export async function render(root) {
         el('span', {}, taskName(t, L())),
         el(
           'span',
-          { class: 'dim', style: 'font-size:11px' },
+          { class: 'dim', style: 'font-size:12px' },
           done ? '\u2713 captured' : active ? 'active' : 'pending',
         ),
       )
@@ -353,7 +353,7 @@ export async function render(root) {
         'div',
         {
           class: 'dim',
-          style: 'font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px',
+          style: 'font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px',
         },
         t.tag + ' \u00b7 ' + heading,
       ),
@@ -529,7 +529,7 @@ export async function render(root) {
           el('span', { class: 'n' }, k),
           el('span', { class: 'v ' + (ok ? 'ok' : 'watch') }, v + (ok ? '' : '')),
           remedy
-            ? el('span', { class: 'dim', style: 'flex:0 0 auto;font-size:11px' }, remedy)
+            ? el('span', { class: 'dim', style: 'flex:0 0 auto;font-size:12px' }, remedy)
             : el('span', {}),
         ),
       )
@@ -626,7 +626,7 @@ export async function render(root) {
         { style: 'margin-bottom:8px' },
         el(
           'div',
-          { class: 'dim', style: 'font-size:10px;letter-spacing:.1em;text-transform:uppercase' },
+          { class: 'dim', style: 'font-size:12px;letter-spacing:.1em;text-transform:uppercase' },
           id === 'read' ? 'Reading' : 'Free speech',
         ),
       )
