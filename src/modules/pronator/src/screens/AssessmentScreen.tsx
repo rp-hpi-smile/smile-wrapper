@@ -339,83 +339,115 @@ export function AssessmentScreen({ dispatch, speechSystem }: AssessmentScreenPro
     );
   }
 
+  const inStage = Boolean(session);
+
+  const timer = (
+    <div
+      className={`assessment-screen__timer-container${inStage ? ' smile-camera-stage__timer' : ''}`}
+    >
+      <div
+        className="assessment-screen__timer"
+        role="timer"
+        aria-live="polite"
+        aria-atomic="true"
+        aria-label={`${timeRemaining} seconds remaining`}
+      >
+        <span className="assessment-screen__timer-value">{timeRemaining}</span>
+        <span className="assessment-screen__timer-label">seconds remaining</span>
+      </div>
+    </div>
+  );
+
+  const status = (
+    <div className={`assessment-screen__status${inStage ? ' smile-camera-stage__status' : ''}`}>
+      {phase === 'starting' && (
+        <p className="assessment-screen__status-text">Preparing assessment…</p>
+      )}
+      {phase === 'running' && (
+        <p className="assessment-screen__status-text">Assessment in progress — subject: keep your eyes closed</p>
+      )}
+    </div>
+  );
+
+  const captionBlock = caption && (
+    <div
+      className={`assessment-screen__caption${inStage ? ' smile-camera-stage__instruction' : ''}`}
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <p className="assessment-screen__caption-text">{caption}</p>
+    </div>
+  );
+
+  // Live camera preview with pose markers so the operator can confirm the
+  // subject stays in frame during the 30-second capture.
+  const preview = (
+    <>
+      <video
+        ref={videoRef}
+        className="assessment-screen__preview-video"
+        autoPlay
+        playsInline
+        muted
+        onLoadedMetadata={handleVideoLoaded}
+        data-testid="assessment-camera-preview"
+        aria-label="Live camera preview with pose markers"
+      />
+      <CameraOverlay
+        width={displaySize.width}
+        height={displaySize.height}
+        videoWidth={videoDimensions.width}
+        videoHeight={videoDimensions.height}
+        objectFit="contain"
+        mirrored
+        mode="tracking"
+        poseLandmarks={poseLandmarks}
+        handLandmarks={handLandmarks}
+      />
+    </>
+  );
+
+  const inFrame = (
+    <p
+      className="assessment-screen__inframe"
+      aria-live="polite"
+      style={{
+        margin: '4px 0 0',
+        fontSize: '0.8rem',
+        textAlign: 'center',
+        color: subjectInFrame ? '#00e676' : '#ffb300',
+      }}
+    >
+      {subjectInFrame ? 'Subject in frame ✓' : 'Subject not detected — check the camera'}
+    </p>
+  );
+
   return (
     <div className="assessment-screen" role="region" aria-label="Assessment in Progress">
       <PdHeader step={2} />
-      {/* Timer display */}
-      <div className="assessment-screen__timer-container">
-        <div
-          className="assessment-screen__timer"
-          role="timer"
-          aria-live="polite"
-          aria-atomic="true"
-          aria-label={`${timeRemaining} seconds remaining`}
-        >
-          <span className="assessment-screen__timer-value">{timeRemaining}</span>
-          <span className="assessment-screen__timer-label">seconds remaining</span>
-        </div>
-      </div>
-
-      {/* Live camera preview with pose markers so the operator can confirm the
-          subject stays in frame during the 30-second capture. */}
-      {session && (
-        <div className="assessment-screen__preview" ref={previewContainerRef}>
-          <video
-            ref={videoRef}
-            className="assessment-screen__preview-video"
-            autoPlay
-            playsInline
-            muted
-            onLoadedMetadata={handleVideoLoaded}
-            data-testid="assessment-camera-preview"
-            aria-label="Live camera preview with pose markers"
-          />
-          <CameraOverlay
-            width={displaySize.width}
-            height={displaySize.height}
-            videoWidth={videoDimensions.width}
-            videoHeight={videoDimensions.height}
-            objectFit="contain"
-            mirrored
-            mode="tracking"
-            poseLandmarks={poseLandmarks}
-            handLandmarks={handLandmarks}
-          />
-          <p
-            className="assessment-screen__inframe"
-            aria-live="polite"
-            style={{
-              margin: '4px 0 0',
-              fontSize: '0.8rem',
-              textAlign: 'center',
-              color: subjectInFrame ? '#00e676' : '#ffb300',
-            }}
+      {/* With a live session the timer, status line and caption sit in the
+          shared .smile-camera-stage slots over the preview; without one they
+          stack as plain blocks. Content and ARIA roles are the same. */}
+      {session ? (
+        <>
+          <div
+            className="assessment-screen__preview smile-camera-stage"
+            ref={previewContainerRef}
           >
-            {subjectInFrame ? 'Subject in frame ✓' : 'Subject not detected — check the camera'}
-          </p>
-        </div>
-      )}
-
-      {/* Status text */}
-      <div className="assessment-screen__status">
-        {phase === 'starting' && (
-          <p className="assessment-screen__status-text">Preparing assessment…</p>
-        )}
-        {phase === 'running' && (
-          <p className="assessment-screen__status-text">Assessment in progress — subject: keep your eyes closed</p>
-        )}
-      </div>
-
-      {/* Caption display */}
-      {caption && (
-        <div
-          className="assessment-screen__caption"
-          role="status"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <p className="assessment-screen__caption-text">{caption}</p>
-        </div>
+            {preview}
+            {timer}
+            {status}
+            {captionBlock}
+          </div>
+          {inFrame}
+        </>
+      ) : (
+        <>
+          {timer}
+          {status}
+          {captionBlock}
+        </>
       )}
 
       {/* Stop button — visible and accessible via touch + keyboard */}
