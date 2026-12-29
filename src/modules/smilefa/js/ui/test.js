@@ -15,6 +15,12 @@ import { frameQuality } from '../engine/quality.js';
 import { buildHeadFrame } from '../engine/headframe.js';
 import { computeFramePrimitives } from '../engine/frameMetrics.js';
 import { sampleLuminance } from '../vision/luminance.js';
+import { firstFailingCheck, PAUSE_REASONS } from './hints.js';
+
+/** 3-2-1 before the protocol resumes after a pause (UI flow, not a threshold). */
+const RESUME_COUNTDOWN_MS = 3000;
+/** Pauses shorter than this resume at once, without the overlay or 3-2-1. */
+const PAUSE_OVERLAY_AFTER_MS = 600;
 // Bundled by Vite so the URLs resolve in the Vue wrapper (a relative 'assets/...' path would not).
 import restSvg from '../../assets/pictograms/rest.svg';
 import browSvg from '../../assets/pictograms/brow.svg';
@@ -45,6 +51,12 @@ export class TestController {
     this._fpsEma = 0;
     this._lastT = -1;
     this.runner = null;
+    this._pauseTimer = 0;
+    this._pauseReason = null;
+    // Diagnostics only (never exported): per-phase wall time and paused time by
+    // check, so a long phase can be explained. See window.__smileFaPhaseTiming.
+    this._timing = [];
+    this._pauseSeg = null;
   }
 
   start() {
@@ -57,11 +69,14 @@ export class TestController {
       skipOptional: !this.d.assisted, // self-screen skips optional P7/P8
       speak,
       t: i18n.t,
-      onPhase: (phase, idx, total) => this._renderPhaseList(phase, idx, total),
+      onPhase: (phase, idx, total) => { this._timePhase(phase); this._renderPhaseList(phase, idx, total); },
       onTick: (remainMs, phase) => this._renderCountdown(remainMs, phase),
       onInstruction: (text) => { const el = document.getElementById('instruction'); if (el) el.textContent = text; this._setPictogram(); },
       onPauseState: (paused, reason) => this._renderPause(paused, reason),
-      onComplete: (buffers) => { camera.stop(); this.d.onComplete(buffers); },
+      onResumeCountdown: (n) => this._renderResumeCountdown(n),
+      resumeCountdownMs: RESUME_COUNTDOWN_MS,
+      resumeCountdownAfterMs: PAUSE_OVERLAY_AFTER_MS,
+      onComplete: (buffers) => { this._timePhase(null); camera.stop(); this.d.onComplete(buffers); },
     });
 
     this._buildPhaseList();
@@ -121,6 +136,8 @@ export class TestController {
     if (this.runner) {
       this.runner.onFrame(now, {
         valid: q.valid && has,
+        // Which check is failing, for the pause overlay (UI only).
+        pauseReason: has ? firstFailingCheck(q.hardFails) || 'quality' : 'face',
         prim,
         blendshapes,
         bsIndex,
@@ -158,9 +175,85 @@ export class TestController {
     if (ring) ring.textContent = String(Math.ceil(remainMs / 1000));
   }
 
+  /**
+   * Large overlay on the camera stage naming the check that paused the test
+   * and what to do. Shown only if the pause lasts PAUSE_OVERLAY_AFTER_MS, so
+   * one-frame blips do not flash it. The instruction bar is left as it is.
+   */
   _renderPause(paused, reason) {
-    const el = document.getElementById('instruction');
-    if (el && paused) el.textContent = '⏸ ' + this.d.i18n.t('gate.lighting');
+    this._timePause(paused ? reason : null);
+    const box = document.getElementById('pause-overlay');
+    if (!box) return;
+    if (!paused) {
+      clearTimeout(this._pauseTimer);
+      this._pauseTimer = 0;
+      this._pauseReason = null;
+      box.hidden = true;
+      box.dataset.mode = '';
+      return;
+    }
+    this._pauseReason = reason;
+    const info = PAUSE_REASONS[reason] || { title: 'Paused', action: 'Look straight at the screen' };
+    const title = box.querySelector('.fa-pause__title');
+    const action = box.querySelector('.fa-pause__action');
+    if (title) title.textContent = info.title;
+    if (action) action.textContent = info.action;
+    box.dataset.reason = reason;
+    box.dataset.mode = 'paused';
+    if (box.hidden && !this._pauseTimer) {
+      this._pauseTimer = setTimeout(() => {
+        this._pauseTimer = 0;
+        if (this._pauseReason) box.hidden = false;
+      }, PAUSE_OVERLAY_AFTER_MS);
+    }
+  }
+
+  /** Close the current pause segment and open one for `reason` (null = running). */
+  _timePause(reason) {
+    const now = performance.now();
+    const cur = this._timing[this._timing.length - 1];
+    if (this._pauseSeg && cur) {
+      const k = this._pauseSeg.reason;
+      cur.pausedMs[k] = Math.round((cur.pausedMs[k] || 0) + now - this._pauseSeg.t0);
+    }
+    this._pauseSeg = reason ? { reason, t0: now } : null;
+  }
+
+  /** Start timing `phase` (null = protocol finished); log the table at the end. */
+  _timePhase(phase) {
+    const now = performance.now();
+    const reason = this._pauseSeg && this._pauseSeg.reason;
+    if (reason) this._timePause(null);
+    const prev = this._timing[this._timing.length - 1];
+    if (prev && prev.wallMs == null) {
+      prev.wallMs = Math.round(now - prev.t0);
+      prev.repeated = !!(this.runner && this.runner.repeatUsed[prev.phase]);
+    }
+    if (phase) {
+      this._timing.push({ phase: phase.id, t0: now, wallMs: null, pausedMs: {}, repeated: false });
+      if (reason) this._timePause(reason);
+    } else {
+      window.__smileFaPhaseTiming = this._timing;
+      console.info('[smilefa] phase timing (wall ms, paused ms by check, repeated):', this._timing);
+    }
+  }
+
+  /** The check passes again: show 3-2-1 until the protocol resumes. */
+  _renderResumeCountdown(secondsLeft) {
+    if (this._pauseSeg && this._pauseSeg.reason !== 'countdown') this._timePause('countdown');
+    const box = document.getElementById('pause-overlay');
+    if (!box) return;
+    const count = box.querySelector('.fa-pause__count');
+    const text = String(secondsLeft);
+    if (box.dataset.mode !== 'countdown') {
+      box.dataset.mode = 'countdown';
+      const title = box.querySelector('.fa-pause__title');
+      const action = box.querySelector('.fa-pause__action');
+      if (title) title.textContent = 'Hold still';
+      if (action) action.textContent = 'Resuming in';
+    }
+    if (count && count.textContent !== text) count.textContent = text;
+    box.hidden = false;
   }
 
   _renderQuality(q) {

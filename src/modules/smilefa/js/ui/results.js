@@ -27,11 +27,13 @@ const PHASE_GROUPS = {
 /**
  * Render the public result screen.
  * @param {object} result analyzeSession output
+ * @param {{ bands?: { border:number, sig:number } }} [opts]
+ *   thresholds.json composite_index_bands, used only to draw the healthy range
  */
 /** Short state word shown next to the indicator dot. */
 const STATE_WORD = { green: 'Within range', amber: 'Borderline', red: 'Significant', unable: 'Unable to assess' };
 
-export function renderPublicResult(result) {
+export function renderPublicResult(result, opts = {}) {
   const c = result.composites;
   const indicator = document.getElementById('indicator');
   const label = document.getElementById('indicator-label');
@@ -57,7 +59,7 @@ export function renderPublicResult(result) {
     }
   }
 
-  renderScoreRing(c.C03_SMILE_FAI ?? 0, stateKey);
+  renderScoreRing(c.C03_SMILE_FAI ?? 0, stateKey, opts.bands);
   renderKeyMetrics(result);
   renderInterpretation(result);
   renderFaceDiagram(c.C06_affected_side, c.C05_pattern);
@@ -70,8 +72,12 @@ const STATE_COLOR = { green: smileColor('green'), amber: smileColor('amber'), re
  * Animate the SMILE-FAI score ring (0–100, higher = more asymmetry).
  * @param {number} score
  * @param {string} stateKey
+ * @param {{ border:number, sig:number }} [bands] band edges (0-100) from
+ *   thresholds.json; 0..border is drawn as the healthy range, with marks at
+ *   border and sig. Read only, never changed here.
  */
-export function renderScoreRing(score, stateKey) {
+export function renderScoreRing(score, stateKey, bands) {
+  renderScoreBands(bands);
   const fill = document.getElementById('score-ring-fill');
   const value = document.getElementById('score-value');
   const s = Math.max(0, Math.min(100, Math.round(score)));
@@ -82,6 +88,36 @@ export function renderScoreRing(score, stateKey) {
     fill.style.strokeDasharray = String(circ);
     fill.style.strokeDashoffset = String(circ * (1 - s / 100));
     fill.style.stroke = STATE_COLOR[stateKey] || smileColor('cyan');
+  }
+}
+
+/** Healthy-range arc (0..border) and marks at the band edges on the ring. */
+function renderScoreBands(bands) {
+  const arc = document.getElementById('score-ring-healthy');
+  const marks = document.getElementById('score-ring-marks');
+  const legend = document.getElementById('score-healthy-range');
+  const ok = bands && Number.isFinite(bands.border) && Number.isFinite(bands.sig);
+  if (arc) arc.style.display = ok ? '' : 'none';
+  if (marks) marks.replaceChildren();
+  if (legend) legend.textContent = ok ? `Healthy range 0–${bands.border}` : '';
+  if (!ok) return;
+  const R = 58; // thin outer arc, outside the score track (r = 52)
+  const circ = 2 * Math.PI * R;
+  if (arc) {
+    arc.style.strokeDasharray = `${(circ * bands.border) / 100} ${circ}`;
+    arc.style.strokeDashoffset = '0';
+  }
+  if (marks) {
+    for (const v of [bands.border, bands.sig]) {
+      const a = (v / 100) * 2 * Math.PI; // the SVG is rotated -90deg, so 0 is at the top
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', String(60 + 46 * Math.cos(a)));
+      line.setAttribute('y1', String(60 + 46 * Math.sin(a)));
+      line.setAttribute('x2', String(60 + 60 * Math.cos(a)));
+      line.setAttribute('y2', String(60 + 60 * Math.sin(a)));
+      line.setAttribute('class', 'score-ring__mark');
+      marks.appendChild(line);
+    }
   }
 }
 

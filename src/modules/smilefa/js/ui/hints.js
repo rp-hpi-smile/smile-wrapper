@@ -38,10 +38,10 @@ export const SETUP_ACTIONS = {
 
 /** Test-screen pause overlay: what caused the pause and what to do. */
 export const PAUSE_REASONS = {
-  face: { title: 'Face not found', action: 'Look at the dot' },
+  face: { title: 'Face not found', action: 'Look straight at the screen' },
   faces: { title: 'More than one face', action: 'Only one face in view, please' },
   distance: { title: 'Too far away', action: 'Move closer' },
-  pose: { title: 'Face turned away', action: 'Look at the dot' },
+  pose: { title: 'Face turned away', action: 'Look straight at the screen' },
   lighting: { title: 'Not enough light', action: 'More light on the face, please' },
   lighting_balance: {
     title: 'Uneven lighting',

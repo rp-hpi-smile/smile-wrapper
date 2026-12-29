@@ -409,6 +409,14 @@
               <img id="pictogram" class="pictogram" alt="" />
               <p id="instruction" class="instruction" aria-live="assertive"></p>
             </div>
+
+            <!-- Test paused: which check caused it and what to do, then 3-2-1
+                 before resuming (ui/test.js). -->
+            <div id="pause-overlay" class="fa-pause" role="alert" hidden>
+              <p class="fa-pause__title"></p>
+              <p class="fa-pause__action"></p>
+              <p class="fa-pause__count" aria-hidden="true"></p>
+            </div>
           </div>
         </div>
 
@@ -460,13 +468,29 @@
             <div class="score-ring" aria-label="Asymmetry score">
               <svg viewBox="0 0 120 120" width="150" height="150">
                 <circle class="score-ring__track" cx="60" cy="60" r="52" />
+                <!-- Healthy range (0 to the thresholds.json border) and band marks. -->
+                <circle
+                  id="score-ring-healthy"
+                  class="score-ring__healthy"
+                  cx="60"
+                  cy="60"
+                  r="58"
+                />
+                <g id="score-ring-marks"></g>
                 <circle id="score-ring-fill" class="score-ring__fill" cx="60" cy="60" r="52" />
               </svg>
               <div class="score-ring__label">
-                <span id="score-value" class="score-ring__value">0</span>
+                <span class="score-ring__score"
+                  ><span id="score-value" class="score-ring__value">0</span
+                  ><span class="score-ring__scale">/ 100</span></span
+                >
                 <span class="score-ring__unit">SMILE-FAI</span>
               </div>
             </div>
+            <p class="score-ring__note">
+              Lower is more symmetrical
+              <span id="score-healthy-range" class="score-ring__range"></span>
+            </p>
             <p id="public-message" class="public-message"></p>
             <p id="affected-side" class="affected-side"></p>
           </div>
@@ -1379,6 +1403,105 @@ onUnmounted(() => offScreenChange?.())
 }
 #s2-setup .fa-opmenu__panel .select {
   width: 100%;
+}
+
+/* S3: test paused - large overlay on the camera stage naming the check and
+   the action, then 3-2-1 before the protocol resumes (ui/test.js). */
+#s3-test .fa-pause {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--smile-sp-12);
+  padding: var(--smile-sp-24);
+  background: rgb(var(--smile-bg-rgb) / 0.8);
+  backdrop-filter: blur(4px);
+  text-align: center;
+}
+#s3-test .fa-pause[hidden] {
+  display: none;
+}
+#s3-test .fa-pause p {
+  margin: 0;
+}
+#s3-test .fa-pause__title {
+  font-family: var(--smile-display);
+  font-size: clamp(28px, 5.5cqh, 48px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--smile-amber);
+  text-shadow: 0 0 18px rgb(var(--smile-amber-rgb) / 0.45);
+}
+#s3-test .fa-pause__action {
+  max-width: 22em;
+  font-size: clamp(22px, 3.8cqh, 34px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--smile-text);
+}
+#s3-test .fa-pause__count {
+  display: none;
+  font-family: var(--smile-display);
+  font-size: clamp(72px, 16cqh, 140px);
+  line-height: 1;
+  color: var(--smile-cyan);
+  text-shadow: 0 0 24px rgb(var(--smile-cyan-rgb) / 0.6);
+}
+#s3-test .fa-pause[data-mode='countdown'] .fa-pause__count {
+  display: block;
+}
+#s3-test .fa-pause[data-mode='countdown'] .fa-pause__title {
+  color: var(--smile-cyan);
+  text-shadow: 0 0 18px rgb(var(--smile-cyan-rgb) / 0.45);
+}
+
+/* S4: SMILE-FAI with its scale, the healthy range on the ring and one line
+   explaining the score. */
+/* Box = the 150 px SVG, so the label is centred on the ring and no empty
+   band sits under it. */
+#s4-public .score-ring {
+  width: 150px;
+  height: 150px;
+}
+#s4-public .score-ring__healthy {
+  fill: none;
+  stroke: var(--smile-green);
+  stroke-width: 3;
+  opacity: 0.9;
+}
+#s4-public .score-ring__mark {
+  stroke: var(--smile-text);
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+#s4-public .score-ring__score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+#s4-public .score-ring__scale {
+  font-family: var(--smile-display);
+  font-size: 14px;
+  color: var(--smile-muted);
+}
+/* One line, tucked under the ring (the card is already tight on short
+   screens), so it adds as little height as possible. */
+#s4-public .score-ring__note {
+  margin: calc(-1 * var(--s5, 24px) + 2px) 0 0;
+  color: var(--smile-muted);
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+}
+#s4-public .score-ring__range {
+  color: var(--smile-green);
+}
+#s4-public .score-ring__range:not(:empty)::before {
+  content: ' · ';
+  color: var(--smile-muted);
 }
 
 /* S1: what the skipped Start screen set, with a way back to it. */
