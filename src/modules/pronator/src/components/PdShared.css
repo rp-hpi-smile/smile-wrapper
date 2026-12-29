@@ -1,0 +1,42 @@
+/*
+ * Layout for the Start / Setup screen cards and buttons. Their look (surface,
+ * line, cut corner, button fills, disabled style) comes from the shared SMILE
+ * components (.smile-card, .smile-btn) in the wrapper's smile-components.css.
+ */
+.pd-card {
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+}
+.pd-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-12);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--smile-text);
+  text-shadow: none;
+}
+.pd-card__title > span:first-child {
+  color: var(--smile-orange);
+  text-shadow: 0 0 8px rgb(var(--smile-orange-rgb) / 0.5);
+}
+.pd-card__title-aside {
+  margin-left: auto;
+}
+
+.pd-btn {
+  min-height: 56px;
+  padding: 0 28px;
+  white-space: nowrap;
+}
+.pd-btn--ghost {
+  min-height: 48px;
+  padding: 0 18px;
+}

@@ -35,7 +35,8 @@ html body {
 #app:has(.login-layout),
 #app:has(.landing-layout),
 #app:has(.intake-layout),
-#app:has(.layout) {
+#app:has(.layout),
+#app:has(.summary-root) {
   max-width: 100%;
   width: 100%;
   margin: 0;
@@ -73,7 +74,8 @@ a,
   body:has(.login-layout),
   body:has(.landing-layout),
   body:has(.intake-layout),
-  body:has(.layout) {
+  body:has(.layout),
+  body:has(.summary-root) {
     display: block;
     place-items: unset;
   }

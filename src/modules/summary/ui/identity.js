@@ -18,7 +18,7 @@ export function renderIdentity(c, C) {
   const conflicts = c.demographics.conflicts.length ? h('span', { class: 'badge', title: c.demographics.conflicts.join('; ') }, '\u25B2 conflict') : null;
   const warns = c.warnings.map(w => h('span', { class: 'badge', title: (WARN_TXT[w] || (() => w))(c.spanMinutes) }, '\u25B2 ' + (w === 'SPAN_LONG' ? 'long span' : 'check identity')));
   const langs = [...new Set([c.selected.FA.data.language, c.selected.SP.data.languageName || c.selected.SP.data.language].filter(Boolean))].join(', ');
-  return h('section', { class: 'card identity', 'aria-label': 'Patient identification' },
+  return h('section', { class: 'card smile-card identity', 'aria-label': 'Patient identification' },
     h('div', null,
       h('div', { class: 'name' }, c.displayName),
       h('div', { class: 'cid' }, c.combinedId, ...warns)),

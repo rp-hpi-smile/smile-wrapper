@@ -74,7 +74,7 @@
 /* ─── Safety Checklist ───────────────────────────────────────────── */
 
 .safety-screen__checklist {
-  border: var(--border-width) solid rgba(0, 229, 255, 0.15);
+  border: var(--border-width) solid rgb(var(--smile-cyan-rgb) / 0.15);
   border-radius: var(--border-radius-md);
   padding: var(--spacing-md);
   background-color: var(--color-bg-surface);

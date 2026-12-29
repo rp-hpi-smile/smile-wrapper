@@ -1,4 +1,4 @@
-import './PdHeader.css'
+import './PdShared.css'
 
 const STEPS = ['Details', 'Setup', 'Test', 'Result'] as const
 
@@ -10,26 +10,28 @@ interface PdHeaderProps {
 }
 
 /**
- * Compact SMILE header used by the combined Start and Setup screens: brand,
- * module name and a 4-step progress row — the same pattern as the Intake,
- * Face and Speech pages of the SMILE wrapper.
+ * Shared SMILE header (React version of .smile-header from the wrapper's
+ * src/styles/smile-components.css): SMILE mark, module name and the four
+ * step chips, identical to every other SMILE module.
  */
 export function PdHeader({ step, aside }: PdHeaderProps) {
   return (
-    <header className="pd-head">
-      <div className="pd-head__brand">
-        <span className="pd-head__mark">SMILE</span>
-        <span className="pd-head__sub">Pronator Drift</span>
+    <header className="smile-header">
+      <div className="smile-header__brand">
+        <span className="smile-header__mark">SMILE</span>
+        <span className="smile-header__module">Pronator Drift</span>
       </div>
-      {aside}
-      <ol className="pd-head__steps" aria-label="Progress">
+      {aside && <div className="smile-header__aside">{aside}</div>}
+      <ol className="smile-header__steps" aria-label="Progress">
         {STEPS.map((label, i) => (
-          <li
-            key={label}
-            className={i < step ? 'is-done' : i === step ? 'is-on' : undefined}
-            aria-current={i === step ? 'step' : undefined}
-          >
-            <span>{String(i + 1).padStart(2, '0')}</span> {label}
+          <li key={label}>
+            <span
+              className={`smile-header__step${i < step ? ' is-done' : i === step ? ' is-active' : ''}`}
+              aria-current={i === step ? 'step' : undefined}
+            >
+              <span className="smile-header__step-num">{String(i + 1).padStart(2, '0')}</span>{' '}
+              {label}
+            </span>
           </li>
         ))}
       </ol>

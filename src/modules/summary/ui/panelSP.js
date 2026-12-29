@@ -63,23 +63,23 @@ export function renderSP(cs, C, ui) {
     requestAnimationFrame(() => drawSlur(cv, r, darkTheme));
     return h('div', { class: `slurcell${r.gated ? ' gated' : ''}` }, h('h4', null, r.label), cv,
       h('div', { class: `b stat ${bcls}` }, slurBadgeText(r, C.slur)),
-      h('div', { class: 'muted', style: { fontSize: '11px' } }, r.value === null ? '' : `${fx(r.value, 2)} ${r.unit}`));
+      h('div', { class: 'muted', style: { fontSize: '12px' } }, r.value === null ? '' : `${fx(r.value, 2)} ${r.unit}`));
   });
   requestAnimationFrame(() => { try { track(createSpeechRadar(canvas, rec, darkTheme, C)); } catch (e) { box.replaceWith(h('div', { class: 'warnbar' }, 'Chart unavailable: ' + e.message)); } });
   const rangeOf = p => { const r = C.spRef.ref[p.parameter]; return r ? `${r.lo}\u2013${r.hi} ${r.u}` : '\u2014'; };
   const pRow = p => [p.label || p.parameter, `${fx(p.value, 2)} ${p.unit}`, rangeOf(p), zbar(p.z), h('span', { class: `stat ${p.flag === 'out' ? 'flagged' : p.flag === 'watch' ? 'borderline' : 'within'}` }, p.flag), p.task, p.provisional ? '\u25E6' : ''];
   const body = [
-    h('div', { class: 'two', style: { gridTemplateColumns: ui.expanded ? '1fr 1.6fr' : '1fr 1.25fr' } }, h('div', null, h('h4', { class: 'head', style: { fontSize: '11px', color: 'var(--cyan)' } }, 'Domain profile'), box),
-      h('div', null, h('h4', { class: 'head', style: { fontSize: '11px', color: 'var(--cyan)' } }, 'Dysarthria markers'), h('div', { class: 'slurgrid' }, cells),
+    h('div', { class: 'two', style: { gridTemplateColumns: ui.expanded ? '1fr 1.6fr' : '1fr 1.25fr' } }, h('div', null, h('h4', { class: 'head', style: { fontSize: '12px', color: 'var(--cyan)' } }, 'Domain profile'), box),
+      h('div', null, h('h4', { class: 'head', style: { fontSize: '12px', color: 'var(--cyan)' } }, 'Dysarthria markers'), h('div', { class: 'slurgrid' }, cells),
         h('p', { class: 'caption' }, 'Green = control distribution, rose = impaired distribution, white needle = this patient. Likelihood ratios are shown per marker and never combined.'))),
-    h('h4', { class: 'head', style: { fontSize: '11px', color: 'var(--cyan)', margin: '10px 0 4px' } }, 'Key indicators outside reference'),
+    h('h4', { class: 'head', style: { fontSize: '12px', color: 'var(--cyan)', margin: '10px 0 4px' } }, 'Key indicators outside reference'),
     fl.length ? h('div', { class: 'tablewrap', style: { maxHeight: '220px' } }, table(['Parameter', 'Value', 'Typical range', 'z (\u00b14, \u00b12 marked)', 'Flag', 'Task', 'Prov.'], fl.map(pRow)))
       : h('p', { class: 'muted' }, d.paramsMissing ? 'Parameter rows not found for this session.' : 'All parameters within reference ranges'),
     h('div', { class: 'two', style: { marginTop: '10px' } },
       h('div', { class: 'xcript' }, h('h4', null, `Reading task \u00b7 word match ${wm.pct === null ? '\u2014' : wm.pct + '%'}`),
         h('div', { class: 'muted', style: { fontSize: '12px' } }, 'Target: ', d.script || '\u2014'),
         h('div', { style: { marginTop: '6px' } }, wm.ops.length ? alignedTranscript(wm) : d.transcripts.read || '\u2014'),
-        h('div', { class: 'muted', style: { fontSize: '11px', marginTop: '6px' } }, WM_LABEL)),
+        h('div', { class: 'muted', style: { fontSize: '12px', marginTop: '6px' } }, WM_LABEL)),
       h('div', { class: 'xcript' }, h('h4', null, 'Free speech'), h('div', null, d.transcripts.free || '\u2014'))),
     h('p', { class: 'caption' }, XCRIPT_CAPTION),
     h('details', null, h('summary', null, 'Key dysarthria markers explained'), h('p', { class: 'note' }, DYS_EXPLAINER))

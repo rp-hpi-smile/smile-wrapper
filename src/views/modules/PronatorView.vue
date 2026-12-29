@@ -1,6 +1,7 @@
 <template>
   <!-- Mount point for the pronator React app -->
-  <div ref="mount" id="pronator-app"></div>
+  <!-- .smile-module-pronator: root that the app's stylesheets are scoped to -->
+  <div ref="mount" id="pronator-app" class="smile-module-pronator"></div>
 </template>
 
 <script setup>
@@ -60,12 +61,12 @@ onBeforeUnmount(() => {
    * loaded, so without this the white host body shows while it loads.
    */
   min-height: var(--smile-safe-h, 100vh);
-  background-color: #050810;
+  background-color: var(--smile-bg);
 }
 
 /* Participant ID from Intake: read-only. */
 #pronator-app #participant-name[readonly] {
-  color: #00e5ff;
+  color: var(--smile-cyan);
   border-style: dashed;
   cursor: default;
 }

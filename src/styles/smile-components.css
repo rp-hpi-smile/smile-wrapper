@@ -1,0 +1,432 @@
+/* =========================================================================
+   SMILE shared components — identical class names and look in the wrapper
+   and every module. Built only from the tokens in smile-tokens.css.
+
+   Render helpers: src/components/smile/*.vue (wrapper views),
+   src/styles/smileComponents.js (plain-JS modules) and the Pronator React
+   components (PdHeader, SmileNotice). Loaded globally by src/main.js.
+   ========================================================================= */
+
+/* ---- Header: SMILE mark, module name, four step chips; 56 px ---------- */
+.smile-header {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--smile-sp-16);
+  height: 56px;
+  padding: 0 var(--smile-sp-24);
+  border-bottom: 1px solid var(--smile-line);
+  background: rgb(var(--smile-bg-rgb) / 0.92);
+  color: var(--smile-text);
+  font-family: var(--smile-body);
+  position: relative;
+}
+.smile-header::after {
+  content: '';
+  position: absolute;
+  left: var(--smile-sp-24);
+  bottom: -1px;
+  width: 120px;
+  height: 2px;
+  background: var(--smile-cyan);
+  box-shadow: 0 0 10px var(--smile-cyan);
+}
+.smile-header__brand {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--smile-sp-12);
+}
+.smile-header__mark {
+  font-family: var(--smile-display);
+  font-weight: 900;
+  font-size: var(--smile-fs-20);
+  letter-spacing: 0.18em;
+  color: var(--smile-cyan);
+  text-shadow: 0 0 14px rgb(var(--smile-cyan-rgb) / 0.35);
+}
+.smile-header__module {
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-12);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--smile-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Optional middle content (session details, a note); it shrinks first. */
+.smile-header__aside {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--smile-sp-12);
+  min-width: 0;
+}
+.smile-header__note {
+  font-size: var(--smile-fs-12);
+  color: var(--smile-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.smile-header__steps {
+  display: flex;
+  gap: var(--smile-sp-8);
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.smile-header__aside + .smile-header__steps {
+  margin-left: 0;
+}
+.smile-header__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--smile-sp-12);
+  border: 1px solid var(--smile-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--smile-muted);
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-12);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+button.smile-header__step {
+  margin: 0;
+  min-width: 0;
+  box-shadow: none;
+  clip-path: none;
+  cursor: pointer;
+}
+button.smile-header__step:hover {
+  color: var(--smile-text);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.45);
+}
+.smile-header__step-num {
+  color: var(--smile-cyan);
+}
+.smile-header__step.is-done {
+  color: var(--smile-text);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.55);
+}
+.smile-header__step.is-active {
+  color: var(--smile-bg);
+  background: var(--smile-cyan);
+  border-color: var(--smile-cyan);
+  box-shadow: 0 0 12px rgb(var(--smile-cyan-rgb) / 0.35);
+}
+.smile-header__step.is-active .smile-header__step-num {
+  color: var(--smile-bg);
+}
+.smile-header__step:focus-visible {
+  outline: 2px solid var(--smile-orange);
+  outline-offset: 2px;
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+.smile-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--smile-sp-8);
+  min-height: 48px;
+  padding: 0 var(--smile-sp-24);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-14);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+.smile-btn--primary {
+  color: var(--smile-bg);
+  background: var(--smile-orange);
+  box-shadow: var(--smile-glow-orange);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--smile-cut)) 0,
+    100% var(--smile-cut),
+    100% 100%,
+    var(--smile-cut) 100%,
+    0 calc(100% - var(--smile-cut))
+  );
+}
+.smile-btn--primary:hover:not(:disabled) {
+  box-shadow:
+    0 0 18px rgb(var(--smile-orange-rgb) / 0.8),
+    0 0 40px rgb(var(--smile-orange-rgb) / 0.35);
+}
+.smile-btn--secondary {
+  color: var(--smile-cyan);
+  background: transparent;
+  border-color: var(--smile-cyan);
+}
+.smile-btn--secondary:hover:not(:disabled) {
+  background: rgb(var(--smile-cyan-rgb) / 0.08);
+  box-shadow: 0 0 12px rgb(var(--smile-cyan-rgb) / 0.3);
+}
+.smile-btn--danger {
+  color: var(--smile-red);
+  background: transparent;
+  border-color: var(--smile-red);
+}
+.smile-btn--danger:hover:not(:disabled) {
+  background: rgb(var(--smile-red-rgb) / 0.1);
+}
+.smile-btn:focus-visible {
+  outline: 2px solid var(--smile-cyan);
+  outline-offset: 3px;
+}
+/* One disabled style for every variant: grey fill, grey text, no glow. */
+.smile-btn:disabled,
+.smile-btn[aria-disabled='true'],
+.smile-btn.is-disabled {
+  color: var(--smile-muted);
+  background: rgb(var(--smile-muted-rgb) / 0.16);
+  border-color: transparent;
+  box-shadow: none;
+  filter: none;
+  text-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ---- Card: surface, 1 px line, one cut corner, 16 px padding ------------- */
+.smile-card {
+  box-sizing: border-box;
+  position: relative;
+  padding: var(--smile-sp-16);
+  background: var(--smile-surface);
+  border: 1px solid var(--smile-line);
+  border-radius: var(--smile-radius);
+  color: var(--smile-text);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--smile-cut)) 0,
+    100% var(--smile-cut),
+    100% 100%,
+    0 100%
+  );
+}
+/* Cyan line along the cut corner. */
+.smile-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(100% - var(--smile-cut));
+  width: calc(var(--smile-cut) * 1.4142);
+  height: 1px;
+  background: var(--smile-cyan);
+  box-shadow: 0 0 6px var(--smile-cyan);
+  transform-origin: top left;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* ---- Status chips --------------------------------------------------------- */
+.smile-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-12);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.smile-chip--ok {
+  color: var(--smile-green);
+  background: rgb(var(--smile-green-rgb) / 0.08);
+}
+.smile-chip--caution {
+  color: var(--smile-amber);
+  background: rgb(var(--smile-amber-rgb) / 0.08);
+}
+.smile-chip--flag {
+  color: var(--smile-red);
+  background: rgb(var(--smile-red-rgb) / 0.1);
+}
+.smile-chip--info {
+  color: var(--smile-cyan);
+  background: rgb(var(--smile-cyan-rgb) / 0.08);
+}
+.smile-chip--na {
+  color: var(--smile-muted);
+  background: rgb(var(--smile-muted-rgb) / 0.08);
+}
+
+/* ---- Camera stage: corner brackets + timer / status / instruction slots -- */
+.smile-camera-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--smile-radius);
+  background: #000;
+  --smile-bracket: 28px;
+}
+.smile-camera-stage::before {
+  content: '';
+  position: absolute;
+  inset: var(--smile-sp-12);
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--smile-cyan), var(--smile-cyan)) top left / var(--smile-bracket) 2px,
+    linear-gradient(var(--smile-cyan), var(--smile-cyan)) top left / 2px var(--smile-bracket),
+    linear-gradient(var(--smile-cyan), var(--smile-cyan)) top right / var(--smile-bracket) 2px,
+    linear-gradient(var(--smile-cyan), var(--smile-cyan)) top right / 2px var(--smile-bracket),
+    linear-gradient(var(--smile-cyan), var(--smile-cyan)) bottom left / var(--smile-bracket) 2px,
+    linear-gradient(var(--smile-cyan), var(--smile-cyan)) bottom left / 2px var(--smile-bracket),
+    linear-gradient(var(--smile-cyan), var(--smile-cyan)) bottom right / var(--smile-bracket) 2px,
+    linear-gradient(var(--smile-cyan), var(--smile-cyan)) bottom right / 2px var(--smile-bracket);
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 4px rgb(var(--smile-cyan-rgb) / 0.6));
+}
+.smile-camera-stage__timer {
+  position: absolute;
+  top: var(--smile-sp-24);
+  right: var(--smile-sp-24);
+  z-index: 4;
+  padding: 4px var(--smile-sp-12);
+  border: 1px solid var(--smile-line);
+  border-radius: 999px;
+  background: rgb(var(--smile-bg-rgb) / 0.75);
+  color: var(--smile-cyan);
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-20);
+  font-variant-numeric: tabular-nums;
+}
+.smile-camera-stage__status {
+  position: absolute;
+  top: var(--smile-sp-24);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 4;
+  max-width: calc(100% - 200px);
+  padding: 4px var(--smile-sp-16);
+  border-radius: 999px;
+  background: rgb(var(--smile-bg-rgb) / 0.75);
+  color: var(--smile-text);
+  font-size: var(--smile-fs-16);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.smile-camera-stage__instruction {
+  position: absolute;
+  left: var(--smile-sp-12);
+  right: var(--smile-sp-12);
+  bottom: var(--smile-sp-12);
+  z-index: 4;
+  padding: var(--smile-sp-12) var(--smile-sp-16);
+  border-top: 1px solid var(--smile-line);
+  background: rgb(var(--smile-bg-rgb) / 0.82);
+  color: var(--smile-text);
+  font-size: var(--smile-fs-20);
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* ---- Notice: one slim amber line; "More" expands the full text ---------- */
+.smile-notice {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--smile-sp-12);
+  min-width: 0;
+  padding: 6px var(--smile-sp-12);
+  border: 1px solid rgb(var(--smile-amber-rgb) / 0.45);
+  border-radius: var(--smile-radius);
+  background: rgb(var(--smile-amber-rgb) / 0.05);
+  color: var(--smile-text);
+  font-family: var(--smile-body);
+  font-size: var(--smile-fs-14);
+  line-height: 1.45;
+}
+.smile-notice__body {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.smile-notice.is-open .smile-notice__body {
+  white-space: normal;
+}
+.smile-notice__body strong,
+.smile-notice__lead {
+  color: var(--smile-amber);
+  font-weight: 600;
+}
+.smile-notice__more {
+  flex: none;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--smile-cyan);
+  font: inherit;
+  /* Module button rules must not restyle the shared link */
+  min-width: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+  text-transform: none;
+  letter-spacing: normal;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.smile-notice__more:focus-visible {
+  outline: 2px solid var(--smile-cyan);
+  outline-offset: 2px;
+}
+.smile-notice__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--smile-sp-12);
+}
+
+/* Call 995 stays red: the one emergency action. */
+.smile-call-995 {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--smile-sp-12);
+  border: 1px solid var(--smile-red);
+  border-radius: 999px;
+  background: rgb(var(--smile-red-rgb) / 0.18);
+  color: #fff;
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-12);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}

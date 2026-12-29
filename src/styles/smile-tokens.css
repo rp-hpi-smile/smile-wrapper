@@ -1,0 +1,136 @@
+/* =========================================================================
+   SMILE shared design tokens — the single source for colours, fonts, type
+   scale, spacing and radii used by the wrapper and every module.
+
+   Loaded once by the wrapper (src/main.js). Module token files map their own
+   variable names onto these (e.g. --accent: var(--smile-cyan)).
+
+   Colours with alpha: use the *-rgb triplets, e.g.
+     border-color: rgb(var(--smile-cyan-rgb) / 0.18);
+   Canvas code reads the same tokens through src/styles/smileTokens.js.
+   ========================================================================= */
+
+/* ---- Self-hosted fonts (SIL Open Font License), so they load offline ---- */
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../modules/summary/vendor/fonts/Orbitron-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../modules/summary/vendor/fonts/Orbitron-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../modules/summary/vendor/fonts/Orbitron-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../modules/summary/vendor/fonts/Orbitron-900.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('../modules/summary/vendor/fonts/Exo2-300.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../modules/summary/vendor/fonts/Exo2-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../modules/summary/vendor/fonts/Exo2-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../modules/summary/vendor/fonts/Exo2-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Exo 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../modules/summary/vendor/fonts/Exo2-700.woff2') format('woff2');
+}
+
+:root {
+  /* ---- Colours ---- */
+  --smile-bg: #050810;
+  --smile-surface: #0d1526;
+  --smile-surface-2: #111d35;
+  --smile-cyan: #00e5ff;
+  --smile-orange: #ff6b00;
+  --smile-green: #00e676;
+  --smile-amber: #ffcc00;
+  --smile-red: #ff3333;
+  --smile-text: #e8eaf0;
+  /* 6.9:1 on --smile-bg, 6.0:1 on --smile-surface-2 */
+  --smile-muted: #8a9ab8;
+
+  /* Same colours as space-separated RGB, for alpha: rgb(var(--smile-cyan-rgb) / 0.2) */
+  --smile-bg-rgb: 5 8 16;
+  --smile-surface-rgb: 13 21 38;
+  --smile-surface-2-rgb: 17 29 53;
+  --smile-text-rgb: 232 234 240;
+  --smile-muted-rgb: 138 154 184;
+  --smile-cyan-rgb: 0 229 255;
+  --smile-orange-rgb: 255 107 0;
+  --smile-green-rgb: 0 230 118;
+  --smile-amber-rgb: 255 204 0;
+  --smile-red-rgb: 255 51 51;
+
+  --smile-line: rgb(var(--smile-cyan-rgb) / 0.18);
+  --smile-grid: rgb(var(--smile-cyan-rgb) / 0.07);
+  --smile-glow-cyan:
+    0 0 12px rgb(var(--smile-cyan-rgb) / 0.5), 0 0 28px rgb(var(--smile-cyan-rgb) / 0.2);
+  --smile-glow-orange:
+    0 0 12px rgb(var(--smile-orange-rgb) / 0.6), 0 0 30px rgb(var(--smile-orange-rgb) / 0.25);
+
+  /* ---- Fonts ---- */
+  --smile-display: 'Orbitron', 'Exo 2', sans-serif;
+  --smile-body: 'Exo 2', system-ui, sans-serif;
+  --smile-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* ---- Type scale (px) ---- */
+  --smile-fs-12: 12px; /* operator labels (minimum) */
+  --smile-fs-14: 14px; /* body */
+  --smile-fs-16: 16px; /* participant-facing text */
+  --smile-fs-20: 20px; /* instructions */
+  --smile-fs-24: 24px;
+  --smile-fs-32: 32px;
+  --smile-fs-48: 48px;
+
+  /* ---- Spacing (px) ---- */
+  --smile-sp-4: 4px;
+  --smile-sp-8: 8px;
+  --smile-sp-12: 12px;
+  --smile-sp-16: 16px;
+  --smile-sp-24: 24px;
+  --smile-sp-32: 32px;
+
+  /* ---- Shape ---- */
+  --smile-radius: 8px;
+  --smile-cut: 10px;
+}

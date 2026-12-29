@@ -7,6 +7,7 @@ import type {
 } from '../types/index'
 import type { SpeechSystem } from '../audio/SpeechSystem'
 import { PdHeader } from '../components/PdHeader'
+import { SmileNotice } from '../components/SmileNotice'
 import './StartScreen.css'
 
 /**
@@ -117,7 +118,7 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
       <div className="pd-start__grid">
         {/* 01 Participant */}
         <section
-          className={`pd-card pd-start__details${nameValid && genderValid && ageValid ? ' is-complete' : ''}`}
+          className={`pd-card smile-card pd-start__details${nameValid && genderValid && ageValid ? ' is-complete' : ''}`}
         >
           <h1 className="pd-card__title">
             <span>01</span> Participant
@@ -211,7 +212,7 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
 
         {/* 02 Declaration + start */}
         <section
-          className={`pd-card pd-start__consent${declarationAccepted ? ' is-complete' : ''}`}
+          className={`pd-card smile-card pd-start__consent${declarationAccepted ? ' is-complete' : ''}`}
         >
           <h2 className="pd-card__title">
             <span>02</span> Declaration
@@ -243,10 +244,10 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
             </span>
           </label>
 
-          <p className="pd-start__note pd-start__note--warn">
+          <SmileNotice>
             This tool does not provide medical advice, diagnosis, or treatment recommendations. If
             you have concerns about your health, please consult a qualified healthcare provider.
-          </p>
+          </SmileNotice>
           <p className="pd-start__note pd-start__note--privacy">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />
@@ -261,7 +262,7 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
               {formValid ? 'Ready — camera setup is next' : `Still needed: ${missing.join(' · ')}`}
             </p>
             <button
-              className="pd-btn"
+              className="pd-btn smile-btn smile-btn--primary"
               type="submit"
               disabled={!formValid}
               aria-disabled={!formValid}

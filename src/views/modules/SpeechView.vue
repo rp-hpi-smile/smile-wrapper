@@ -1,48 +1,24 @@
 <template>
-  <div class="speech-shell">
-    <!-- Top navigation bar — mirrors speech/index.html structure -->
-    <header class="topbar">
-      <div class="topbar-in">
-        <a
-          class="brand"
-          href="#"
-          aria-label="SMILE Speech Signal Lab — home"
-          @click.prevent="go('session')"
-        >
-          <b>SMILE</b>
-          <span>
-            <i>Speech Signal Lab</i>
-            <small>Motor speech &amp; prosody measurement</small>
-          </span>
-        </a>
-        <nav class="routes" aria-label="Primary">
-          <a href="#" data-route="session" @click.prevent="go('session')">
-            <span class="step">1</span> Session
-          </a>
-          <a href="#" data-route="record" @click.prevent="go('record')">
-            <span class="step">2</span> Record
-          </a>
-          <a href="#" data-route="results" @click.prevent="go('results')">
-            <span class="step">3</span> Results
-          </a>
-          <a href="#" data-route="method" @click.prevent="go('method')">
-            <span class="step">4</span> Method
-          </a>
-        </nav>
-      </div>
-    </header>
+  <!-- .smile-module-speech: root that Speech's stylesheets are scoped to -->
+  <div class="speech-shell smile-module-speech">
+    <!-- Shared header. Chips: Session = Setup, Record = Test, Results = Result
+         (Details is not a Speech step; the Method page has no chip). -->
+    <SmileHeader
+      module="Speech"
+      :active="step"
+      :clickable="['setup', 'test', 'result']"
+      @step="onStep"
+    />
 
-    <!-- Emergency banner — always visible, in normal block flow below topbar -->
-    <div class="emergency" role="alert">
-      <div class="emergency-in">
-        <div>
-          <b>Not a stroke test and not a medical device.</b>
-          This reports acoustic measurements and how far they sit from reference ranges. No
-          threshold here is clinically validated. Sudden face droop, arm weakness or new speech
-          difficulty — do not record.
-        </div>
-        <div class="call">Call 995 now</div>
-      </div>
+    <!-- Disclaimer as the shared slim notice; Call 995 stays red. -->
+    <div class="speech-notice">
+      <SmileNotice>
+        <strong>Not a stroke test and not a medical device.</strong>
+        This reports acoustic measurements and how far they sit from reference ranges. No threshold
+        here is clinically validated. Sudden face droop, arm weakness or new speech difficulty — do
+        not record.
+        <template #actions><span class="smile-call-995">Call 995 now</span></template>
+      </SmileNotice>
     </div>
 
     <!-- Route render target -->
@@ -57,6 +33,9 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useCameraGuard } from '@/composables/useCameraGuard'
+import SmileHeader from '@/components/smile/SmileHeader.vue'
+import SmileNotice from '@/components/smile/SmileNotice.vue'
+import { useModuleStep } from '@/composables/useModuleStep'
 // Loaded as text and attached only while this view is mounted. A plain import
 // leaks Speech's global rules (notably `canvas { background }`, which made the
 // camera overlay canvases in later views opaque and hid the video).
@@ -88,6 +67,13 @@ const sessionStore = useSessionStore()
 
 async function go(name) {
   await navigate(name)
+}
+
+// Header chip lit from the module's phase messages; tapping a chip navigates.
+const step = useModuleStep('setup')
+const ROUTE_OF_STEP = { setup: 'session', test: 'record', result: 'results' }
+function onStep(key) {
+  go(ROUTE_OF_STEP[key])
 }
 
 onMounted(async () => {
@@ -135,46 +121,13 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
-/* Top bar: tighter, full width */
-.speech-shell .topbar {
+/* Shared header (SmileHeader) and the slim disclaimer notice. */
+.speech-shell .smile-header {
   flex: none;
-  position: relative;
 }
-.speech-shell .topbar-in {
-  max-width: none;
-  padding: 8px 22px;
-  gap: 14px;
-}
-.speech-shell .brand b {
-  font-size: 20px;
-}
-.speech-shell nav.routes a {
-  padding: 6px 12px;
-  font-size: 13px;
-}
-
-/* Emergency strip: same message, one compact band */
-.speech-shell .emergency {
+.speech-notice {
   flex: none;
-  position: relative;
-  z-index: 39;
-  background:
-    repeating-linear-gradient(-45deg, rgba(255, 51, 51, 0.05) 0 10px, transparent 10px 20px),
-    rgba(58, 0, 0, 0.85);
-}
-.speech-shell .emergency-in {
-  max-width: none;
-  align-items: center;
-  padding: 6px 22px;
-  font-size: 12.5px;
-  line-height: 1.4;
-}
-.speech-shell .emergency-in .call {
-  padding: 5px 12px;
-  border: 1px solid var(--red);
-  border-radius: 999px;
-  background: rgba(255, 51, 51, 0.18);
-  font-size: 12px;
+  padding: 8px 22px 0;
 }
 
 /* Routed area */
@@ -228,7 +181,7 @@ onUnmounted(() => {
   letter-spacing: 0.08em;
   white-space: nowrap;
   color: #fff;
-  text-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+  text-shadow: 0 0 14px rgb(var(--smile-cyan-rgb) / 0.35);
 }
 .speech-shell .page:has(> .session-grid) > .page-head p,
 .speech-shell .page:has(> .record-split) > .page-head p {
@@ -243,36 +196,7 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-/* ---- Shared: card style matching Intake / Face (cut corner, numbered title) ---- */
-.speech-shell .page:has(> .session-grid) .panel,
-.speech-shell .page:has(> .record-split) .panel {
-  min-width: 0;
-  min-height: 0;
-  padding: 14px 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: linear-gradient(180deg, rgba(0, 229, 255, 0.05), transparent 40%), var(--panel);
-  box-shadow: none;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-}
-.speech-shell .page:has(> .session-grid) .panel::before,
-.speech-shell .page:has(> .record-split) .panel::before {
-  top: 0;
-  left: calc(100% - 16px);
-  width: 22.6px;
-  height: 1px;
-  border: 0;
-  border-radius: 0;
-  opacity: 1;
-  background: var(--cyan);
-  box-shadow: 0 0 6px var(--cyan);
-  transform-origin: top left;
-  transform: rotate(45deg);
-}
-.speech-shell .page:has(> .session-grid) .panel::after,
-.speech-shell .page:has(> .record-split) .panel::after {
-  display: none;
-}
+/* ---- Shared: cards are .smile-card (numbered titles below) ---- */
 .speech-shell .page:has(> .session-grid) .ptitle,
 .speech-shell .page:has(> .record-split) .ptitle {
   justify-content: flex-start;
@@ -287,7 +211,7 @@ onUnmounted(() => {
   counter-increment: card;
   content: counter(card, decimal-leading-zero);
   color: var(--orange);
-  text-shadow: 0 0 8px rgba(255, 107, 0, 0.5);
+  text-shadow: 0 0 8px rgb(var(--smile-orange-rgb) / 0.5);
 }
 .speech-shell .page:has(> .session-grid) .ptitle .meta,
 .speech-shell .page:has(> .record-split) .ptitle .meta {
@@ -305,21 +229,6 @@ onUnmounted(() => {
   line-height: 1.4;
 }
 
-/* Primary buttons get the Intake/Face cut corners */
-.speech-shell .page:has(> .session-grid) button.go,
-.speech-shell .page:has(> .record-split) button.go,
-.speech-shell .page:has(> .record-split) button.stop {
-  min-height: 46px;
-  border-radius: 4px;
-  clip-path: polygon(
-    0 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% 100%,
-    10px 100%,
-    0 calc(100% - 10px)
-  );
-}
 .speech-shell .page:has(> .session-grid) button,
 .speech-shell .page:has(> .record-split) button {
   min-height: 44px;
@@ -382,7 +291,7 @@ onUnmounted(() => {
 .speech-shell [data-host-locked] {
   opacity: 1;
   color: var(--cyan);
-  background: rgba(0, 229, 255, 0.04);
+  background: rgb(var(--smile-cyan-rgb) / 0.04);
   border-style: dashed;
   cursor: default;
 }
@@ -418,7 +327,7 @@ onUnmounted(() => {
 .speech-shell .session-grid select {
   min-height: 44px;
   font-size: 15px;
-  border-bottom: 2px solid rgba(0, 229, 255, 0.35);
+  border-bottom: 2px solid rgb(var(--smile-cyan-rgb) / 0.35);
 }
 
 /* Language consequences: 2-column tiles instead of a tall list */
@@ -485,8 +394,8 @@ onUnmounted(() => {
 .speech-shell #enableMic:disabled {
   opacity: 1;
   color: var(--green);
-  background: rgba(0, 230, 118, 0.08);
-  border-color: rgba(0, 230, 118, 0.5);
+  background: rgb(var(--smile-green-rgb) / 0.08);
+  border-color: rgb(var(--smile-green-rgb) / 0.5);
   box-shadow: none;
 }
 .speech-shell .session-grid .level-check {
@@ -613,10 +522,10 @@ onUnmounted(() => {
   cursor: pointer;
 }
 .speech-shell .record-split .step-chip[data-state='active'] {
-  background: rgba(0, 229, 255, 0.1);
+  background: rgb(var(--smile-cyan-rgb) / 0.1);
 }
 .speech-shell .record-split .step-chip[data-state='done'] {
-  background: rgba(0, 230, 118, 0.06);
+  background: rgb(var(--smile-green-rgb) / 0.06);
 }
 .speech-shell .record-split .script-big {
   flex: 1 0 auto;
@@ -628,7 +537,7 @@ onUnmounted(() => {
   border: 1px solid var(--line);
   border-left: 3px solid var(--cyan);
   border-radius: 8px;
-  background: rgba(0, 229, 255, 0.04);
+  background: rgb(var(--smile-cyan-rgb) / 0.04);
 }
 .speech-shell .record-split .script-big .line {
   font-size: clamp(20px, 3vh, 32px);
@@ -740,13 +649,6 @@ onUnmounted(() => {
 
 /* ---- Short landscape screens (iPad mini / Safari toolbar) ---- */
 @media (max-height: 760px) {
-  .speech-shell .topbar-in {
-    padding: 6px 20px;
-  }
-  .speech-shell .emergency-in {
-    padding: 5px 20px;
-    font-size: 12px;
-  }
   .speech-shell main#speech-main {
     padding: 10px 20px 12px;
   }

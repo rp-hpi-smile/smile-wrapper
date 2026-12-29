@@ -2,15 +2,21 @@
   <div v-if="!participant_id" class="summary-missing">
     No participant is registered. Register a participant before a report can be shown.
   </div>
-  <template v-else>
-    <div v-if="language" class="summary-session" data-testid="summary-session">
-      <span class="summary-session__label">Participant ID</span>
-      <span class="summary-session__code">{{ participant_id }}</span>
-      <span class="summary-session__label">Language</span>
-      <span>{{ languageLabel(language) }}</span>
-    </div>
+  <!-- .smile-module-summary: root that the report's stylesheet is scoped to -->
+  <div v-else class="smile-module-summary summary-root">
+    <!-- Shared header (no step chips on the report); session details on the right. -->
+    <SmileHeader module="Report" :steps="false">
+      <div class="summary-session" data-testid="summary-session">
+        <span class="summary-session__label">Participant ID</span>
+        <span class="summary-session__code">{{ participant_id }}</span>
+        <template v-if="language">
+          <span class="summary-session__label">Language</span>
+          <span>{{ languageLabel(language) }}</span>
+        </template>
+      </div>
+    </SmileHeader>
     <div ref="mount" id="summary-app" class="summary-app"></div>
-  </template>
+  </div>
 </template>
 
 <script setup>
@@ -21,12 +27,13 @@ import { useRouter } from 'vue-router'
 // global rules don't leak into the rest of the app.
 // css/print.css is not attached: it styles upstream's print.html, and its unscoped
 // body rule (white background, near-black text) hides text on the dark dashboard.
+// Fonts come from the shared tokens (src/styles/smile-tokens.css).
 import appCss from '@/modules/summary/css/app.css?inline'
-import { fontFacesCss } from '@/modules/summary/app/fontFaces.js'
 import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useSessionStore } from '@/stores/session.js'
 import { startNewParticipant } from '@/utils/newParticipant.js'
 import { languageLabel } from '@/utils/session.js'
+import SmileHeader from '@/components/smile/SmileHeader.vue'
 
 const sessionStore = useSessionStore()
 const { participant_id, language } = storeToRefs(sessionStore)
@@ -37,7 +44,7 @@ const router = useRouter()
 const newParticipant = () => startNewParticipant(router, sessionStore)
 
 // Attach during setup so the styles are present for the first render.
-const detachStyles = attachViewStyles([appCss, fontFacesCss], 'summary')
+const detachStyles = attachViewStyles([appCss], 'summary')
 onUnmounted(detachStyles)
 
 const mount = ref(null)
@@ -69,27 +76,42 @@ onBeforeUnmount(() => {
   padding: 1rem;
 }
 
-/* Session set-up from Intake, read-only. */
+/* The report page fills the viewport (was the report's own body rule). */
+.summary-root {
+  min-width: 1024px;
+  min-height: var(--smile-vh, 100vh);
+}
+
+/* Status-bar inset in the Home Screen app (the report is outside the hub). */
+.summary-root > .smile-header {
+  height: calc(56px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+/* The report paints its own page background (it is outside the hub). */
+.summary-root {
+  background-color: var(--smile-bg);
+  background-image:
+    linear-gradient(var(--smile-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--smile-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Session set-up from Intake, read-only (in the header). */
 .summary-session {
   display: flex;
   align-items: baseline;
   gap: 0.5rem 1rem;
-  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1.5rem 0.5rem;
-  border-bottom: 1px solid rgba(0, 229, 255, 0.18);
-  background: #050810;
-  color: #e8eaf0;
-  font-family: 'Exo 2', sans-serif;
-  font-size: 0.9rem;
+  font-size: var(--smile-fs-14);
 }
 .summary-session__label {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 0.6rem;
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-12);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #7d8bab;
+  color: var(--smile-muted);
 }
 .summary-session__code {
   margin-right: 1rem;
-  color: #00e5ff;
+  color: var(--smile-cyan);
 }
 </style>

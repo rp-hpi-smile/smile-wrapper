@@ -78,18 +78,11 @@ main{max-width:var(--maxw);margin:0 auto;padding:22px 20px 60px}
 .page-head .kbd{font-family:var(--mono);font-size:11px;color:var(--ice)}
 
 /* ---------- panel chrome ---------- */
-.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-  padding:18px 18px;backdrop-filter:blur(3px);
-  box-shadow:0 0 22px rgba(0,229,255,.06), inset 0 0 0 1px rgba(0,229,255,.02)}
-/* orange top-accent line */
-.panel{border-top:2px solid var(--orange)}
-.panel::before,.panel::after{content:"";position:absolute;width:13px;height:13px;
-  border:1px solid var(--cyan);opacity:.55;pointer-events:none}
-.panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:var(--radius) 0 0 0}
-.panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-radius:0 0 var(--radius) 0}
+/* look: shared .smile-card */
+.panel{position:relative}
 .ptitle{font-family:var(--display);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan);
   display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;
-  font-weight:700;text-shadow:0 0 10px rgba(0,229,255,.35)}
+  font-weight:700;text-shadow:0 0 10px rgb(var(--smile-cyan-rgb) / .35)}
 .ptitle .meta{color:var(--dim);letter-spacing:.04em;text-transform:none;font-size:11.5px;font-variant:normal}
 
 /* ---------- forms ---------- */
@@ -98,7 +91,7 @@ input,select,textarea{background:var(--panel2);border:1px solid var(--line);colo
   border-radius:6px;padding:9px 11px;width:100%;min-width:0}
 input::placeholder{color:#42607A}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
-  box-shadow:0 0 0 2px rgba(255,107,0,0.25)}
+  box-shadow:0 0 0 2px rgb(var(--smile-orange-rgb) / 0.25)}
 select{cursor:pointer}
 .field{display:flex;flex-direction:column}
 .fieldrow{display:grid;gap:14px}
@@ -109,26 +102,13 @@ button{background:transparent;border:1px solid var(--cyan-d);color:var(--ice);bo
   padding:9px 16px;cursor:pointer;letter-spacing:.06em;font-weight:700;
   font-family:var(--display);text-transform:uppercase;
   transition:border-color .15s,box-shadow .15s,color .15s,background .15s}
-button:hover:not(:disabled){border-color:var(--cyan);color:#fff;box-shadow:var(--glow-cyan)}
-button:disabled{opacity:.35;cursor:not-allowed}
-/* primary action: solid orange w/ orange glow */
-button.go{background:var(--orange);border-color:var(--orange);color:#1a0d00;font-weight:700;
-  box-shadow:var(--glow-orange)}
-button.go:hover:not(:disabled){background:#ff7d1f;border-color:#ff7d1f;color:#1a0d00;box-shadow:var(--glow-orange)}
-/* stop / danger */
-button.stop{background:var(--red);border-color:var(--red);color:#fff;
-  box-shadow:0 0 12px rgba(255,51,51,.55),0 0 28px rgba(255,51,51,.22)}
-button.stop:hover:not(:disabled){background:#ff4d4d;border-color:#ff4d4d;color:#fff;
-  box-shadow:0 0 12px rgba(255,51,51,.6),0 0 28px rgba(255,51,51,.25)}
-button.big{padding:13px 26px;font-size:16px}
+button:not(.smile-btn):hover:not(:disabled){border-color:var(--cyan);color:#fff;box-shadow:var(--glow-cyan)}
+button:not(.smile-btn):disabled{opacity:.35;cursor:not-allowed}
+/* .go / .stop / .big: look from the shared .smile-btn--primary / --danger */
 button.ghost{background:transparent;border-color:var(--line)}
 
 /* ---------- flag pills (colour never alone) ---------- */
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
-  border-radius:20px;padding:2px 11px;border:1px solid currentColor}
-.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
-.pill.ok{color:var(--green)} .pill.watch{color:var(--amber)} .pill.out{color:var(--red)}
-.pill.info{color:var(--ice)}
+/* .pill: look from the shared .smile-chip */
 .ok{color:var(--green)} .watch{color:var(--amber)} .out{color:var(--red)}
 
 /* ---------- meters / level ---------- */

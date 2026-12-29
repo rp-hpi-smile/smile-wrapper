@@ -212,7 +212,7 @@ export async function render(root) {
 
   const setupPanel = el(
     'section',
-    { class: 'panel' },
+    { class: 'panel smile-card' },
     el('h2', { class: 'ptitle' }, 'Participant', el('span', { class: 'meta' }, 'in memory only')),
     el(
       'div',
@@ -256,7 +256,7 @@ export async function render(root) {
   /* ---- context + mic panel ---- */
   const ctxRows = el('div', { class: 'rows', id: 'ctxRows' })
   const micSel = el('select', { id: 'micSel', 'aria-label': 'Microphone' })
-  const enableBtn = el('button', { class: 'go', id: 'enableMic' }, 'Enable microphone')
+  const enableBtn = el('button', { class: 'go smile-btn smile-btn--primary', id: 'enableMic' }, 'Enable microphone')
   const levelMeter = el(
     'div',
     {
@@ -274,11 +274,11 @@ export async function render(root) {
     { class: 'level-verdict', id: 'lvlVerdict', 'aria-live': 'polite' },
     'Enable the microphone to check your level.',
   )
-  const clipInd = el('span', { class: 'clip-ind out', id: 'clipInd' })
+  const clipInd = el('span', { class: 'clip-ind watch', id: 'clipInd' })
 
   const micPanel = el(
     'section',
-    { class: 'panel' },
+    { class: 'panel smile-card' },
     el('h2', { class: 'ptitle' }, 'Microphone & context'),
     el('div', { class: 'rows', id: 'ctxHost' }, ctxRows),
     el(
@@ -302,7 +302,7 @@ export async function render(root) {
     ),
   )
 
-  const startBtn = el('button', { class: 'go big', id: 'startBtn' }, 'Start recording →')
+  const startBtn = el('button', { class: 'go big smile-btn smile-btn--primary', id: 'startBtn' }, 'Start recording →')
   startBtn.addEventListener('click', () => {
     go('record')
   })

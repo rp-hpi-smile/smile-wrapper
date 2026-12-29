@@ -531,7 +531,7 @@ export function ResultsScreen({
             />
             <div className="results-screen__recording-controls">
               <button
-                className="results-screen__delete-recording-btn"
+                className="results-screen__delete-recording-btn smile-btn smile-btn--danger"
                 type="button"
                 data-testid="delete-recording-btn"
                 aria-label="Delete recorded video"
@@ -854,7 +854,7 @@ export function ResultsScreen({
       {/* Action Buttons */}
       <div className="results-screen__actions">
         <button
-          className="results-screen__btn results-screen__btn--secondary"
+          className="results-screen__btn results-screen__btn--secondary smile-btn smile-btn--secondary"
           onClick={() => dispatch({ type: 'REPEAT_ASSESSMENT' })}
           disabled={!actionsEnabled}
           type="button"
@@ -862,7 +862,7 @@ export function ResultsScreen({
           Repeat Assessment
         </button>
         <button
-          className="results-screen__btn results-screen__btn--primary"
+          className="results-screen__btn results-screen__btn--primary smile-btn smile-btn--primary"
           onClick={() =>
             onRestartFromFirst ? onRestartFromFirst() : dispatch({ type: 'RETURN_HOME' })
           }
@@ -890,7 +890,7 @@ export function ResultsScreen({
           </p>
         ) : (
           <button
-            className="results-screen__delete-data-btn"
+            className="results-screen__delete-data-btn smile-btn smile-btn--danger"
             onClick={() => {
               deleteAllAssessmentData()
               setDataDeleted(true)

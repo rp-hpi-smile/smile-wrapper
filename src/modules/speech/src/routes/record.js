@@ -48,6 +48,7 @@ import {
   useLocalASR,
 } from '../app/media.js'
 import { fit, drawWave } from '../app/charts.js'
+import { smileColor, smileFont } from '../../../../styles/smileTokens.js'
 
 export const title = 'Record'
 
@@ -147,12 +148,12 @@ export async function render(root) {
     el('i', { id: 'recLvl' }),
     el('u', {}),
   )
-  clipEl = el('span', { class: 'clip-ind out', id: 'recClip' })
+  clipEl = el('span', { class: 'clip-ind watch', id: 'recClip' })
   const micStatus = el('span', { class: 'dim', id: 'micStatus' })
 
   const signalPanel = el(
     'section',
-    { class: 'panel live-wrap' },
+    { class: 'panel smile-card live-wrap' },
     el(
       'h2',
       { class: 'ptitle' },
@@ -174,7 +175,7 @@ export async function render(root) {
 
   const transcriptPanel = el(
     'section',
-    { class: 'panel transcript-panel' },
+    { class: 'panel smile-card transcript-panel' },
     el(
       'h2',
       { class: 'ptitle' },
@@ -204,7 +205,7 @@ export async function render(root) {
 
   const taskPanel = el(
     'section',
-    { class: 'panel' },
+    { class: 'panel smile-card' },
     el(
       'h2',
       { class: 'ptitle' },
@@ -234,7 +235,7 @@ export async function render(root) {
 
   const qualityPanel = el(
     'section',
-    { class: 'panel quality-panel' },
+    { class: 'panel smile-card quality-panel' },
     el(
       'h2',
       { class: 'ptitle' },
@@ -258,12 +259,12 @@ export async function render(root) {
     { class: 'record-footer' },
     el('span', { class: 'spacer' }),
     (() => {
-      const b = el('button', { id: 'repeatTest', disabled: true }, 'Repeat test')
+      const b = el('button', { id: 'repeatTest', class: 'smile-btn smile-btn--secondary', disabled: true }, 'Repeat test')
       b.addEventListener('click', () => repeatTest())
       return b
     })(),
     (() => {
-      const b = el('button', { class: 'go', id: 'nextTest', disabled: true }, 'Next test \u2192')
+      const b = el('button', { class: 'go smile-btn smile-btn--primary', id: 'nextTest', disabled: true }, 'Next test \u2192')
       b.addEventListener('click', () => window.__smileWrapper?.onNextModule?.('speech'))
       return b
     })(),
@@ -307,7 +308,7 @@ export async function render(root) {
         el('span', {}, taskName(t, L())),
         el(
           'span',
-          { class: 'dim', style: 'font-size:11px' },
+          { class: 'dim', style: 'font-size:12px' },
           done ? '\u2713 captured' : active ? 'active' : 'pending',
         ),
       )
@@ -352,7 +353,7 @@ export async function render(root) {
         'div',
         {
           class: 'dim',
-          style: 'font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px',
+          style: 'font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px',
         },
         t.tag + ' \u00b7 ' + heading,
       ),
@@ -373,7 +374,7 @@ export async function render(root) {
 
     const recBtn = el(
       'button',
-      { class: rec ? 'stop' : 'go' },
+      { class: rec ? 'stop smile-btn smile-btn--danger' : 'go smile-btn smile-btn--primary' },
       rec ? '\u25a0 Stop' : done ? 'Record again' : '\u25cf Record',
     )
     recBtn.addEventListener('click', () => (rec ? doStop() : doStart(t)))
@@ -403,7 +404,7 @@ export async function render(root) {
       controls.appendChild(playBtn)
     }
 
-    const loadBtn = el('button', {}, 'Load audio')
+    const loadBtn = el('button', { class: 'smile-btn smile-btn--secondary' }, 'Load audio')
     const fileInput = el('input', { type: 'file', accept: 'audio/*', hidden: true })
     loadBtn.addEventListener('click', () => fileInput.click())
     fileInput.addEventListener('change', async (e) => {
@@ -440,7 +441,7 @@ export async function render(root) {
       role: 'img',
     })
     thumbRow.appendChild(cv)
-    const playBtn = el('button', {}, '\u25b6 Play')
+    const playBtn = el('button', { class: 'smile-btn smile-btn--secondary' }, '\u25b6 Play')
     // play / stop toggle for the captured clip
     playBtn.addEventListener('click', () => {
       if (thumbPlaying) {
@@ -528,7 +529,7 @@ export async function render(root) {
           el('span', { class: 'n' }, k),
           el('span', { class: 'v ' + (ok ? 'ok' : 'watch') }, v + (ok ? '' : '')),
           remedy
-            ? el('span', { class: 'dim', style: 'flex:0 0 auto;font-size:11px' }, remedy)
+            ? el('span', { class: 'dim', style: 'flex:0 0 auto;font-size:12px' }, remedy)
             : el('span', {}),
         ),
       )
@@ -625,7 +626,7 @@ export async function render(root) {
         { style: 'margin-bottom:8px' },
         el(
           'div',
-          { class: 'dim', style: 'font-size:10px;letter-spacing:.1em;text-transform:uppercase' },
+          { class: 'dim', style: 'font-size:12px;letter-spacing:.1em;text-transform:uppercase' },
           id === 'read' ? 'Reading' : 'Free speech',
         ),
       )
@@ -791,10 +792,10 @@ export async function render(root) {
     const { g, w, h } = fit(liveCanvas)
     if (!liveHist || liveHist.length !== Math.round(w)) liveHist = new Array(Math.round(w)).fill(0)
     const lv = readLevel()
-    g.fillStyle = '#050810'
+    g.fillStyle = smileColor('bg')
     g.fillRect(0, 0, w, h)
     // grid
-    g.strokeStyle = 'rgba(0,229,255,0.10)'
+    g.strokeStyle = smileColor('cyan', 0.1)
     g.lineWidth = 1
     for (let i = 1; i < 4; i++) {
       const y = Math.round((h * i) / 4) + 0.5
@@ -806,7 +807,7 @@ export async function render(root) {
     if (!lv) return
     liveHist.push(lv.peak)
     liveHist.shift()
-    g.strokeStyle = lv.peak > 0.985 ? '#ff3333' : '#00e5ff'
+    g.strokeStyle = lv.peak > 0.985 ? smileColor('red') : smileColor('cyan')
     g.lineWidth = 1.4
     g.beginPath()
     for (let x = 0; x < liveHist.length; x++) {
@@ -819,12 +820,12 @@ export async function render(root) {
     }
     g.stroke()
     if (isRecording()) {
-      g.fillStyle = '#ff3333'
+      g.fillStyle = smileColor('red')
       g.beginPath()
       g.arc(w - 14, 14, 6, 0, 7)
       g.fill()
       g.fillStyle = '#ff8a8a'
-      g.font = '10px ' + cssVar('--sans')
+      g.font = '10px ' + smileFont('body')
       g.textAlign = 'right'
       g.fillText('REC', w - 26, 18)
     }

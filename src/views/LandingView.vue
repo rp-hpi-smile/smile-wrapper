@@ -26,7 +26,17 @@ const acronym = [
     </div>
 
     <div class="hero-content">
-      <h1 class="hero-title">SMILE</h1>
+      <!-- Wordmark with the main Start action beside it. -->
+      <div class="hero-row">
+        <h1 class="hero-title">SMILE</h1>
+        <button
+          type="button"
+          class="hero-start smile-btn smile-btn--primary"
+          @click="router.push({ name: 'intake' })"
+        >
+          Start <span aria-hidden="true">→</span>
+        </button>
+      </div>
       <p class="hero-subtitle">
         <template v-for="part in acronym" :key="part.letter">
           <span class="accent">{{ part.letter }}</span
@@ -51,7 +61,7 @@ const acronym = [
 .landing-layout {
   position: relative;
   width: 100%;
-  height: 100vh;
+  height: var(--smile-vh, 100vh);
   overflow: hidden;
   background: #000;
   color: #fff;
@@ -63,8 +73,8 @@ const acronym = [
   inset: 0;
   opacity: 0.5;
   background-image:
-    linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(rgb(var(--smile-cyan-rgb) / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--smile-cyan-rgb) / 0.03) 1px, transparent 1px);
   background-size: 50px 50px;
 }
 
@@ -93,15 +103,15 @@ const acronym = [
   background: linear-gradient(
     90deg,
     transparent 0%,
-    #00e5ff 20%,
+    var(--smile-cyan) 20%,
     #00ffff 50%,
-    #00e5ff 80%,
+    var(--smile-cyan) 80%,
     transparent 100%
   );
   box-shadow:
-    0 0 10px #00e5ff,
-    0 0 20px #00e5ff,
-    0 0 40px #00e5ff;
+    0 0 10px var(--smile-cyan),
+    0 0 20px var(--smile-cyan),
+    0 0 40px var(--smile-cyan);
   animation: scan 4s ease-in-out infinite;
 }
 
@@ -127,19 +137,33 @@ const acronym = [
 /* text-[15vw] md:text-[12vw] font-black tracking-wider text-transparent, stroked */
 .hero-title {
   margin: 0;
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 15vw;
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.05em;
   text-align: left;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(0, 229, 255, 0.8);
+  -webkit-text-stroke: 2px rgb(var(--smile-cyan-rgb) / 0.8);
   text-shadow:
-    0 0 30px rgba(0, 229, 255, 0.5),
-    0 0 60px rgba(0, 229, 255, 0.3);
+    0 0 30px rgb(var(--smile-cyan-rgb) / 0.5),
+    0 0 60px rgb(var(--smile-cyan-rgb) / 0.3);
   /* GSAP: opacity 0, y 50 -> 1, 0; 1s power3.out, starts at 1.0s */
   animation: rise-50 1s cubic-bezier(0.215, 0.61, 0.355, 1) 1s both;
+}
+
+/* Wordmark + Start button on one line. */
+.hero-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+/* Large shared primary button (look: .smile-btn--primary). */
+.hero-start {
+  min-height: 72px;
+  padding: 0 var(--smile-sp-32);
+  font-size: var(--smile-fs-24);
+  animation: rise-50 1s cubic-bezier(0.215, 0.61, 0.355, 1) 1.2s both;
 }
 
 /* mt-4 text-lg md:text-2xl text-white/90 font-light tracking-widest max-w-2xl */
@@ -159,7 +183,7 @@ const acronym = [
 }
 
 .accent {
-  color: #00e5ff;
+  color: var(--smile-cyan);
 }
 
 /* absolute bottom-20 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 */
@@ -181,19 +205,19 @@ const acronym = [
 
 .scroll-hint:hover span,
 .scroll-hint:focus-visible span {
-  color: #00e5ff;
-  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+  color: var(--smile-cyan);
+  text-shadow: 0 0 10px rgb(var(--smile-cyan-rgb) / 0.6);
 }
 
 .scroll-hint:focus-visible {
-  outline: 2px solid #00e5ff;
+  outline: 2px solid var(--smile-cyan);
   outline-offset: 4px;
 }
 
 .scroll-line {
   width: 1px;
   height: 4rem;
-  background: linear-gradient(to bottom, transparent, #00e5ff, transparent);
+  background: linear-gradient(to bottom, transparent, var(--smile-cyan), transparent);
 }
 
 .scroll-hint span {
@@ -201,15 +225,15 @@ const acronym = [
   line-height: 1rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(0, 229, 255, 0.6);
+  color: rgb(var(--smile-cyan-rgb) / 0.6);
 }
 
-/* Corner brackets: absolute 2rem in, w-16 h-16, border-2 #00E5FF/40 */
+/* Corner brackets: absolute 2rem in, w-16 h-16, border-2 var(--smile-cyan)/40 */
 .corner {
   position: absolute;
   width: 4rem;
   height: 4rem;
-  border: 0 solid rgba(0, 229, 255, 0.4);
+  border: 0 solid rgb(var(--smile-cyan-rgb) / 0.4);
 }
 .corner-tl {
   top: 2rem;
@@ -299,6 +323,7 @@ const acronym = [
 @media (prefers-reduced-motion: reduce) {
   .hero-media,
   .hero-title,
+  .hero-start,
   .hero-subtitle,
   .scan-line {
     animation: none;

@@ -5,6 +5,8 @@ import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import react from '@vitejs/plugin-react'
 import vueDevTools from 'vite-plugin-vue-devtools'
+import smileScope from './build/postcssSmileScope.js'
+import smileFontFloor from './build/postcssSmileFontFloor.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ command }) => ({
@@ -17,6 +19,14 @@ export default defineConfig(({ command }) => ({
     }),
     vueDevTools(),
   ],
+  css: {
+    postcss: {
+      // Scope every module stylesheet to its root (.smile-module-<name>) so it
+      // cannot reach the hub side menu or other views.
+      // smileFontFloor: no font size below 12 px anywhere except the PDF export.
+      plugins: [smileScope(), smileFontFloor()],
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

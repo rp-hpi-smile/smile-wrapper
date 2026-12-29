@@ -36,6 +36,20 @@ export function phaseFromMessage(event) {
   return ['setup', 'capture', 'result'].includes(d.phase) ? d.phase : null
 }
 
+const STEPS = ['details', 'setup', 'test', 'result']
+
+/**
+ * Header step from a module phase message: 'details' | 'setup' | 'test' |
+ * 'result', null (no step highlighted), or undefined when the message is not
+ * a phase message from this page or carries no step.
+ * @param {MessageEvent} event
+ */
+export function stepFromMessage(event) {
+  if (phaseFromMessage(event) === null || !('step' in event.data)) return undefined
+  const s = event.data.step
+  return STEPS.includes(s) ? s : null
+}
+
 const PLACEMENT_KEY = 'smile.placementCard.hidden'
 
 /** True when the operator chose "Don't show again" on the placement card. */

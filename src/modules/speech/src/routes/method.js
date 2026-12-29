@@ -74,7 +74,7 @@ export async function render(root){
       el('td',{}, sp.prov ? el('span',{class:'prov'}, '\u25e6 provisional') : el('span',{class:'ok'}, 'published'))));
   }
   refTable.appendChild(refBody);
-  wrap.appendChild(el('section',{class:'panel', id:'reference'},
+  wrap.appendChild(el('section',{class:'panel smile-card', id:'reference'},
     el('h2',{class:'ptitle'}, 'Reference ranges'),
     el('p',{class:'dim', style:'font-size:12.5px'}, 'The interval each parameter is compared against. z is scaled so \u00b12 sits at the edge of the interval. \u25e6 marks a provisional range with no published cutoff.'),
     refTable));
@@ -89,14 +89,14 @@ export async function render(root){
       (mk.enOnly ? ' [English-derived]' : '') +
       (mk.cal ? ' [needs Praat calibration]' : '') + '. ' + mk.src));
   });
-  wrap.appendChild(el('section',{class:'panel', id:'sources'},
+  wrap.appendChild(el('section',{class:'panel smile-card', id:'sources'},
     el('h2',{class:'ptitle'}, 'Slur-marker sources'),
     el('p',{class:'dim', style:'font-size:12.5px'}, 'Each marker places the speaker between a published control distribution and a published dysarthric distribution. Likelihood ratios are reported per marker and never multiplied \u2014 the markers are correlated and the reference cohorts are not stroke cohorts.'),
     src));
 
   /* ---- Provisional disclosure ---- */
   const provList = Object.entries(REF).filter(([,sp]) => sp.prov).map(([,sp]) => sp.lab);
-  wrap.appendChild(el('section',{class:'panel', id:'provisional'},
+  wrap.appendChild(el('section',{class:'panel smile-card', id:'provisional'},
     el('h2',{class:'ptitle'}, 'Provisional ranges'),
     el('p',{}, 'A provisional range has no published cutoff. It is marked \u25e6 everywhere it appears \u2014 on the metric cards, in the deviation table, and here. Replace every provisional range with values measured on your own hardware and your own control speakers before drawing any conclusion.'),
     el('p',{class:'dim'}, 'Currently provisional: ' + provList.join(', ') + '.')));
@@ -118,25 +118,25 @@ export async function render(root){
       el('td',{class:evidenceClass(L.evidence)+'', style:'font-size:12px'}, L.evidence)));
   }
   langTable.appendChild(langBody);
-  wrap.appendChild(el('section',{class:'panel', id:'languages'},
+  wrap.appendChild(el('section',{class:'panel smile-card', id:'languages'},
     el('h2',{class:'ptitle'}, 'Language coverage & evidence grading'),
     el('p',{class:'dim', style:'font-size:12.5px'}, 'Nine of the ten reading sentences are drafts pending native-speaker clinical sign-off, and the app keeps saying so. Hokkien has no browser recogniser and no synthetic voice, so its reading task becomes a repetition task and transcript features are unavailable.'),
     langTable));
 
   /* ---- Tonal explanation ---- */
   const tonalLangs = Object.values(SCRIPTS).filter(L => L.tonal).map(L => L.name);
-  wrap.appendChild(el('section',{class:'panel', id:'tonal'},
+  wrap.appendChild(el('section',{class:'panel smile-card', id:'tonal'},
     el('h2',{class:'ptitle'}, 'Tonal languages'),
     el('p',{}, 'In a tonal language, lexical tone drives the fundamental frequency: the pitch pattern of a word is part of its meaning. \u201cMonopitch\u201d is therefore not interpretable, so the pitch-variation and pitch-range markers are disabled for these languages.'),
     el('p',{class:'dim'}, 'Tonal here: ' + tonalLangs.join(', ') + '. All other acoustic measures still apply.')));
 
   /* ---- Rate markers (English) ---- */
-  wrap.appendChild(el('section',{class:'panel', id:'rate'},
+  wrap.appendChild(el('section',{class:'panel smile-card', id:'rate'},
     el('h2',{class:'ptitle'}, 'Speaking-rate & articulation-rate markers'),
     el('p',{}, 'The speaking-rate and articulation-rate markers use English-derived reference distributions. Their direction (slower with dysarthria) is well established for English, but syllable-rate norms do not transfer across rhythm classes \u2014 stress-timed, syllable-timed and mora-timed languages differ systematically. These two markers are therefore greyed out for every language except English.')));
 
   /* ---- Two tasks ---- */
-  wrap.appendChild(el('section',{class:'panel', id:'tasks'},
+  wrap.appendChild(el('section',{class:'panel smile-card', id:'tasks'},
     el('h2',{class:'ptitle'}, 'Why two tasks are enough \u2014 and what they cost you'),
     el('ol',{style:'font-size:13px;color:var(--dim);padding-left:20px'},
       el('li',{}, 'A fixed reading sentence gives identical phonetic content across sessions, which makes rate, pausing and vowel-space comparable over time.'),
@@ -147,7 +147,7 @@ export async function render(root){
       el('li',{}, 'FCR and F2(i)/F2(u) are estimated from percentile corners of the running-speech cloud. On synthetic speech this reproduced the corner-vowel FCR to three decimals (0.889 vs 0.888) and separated a centralised talker at 1.60.'))));
 
   /* ---- Praat calibration ---- */
-  wrap.appendChild(el('section',{class:'panel', id:'calibration'},
+  wrap.appendChild(el('section',{class:'panel smile-card', id:'calibration'},
     el('h2',{class:'ptitle'}, 'Praat calibration for CPPS'),
     el('p',{}, 'Cepstral peak prominence is implementation-specific, so the published connected-speech cut-off (9.33 dB) only applies once this tool is calibrated against Praat on the same recordings. Until an offset is entered, the CPPS marker stays out of the slur tally.'),
     el('ol',{style:'font-size:13px;color:var(--dim);padding-left:20px'},
@@ -159,7 +159,7 @@ export async function render(root){
     el('p',{class:'dim'}, 'Calibrate against your own control speakers before treating any line as a threshold.')));
 
   /* ---- Reference standard ---- */
-  wrap.appendChild(el('section',{class:'panel', id:'standard'},
+  wrap.appendChild(el('section',{class:'panel smile-card', id:'standard'},
     el('h2',{class:'ptitle'}, 'Reference standard for slurring'),
     el('p',{}, 'No published threshold defines \u201cslurred speech\u201d from acoustics alone. The reference standard remains perceptual: the NIH Stroke Scale item 10 scores dysarthria 0 (normal), 1 (slurs at least some words, still understandable with effort) or 2 (unintelligible out of proportion to any dysphasia).'),
     el('p',{class:'dim'}, 'This tool reports measurements and their distance from published reference distributions. It does not output a diagnosis, a probability of stroke, a speech-health verdict, or a confidence score.')));

@@ -65,8 +65,9 @@ async function renderRoute(name) {
   _current = { name, mod }
   // Tell the host app (SMILE wrapper hub) the phase so it can fold its side menu.
   const phase = name === 'record' ? 'capture' : name === 'results' ? 'result' : 'setup'
-  window.postMessage({ type: 'smile:phase', phase }, window.location.origin)
-  document.title = 'SMILE Speech Signal Lab \u2014 ' + (mod.title || name)
+  const step = { session: 'setup', record: 'test', results: 'result' }[name] ?? null
+  window.postMessage({ type: 'smile:phase', phase, step }, window.location.origin)
+  // Embedded in the SMILE wrapper: leave the app's window title (document.title) alone.
 
   // Update nav aria-current within the speech shell only.
   _mountEl

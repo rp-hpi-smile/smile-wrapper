@@ -47,13 +47,13 @@ export function panelFrame(p) {
   ].filter(Boolean).join(' \u00b7 ');
   const tps = talkingPoints(rec, C);
   const detail = p.expanded && p.detail ? h('div', { class: 'detail' }, p.detail()) : null;
-  return h('section', { class: `card panel${p.expanded ? ' expanded' : ''}`, id: `panel-${test}`, 'aria-labelledby': `h-${test}` },
+  return h('section', { class: `card smile-card panel${p.expanded ? ' expanded' : ''}`, id: `panel-${test}`, 'aria-labelledby': `h-${test}` },
     h('header', null,
       h('div', null, h('h2', { id: `h-${test}` }, p.title), h('div', { class: 'panel-meta' }, meta,
         earlier ? h('span', { class: 'badge', title: cs.superseded[test].map(r => r.tsSGT).join(', ') }, `${earlier} earlier attempt${earlier > 1 ? 's' : ''} today`) : null)),
       h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center' } },
         statusLabel(rec.status, C.rules),
-        h('button', { class: 'btn sm', type: 'button', 'aria-expanded': String(p.expanded), onclick: () => p.onExpand(test) }, p.expanded ? 'Collapse' : 'Expand'))),
+        h('button', { class: 'btn sm smile-btn smile-btn--secondary', type: 'button', 'aria-expanded': String(p.expanded), onclick: () => p.onExpand(test) }, p.expanded ? 'Collapse' : 'Expand'))),
     rec.dashboardRule ? h('div', { class: 'note' }, `Status uses a dashboard rule: ${rec.statusReason}`) : null,
     h('div', { class: 'kpis' }, p.kpis.slice(0, 6)),
     p.body,

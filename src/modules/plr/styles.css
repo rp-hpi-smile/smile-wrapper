@@ -1,39 +1,39 @@
 /* =========================================================================
    TRON THEME — matched to the Virtual BlazePod design system.
-   Neon orange (#ff6b00) + cyan (#00e5ff) on deep space-black.
-   Fonts: Orbitron (headings/labels/buttons) + Exo 2 (body).
+   Neon orange (var(--smile-orange)) + cyan (var(--smile-cyan)) on deep space-black.
+   Fonts: display font (--smile-display) (headings/labels/buttons) + Exo 2 (body).
    Pure cosmetic layer: class names, structure and behaviour are unchanged.
    ========================================================================= */
 :root {
-  --bg: #050810;
+  --bg: var(--smile-bg);
   --bg-2: #0a0f1e;
-  --panel: #0d1526;
-  --panel-2: #111d35;
-  --line: rgba(0, 229, 255, 0.18);
+  --panel: var(--smile-surface);
+  --panel-2: var(--smile-surface-2);
+  --line: rgb(var(--smile-cyan-rgb) / 0.18);
   --line-solid: #123a55;
-  --text: #e8eaf0;
-  --muted: #6b7a99;
+  --text: var(--smile-text);
+  --muted: var(--smile-muted);
 
   /* Neon accents (BlazePod tokens) */
-  --accent: #00e5ff; /* cyan */
+  --accent: var(--smile-cyan); /* cyan */
   --accent-d: #0099bb;
-  --accent-2: #ff6b00; /* orange (primary action) */
+  --accent-2: var(--smile-orange); /* orange (primary action) */
   --accent-2d: #cc5500;
-  --accent-glow: rgba(0, 229, 255, 0.5);
-  --accent2-glow: rgba(255, 107, 0, 0.6);
-  --glow-orange: 0 0 12px rgba(255, 107, 0, 0.6), 0 0 30px rgba(255, 107, 0, 0.25);
-  --glow-cyan: 0 0 12px rgba(0, 229, 255, 0.5), 0 0 28px rgba(0, 229, 255, 0.2);
+  --accent-glow: rgb(var(--smile-cyan-rgb) / 0.5);
+  --accent2-glow: rgb(var(--smile-orange-rgb) / 0.6);
+  --glow-orange: 0 0 12px rgb(var(--smile-orange-rgb) / 0.6), 0 0 30px rgb(var(--smile-orange-rgb) / 0.25);
+  --glow-cyan: 0 0 12px rgb(var(--smile-cyan-rgb) / 0.5), 0 0 28px rgb(var(--smile-cyan-rgb) / 0.2);
 
-  --good: #00e676;
-  --warn: #ffcc00;
-  --bad: #ff3333;
-  --ready: #00e676;
-  --notready: #ffcc00;
-  --grid: rgba(0, 229, 255, 0.07);
+  --good: var(--smile-green);
+  --warn: var(--smile-amber);
+  --bad: var(--smile-red);
+  --ready: var(--smile-green);
+  --notready: var(--smile-amber);
+  --grid: rgb(var(--smile-cyan-rgb) / 0.07);
 
-  --font-display: 'Orbitron', monospace;
-  --font-body: 'Exo 2', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --btn-text: #050810;
+  --font-display: var(--smile-display);
+  --font-body: var(--smile-body);
+  --btn-text: var(--smile-bg);
   color-scheme: dark;
 }
 
@@ -122,10 +122,10 @@ p {
   align-items: center;
   gap: 12px;
   padding: 16px;
-  border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+  border-bottom: 1px solid rgb(var(--smile-cyan-rgb) / 0.25);
   background:
-    radial-gradient(ellipse 80% 120% at 20% 0%, rgba(255, 107, 0, 0.08), transparent 70%),
-    linear-gradient(180deg, rgba(0, 229, 255, 0.05), transparent);
+    radial-gradient(ellipse 80% 120% at 20% 0%, rgb(var(--smile-orange-rgb) / 0.08), transparent 70%),
+    linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent);
 }
 .brand .dot {
   width: 14px;
@@ -162,67 +162,25 @@ p {
   padding: 11px 13px;
   border-radius: 8px;
   margin: 12px 16px;
-  box-shadow: 0 0 16px -6px rgba(255, 51, 51, 0.55);
+  box-shadow: 0 0 16px -6px rgb(var(--smile-red-rgb) / 0.55);
 }
 .disclaimer strong {
   color: #ff6a6a;
 }
 
+/* Look: shared .smile-card. */
 .card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 15px;
   margin: 12px 16px;
-  box-shadow: 0 0 22px -14px var(--accent-glow);
 }
 
+/* Look: shared .smile-btn. */
 .btn {
   appearance: none;
-  border: 1px solid var(--line);
-  background: var(--panel-2);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 14px 16px;
-  border-radius: 6px;
   width: 100%;
-  cursor: pointer;
   touch-action: manipulation;
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s,
-    opacity 0.12s;
 }
 .btn:active {
   transform: scale(0.97);
-}
-.btn.primary {
-  background: var(--accent-2);
-  border-color: var(--accent-2);
-  color: var(--btn-text);
-  box-shadow: var(--glow-orange);
-}
-.btn.primary:not(:disabled):hover {
-  box-shadow:
-    0 0 20px rgba(255, 107, 0, 0.8),
-    0 0 40px rgba(255, 107, 0, 0.35);
-}
-.btn.secondary {
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  box-shadow: var(--glow-cyan);
-}
-.btn.secondary:not(:disabled):hover {
-  background: rgba(0, 229, 255, 0.08);
-}
-.btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 .btn + .btn {
   margin-top: 10px;
@@ -236,32 +194,6 @@ p {
   flex: 1;
 }
 
-.badge {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 229, 255, 0.3);
-  color: var(--accent);
-}
-.badge.ok {
-  color: var(--good);
-  border-color: rgba(0, 230, 118, 0.5);
-  background: rgba(0, 230, 118, 0.1);
-}
-.badge.warn {
-  color: var(--warn);
-  border-color: rgba(255, 204, 0, 0.5);
-  background: rgba(255, 204, 0, 0.1);
-}
-.badge.bad {
-  color: var(--bad);
-  border-color: rgba(255, 51, 51, 0.5);
-  background: rgba(255, 51, 51, 0.1);
-}
 
 /* Capture screen */
 .stage {
@@ -299,8 +231,8 @@ video {
 }
 .hud .pill {
   align-self: flex-start;
-  background: rgba(5, 8, 16, 0.7);
-  border: 1px solid rgba(0, 229, 255, 0.35);
+  background: rgb(var(--smile-bg-rgb) / 0.7);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.35);
   padding: 8px 14px;
   border-radius: 6px;
   font-size: 13px;
@@ -325,18 +257,18 @@ video {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(5, 8, 16, 0.7);
+  background: rgb(var(--smile-bg-rgb) / 0.7);
   border-radius: 6px;
   padding: 8px 14px;
   font-family: var(--font-display);
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.3);
 }
 .ready-indicator.ready {
-  border-color: rgba(0, 230, 118, 0.6);
-  box-shadow: 0 0 14px -4px rgba(0, 230, 118, 0.6);
+  border-color: rgb(var(--smile-green-rgb) / 0.6);
+  box-shadow: 0 0 14px -4px rgb(var(--smile-green-rgb) / 0.6);
 }
 .ready-indicator .light {
   width: 12px;
@@ -383,19 +315,19 @@ video {
   font-size: 12px;
 }
 .gate-list .g {
-  background: rgba(5, 8, 16, 0.62);
+  background: rgb(var(--smile-bg-rgb) / 0.62);
   padding: 5px 9px;
   border-radius: 6px;
-  border: 1px solid rgba(0, 229, 255, 0.22);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.22);
   color: var(--muted);
 }
 .gate-list .g.pass {
   color: var(--good);
-  border-color: rgba(0, 230, 118, 0.5);
+  border-color: rgb(var(--smile-green-rgb) / 0.5);
 }
 .gate-list .g.fail {
   color: var(--warn);
-  border-color: rgba(255, 204, 0, 0.5);
+  border-color: rgb(var(--smile-amber-rgb) / 0.5);
 }
 
 .capture-controls {
@@ -417,8 +349,8 @@ video {
   text-transform: uppercase;
   padding: 5px 9px;
   border-radius: 6px;
-  background: rgba(5, 8, 16, 0.6);
-  border: 1px solid rgba(0, 229, 255, 0.25);
+  background: rgb(var(--smile-bg-rgb) / 0.6);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.25);
   color: var(--muted);
 }
 .torch-live.on {
@@ -466,22 +398,22 @@ thead th {
   text-transform: uppercase;
 }
 .indicator.symmetric {
-  background: rgba(0, 230, 118, 0.08);
-  border-color: rgba(0, 230, 118, 0.55);
+  background: rgb(var(--smile-green-rgb) / 0.08);
+  border-color: rgb(var(--smile-green-rgb) / 0.55);
   color: var(--good);
-  text-shadow: 0 0 10px rgba(0, 230, 118, 0.4);
+  text-shadow: 0 0 10px rgb(var(--smile-green-rgb) / 0.4);
 }
 .indicator.asymmetric {
-  background: rgba(255, 107, 0, 0.08);
-  border-color: rgba(255, 107, 0, 0.55);
+  background: rgb(var(--smile-orange-rgb) / 0.08);
+  border-color: rgb(var(--smile-orange-rgb) / 0.55);
   color: var(--accent-2);
   text-shadow: var(--glow-orange);
 }
 .indicator.invalid {
-  background: rgba(255, 51, 51, 0.08);
-  border-color: rgba(255, 51, 51, 0.55);
+  background: rgb(var(--smile-red-rgb) / 0.08);
+  border-color: rgb(var(--smile-red-rgb) / 0.55);
   color: var(--bad);
-  text-shadow: 0 0 10px rgba(255, 51, 51, 0.4);
+  text-shadow: 0 0 10px rgb(var(--smile-red-rgb) / 0.4);
 }
 .indicator .sub {
   font-family: var(--font-body);
@@ -527,7 +459,7 @@ input[type='number'],
 input[type='text'],
 select {
   background: var(--panel);
-  border: 1px solid rgba(0, 229, 255, 0.25);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.25);
   color: var(--text);
   font-family: var(--font-body);
   border-radius: 6px;
@@ -542,7 +474,7 @@ input[type='text']:focus,
 select:focus {
   outline: none;
   border-color: var(--accent-2);
-  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.25);
+  box-shadow: 0 0 0 2px rgb(var(--smile-orange-rgb) / 0.25);
 }
 select option {
   background: var(--panel);
@@ -567,7 +499,7 @@ canvas.plot {
   height: 220px;
   display: block;
   background: var(--panel);
-  border: 1px solid rgba(0, 229, 255, 0.14);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.14);
   border-radius: 8px;
 }
 .legend {

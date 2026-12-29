@@ -1,5 +1,6 @@
 /** Speech five-domain radar with a shaded "typical" zone (spec 7.4). */
 import { baseOptions, ChartLib } from './theme.js';
+import { smileColor } from '../../../styles/smileTokens.js';
 
 /**
  * Domain status words for labels.
@@ -36,7 +37,7 @@ export function createSpeechRadar(canvas, rec, t, C, opt = {}) {
       datasets: [
         { label: `Typical zone (\u2265${typ})`, data: doms.map(() => 100), fill: '+1', backgroundColor: t.band, borderColor: 'transparent', pointRadius: 0 },
         { label: 'zone floor', data: doms.map(() => typ), fill: false, borderColor: t.green, borderDash: [4, 4], borderWidth: 1, pointRadius: 0 },
-        { label: 'Patient', data: vals, fill: true, backgroundColor: t.print ? 'rgba(0,150,180,0.18)' : 'rgba(0,229,255,0.18)', borderColor: t.left, borderWidth: 2, pointBackgroundColor: t.left, pointRadius: 3 }
+        { label: 'Patient', data: vals, fill: true, backgroundColor: t.print ? 'rgba(0,150,180,0.18)' : smileColor('cyan', 0.18), borderColor: t.left, borderWidth: 2, pointBackgroundColor: t.left, pointRadius: 3 }
       ]
     },
     options: o

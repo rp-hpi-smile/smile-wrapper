@@ -1,18 +1,18 @@
 /* SMILE TRON design tokens (spec 7.1). Do not edit values without updating the spec. */
 :root {
-  --bg: #050810;
+  --bg: var(--smile-bg);
   --bg2: #0a0f1e;
-  --surface: #0d1526;
-  --surface2: #111d35;
-  --orange: #ff6b00;
-  --cyan: #00e5ff;
-  --green: #00e676;
-  --yellow: #ffcc00;
-  --red: #ff3333;
-  --text: #e8eaf0;
-  --muted: #6b7a99;
-  --hairline: rgba(0, 229, 255, 0.18);
-  --grid: rgba(0, 229, 255, 0.07);
+  --surface: var(--smile-surface);
+  --surface2: var(--smile-surface-2);
+  --orange: var(--smile-orange);
+  --cyan: var(--smile-cyan);
+  --green: var(--smile-green);
+  --yellow: var(--smile-amber);
+  --red: var(--smile-red);
+  --text: var(--smile-text);
+  --muted: var(--smile-muted);
+  --hairline: rgb(var(--smile-cyan-rgb) / 0.18);
+  --grid: rgb(var(--smile-cyan-rgb) / 0.07);
 
   --left: var(--cyan);
   --right: var(--orange);
@@ -21,10 +21,10 @@
   --st-flagged: var(--red);
   --st-unable: var(--muted);
 
-  --font-head: 'Orbitron', 'Segoe UI', system-ui, sans-serif;
-  --font-body: 'Exo 2', 'Segoe UI', system-ui, sans-serif;
+  --font-head: var(--smile-display);
+  --font-body: var(--smile-body);
   --radius: 6px;
-  --glow-cyan: 0 0 0 1px var(--hairline), 0 0 18px rgba(0, 229, 255, 0.08);
-  --glow-orange: 0 0 14px rgba(255, 107, 0, 0.35);
+  --glow-cyan: 0 0 0 1px var(--hairline), 0 0 18px rgb(var(--smile-cyan-rgb) / 0.08);
+  --glow-orange: 0 0 14px rgb(var(--smile-orange-rgb) / 0.35);
   --tap: 44px;
 }

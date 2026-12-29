@@ -257,16 +257,16 @@ function handleSave() {
 <style scoped>
 /* ── TRON / BlazePod theme ── */
 .intake-layout {
-  --bg: #050810;
+  --bg: var(--smile-bg);
   --panel: #0b1324;
   --field: #0f1a30;
-  --cyan: #00e5ff;
-  --cyan-dim: rgba(0, 229, 255, 0.18);
-  --cyan-glow: rgba(0, 229, 255, 0.35);
-  --orange: #ff6b00;
+  --cyan: var(--smile-cyan);
+  --cyan-dim: rgb(var(--smile-cyan-rgb) / 0.18);
+  --cyan-glow: rgb(var(--smile-cyan-rgb) / 0.35);
+  --orange: var(--smile-orange);
   --red: #ff2d4a;
-  --text: #e8eaf0;
-  --muted: #7d8bab;
+  --text: var(--smile-text);
+  --muted: var(--smile-muted);
 
   min-height: 100vh;
   display: flex;
@@ -275,13 +275,13 @@ function handleSave() {
   box-sizing: border-box;
   background-color: var(--bg);
   color: var(--text);
-  font-family: 'Exo 2', sans-serif;
+  font-family: var(--smile-body);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   background-image:
-    radial-gradient(ellipse at 50% -10%, rgba(0, 229, 255, 0.12), transparent 60%),
-    linear-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+    radial-gradient(ellipse at 50% -10%, rgb(var(--smile-cyan-rgb) / 0.12), transparent 60%),
+    linear-gradient(rgb(var(--smile-cyan-rgb) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--smile-cyan-rgb) / 0.06) 1px, transparent 1px);
   background-size:
     100% 100%,
     40px 40px,
@@ -318,7 +318,7 @@ function handleSave() {
   gap: 0.75rem;
 }
 .brand-mark {
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-weight: 900;
   font-size: 1.35rem;
   letter-spacing: 0.18em;
@@ -326,7 +326,7 @@ function handleSave() {
   text-shadow: 0 0 14px var(--cyan-glow);
 }
 .brand-sub {
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.65rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -341,7 +341,7 @@ function handleSave() {
   list-style: none;
 }
 .steps li {
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.62rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -373,10 +373,10 @@ function handleSave() {
   padding: 0.4rem 0.8rem;
   border: 1px solid var(--cyan-dim);
   border-radius: 4px;
-  background: rgba(0, 229, 255, 0.04);
+  background: rgb(var(--smile-cyan-rgb) / 0.04);
 }
 .chip-label {
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.58rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -423,7 +423,7 @@ function handleSave() {
   margin: 0;
   min-width: 0;
   padding: 1.25rem 1.5rem 1.5rem;
-  background: linear-gradient(180deg, rgba(0, 229, 255, 0.05), transparent 40%), var(--panel);
+  background: linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent 40%), var(--panel);
   border: 1px solid var(--cyan-dim);
   border-radius: 8px;
   position: relative;
@@ -452,8 +452,8 @@ function handleSave() {
   grid-area: s;
 }
 .panel.complete {
-  border-color: rgba(0, 229, 255, 0.55);
-  box-shadow: inset 0 0 30px rgba(0, 229, 255, 0.08);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.55);
+  box-shadow: inset 0 0 30px rgb(var(--smile-cyan-rgb) / 0.08);
 }
 
 .panel-title {
@@ -464,7 +464,7 @@ function handleSave() {
   gap: 0.6rem;
   padding: 0;
   margin-bottom: 1.1rem;
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -476,7 +476,7 @@ function handleSave() {
 }
 .panel-num {
   color: var(--orange);
-  text-shadow: 0 0 8px rgba(255, 107, 0, 0.5);
+  text-shadow: 0 0 8px rgb(var(--smile-orange-rgb) / 0.5);
 }
 .counter {
   margin-left: auto;
@@ -493,7 +493,7 @@ function handleSave() {
   margin-bottom: 1.25rem;
   border: 1px dashed var(--cyan-dim);
   border-radius: 6px;
-  background: rgba(0, 229, 255, 0.03);
+  background: rgb(var(--smile-cyan-rgb) / 0.03);
 }
 .avatar {
   flex-shrink: 0;
@@ -505,11 +505,11 @@ function handleSave() {
   border: 2px solid var(--cyan);
   box-shadow:
     0 0 12px var(--cyan-glow),
-    inset 0 0 12px rgba(0, 229, 255, 0.15);
+    inset 0 0 12px rgb(var(--smile-cyan-rgb) / 0.15);
   background: var(--field);
 }
 .avatar-initials {
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-weight: 700;
   font-size: 1.2rem;
   color: var(--cyan);
@@ -528,7 +528,7 @@ function handleSave() {
   min-width: 0;
 }
 .readout-label {
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.58rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -567,7 +567,7 @@ function handleSave() {
 .field-legend {
   padding: 0;
   margin-bottom: 0.4rem;
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.62rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -578,12 +578,12 @@ function handleSave() {
   width: 100%;
   box-sizing: border-box;
   padding: 0.75rem 0.9rem;
-  font-family: 'Exo 2', sans-serif;
+  font-family: var(--smile-body);
   font-size: 1.05rem;
   color: var(--text);
   background: var(--field);
   border: 1px solid var(--cyan-dim);
-  border-bottom: 2px solid rgba(0, 229, 255, 0.35);
+  border-bottom: 2px solid rgb(var(--smile-cyan-rgb) / 0.35);
   border-radius: 4px;
   outline: none;
   transition:
@@ -595,7 +595,7 @@ function handleSave() {
 }
 .field input:focus {
   border-color: var(--cyan);
-  box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.15);
+  box-shadow: 0 0 0 3px rgb(var(--smile-cyan-rgb) / 0.15);
 }
 .input-unit {
   display: flex;
@@ -606,7 +606,7 @@ function handleSave() {
   max-width: 140px;
 }
 .unit {
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.62rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -657,7 +657,7 @@ function handleSave() {
 }
 .seg:hover span {
   color: var(--text);
-  border-color: rgba(0, 229, 255, 0.4);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.4);
 }
 .seg.on span {
   color: var(--bg);
@@ -675,7 +675,7 @@ function handleSave() {
 .meter {
   height: 4px;
   margin-bottom: 1rem;
-  background: rgba(0, 229, 255, 0.1);
+  background: rgb(var(--smile-cyan-rgb) / 0.1);
   border-radius: 2px;
   overflow: hidden;
 }
@@ -709,7 +709,7 @@ function handleSave() {
   transition: all 0.18s;
 }
 .check-tile:hover {
-  border-color: rgba(0, 229, 255, 0.4);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.4);
 }
 .check-tile input {
   position: absolute;
@@ -722,7 +722,7 @@ function handleSave() {
   height: 22px;
   display: grid;
   place-items: center;
-  border: 1.5px solid rgba(0, 229, 255, 0.45);
+  border: 1.5px solid rgb(var(--smile-cyan-rgb) / 0.45);
   border-radius: 4px;
   transition: all 0.18s;
 }
@@ -741,9 +741,9 @@ function handleSave() {
   font-size: 0.98rem;
 }
 .check-tile.on {
-  border-color: rgba(0, 229, 255, 0.5);
+  border-color: rgb(var(--smile-cyan-rgb) / 0.5);
   border-left-color: var(--cyan);
-  background: rgba(0, 229, 255, 0.08);
+  background: rgb(var(--smile-cyan-rgb) / 0.08);
 }
 .check-tile.on .tick {
   background: var(--cyan);
@@ -772,7 +772,7 @@ function handleSave() {
   height: 18px;
   display: grid;
   place-items: center;
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.65rem;
   font-weight: 700;
   color: var(--cyan);
@@ -805,7 +805,7 @@ function handleSave() {
   height: 22px;
   display: grid;
   place-items: center;
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-weight: 900;
   font-size: 0.8rem;
   color: #fff;
@@ -856,7 +856,7 @@ function handleSave() {
 
 .btn-save {
   padding: 0.9rem 2.25rem;
-  font-family: 'Orbitron', sans-serif;
+  font-family: var(--smile-display);
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -877,10 +877,10 @@ function handleSave() {
   transition:
     filter 0.2s,
     opacity 0.15s;
-  filter: drop-shadow(0 0 10px rgba(255, 107, 0, 0.6));
+  filter: drop-shadow(0 0 10px rgb(var(--smile-orange-rgb) / 0.6));
 }
 .btn-save:hover:not(:disabled) {
-  filter: drop-shadow(0 0 18px rgba(255, 107, 0, 0.9));
+  filter: drop-shadow(0 0 18px rgb(var(--smile-orange-rgb) / 0.9));
 }
 .btn-save:focus-visible {
   outline: 2px solid var(--cyan);

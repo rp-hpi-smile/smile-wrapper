@@ -83,11 +83,11 @@
 }
 
 .welcome-screen__btn--secondary:hover {
-  background-color: rgba(0, 229, 255, 0.1);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.1);
 }
 
 .welcome-screen__btn--secondary:active {
-  background-color: rgba(0, 229, 255, 0.2);
+  background-color: rgb(var(--smile-cyan-rgb) / 0.2);
 }
 
 /* ─── How It Works Panel ─────────────────────────────────────────────── */
@@ -95,7 +95,7 @@
 .welcome-screen__how-it-works {
   width: 100%;
   background-color: var(--color-bg-surface);
-  border: var(--border-width) solid rgba(0, 229, 255, 0.2);
+  border: var(--border-width) solid rgb(var(--smile-cyan-rgb) / 0.2);
   border-radius: var(--border-radius-lg);
   padding: var(--spacing-lg);
 }
@@ -130,7 +130,7 @@
   flex-direction: column;
   gap: var(--spacing-md);
   padding-top: var(--spacing-md);
-  border-top: var(--border-width) solid rgba(0, 229, 255, 0.1);
+  border-top: var(--border-width) solid rgb(var(--smile-cyan-rgb) / 0.1);
 }
 
 .welcome-screen__disclaimer {

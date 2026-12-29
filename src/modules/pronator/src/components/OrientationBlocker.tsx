@@ -128,7 +128,7 @@ const contentStyles: React.CSSProperties = {
 };
 
 const iconContainerStyles: React.CSSProperties = {
-  color: 'var(--color-accent-cyan, #00e5ff)',
+  color: 'var(--smile-cyan)',
 };
 
 const iconStyles: React.CSSProperties = {
@@ -153,9 +153,9 @@ const hintStyles: React.CSSProperties = {
 const dismissButtonStyles: React.CSSProperties = {
   padding: '10px 24px',
   borderRadius: '8px',
-  border: '1px solid rgba(0, 229, 255, 0.4)',
+  border: '1px solid rgb(var(--smile-cyan-rgb) / 0.4)',
   backgroundColor: 'transparent',
-  color: 'var(--color-accent-cyan, #00e5ff)',
+  color: 'var(--smile-cyan)',
   fontSize: '14px',
   cursor: 'pointer',
   marginTop: '8px',

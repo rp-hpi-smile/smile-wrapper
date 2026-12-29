@@ -20,17 +20,17 @@
 
 /* Checkmark icon */
 .completion-screen__icon {
-  color: #00e5ff;
+  color: var(--smile-cyan);
   animation: fadeIn 0.4s ease-out;
 }
 
 .completion-screen__checkmark-circle {
-  stroke: #00e5ff;
+  stroke: var(--smile-cyan);
   opacity: 0.3;
 }
 
 .completion-screen__checkmark-path {
-  stroke: #00e5ff;
+  stroke: var(--smile-cyan);
 }
 
 /* Heading */
@@ -60,8 +60,8 @@
 .completion-screen__spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid rgba(0, 229, 255, 0.15);
-  border-top-color: #00e5ff;
+  border: 3px solid rgb(var(--smile-cyan-rgb) / 0.15);
+  border-top-color: var(--smile-cyan);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -86,9 +86,9 @@
 /* Fallback message (when speech unavailable) */
 .completion-screen__fallback {
   padding: 1rem 1.5rem;
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.3);
   border-radius: 8px;
-  background: rgba(0, 229, 255, 0.05);
+  background: rgb(var(--smile-cyan-rgb) / 0.05);
 }
 
 .completion-screen__fallback-text {
@@ -116,7 +116,7 @@
 @media (prefers-reduced-motion: reduce) {
   .completion-screen__spinner {
     animation: none;
-    border-top-color: #00e5ff;
+    border-top-color: var(--smile-cyan);
     opacity: 0.6;
   }
 

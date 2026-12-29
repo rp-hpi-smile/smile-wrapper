@@ -26,7 +26,7 @@
 .consequence .val{flex:1}
 .level-check{margin-top:6px}
 .level-verdict{margin-top:10px;font-size:14px;font-weight:600}
-.warn-box{border:1px solid rgba(255,204,0,.4);background:rgba(40,30,0,.55);border-left:3px solid var(--amber);
+.warn-box{border:1px solid rgb(var(--smile-amber-rgb) / .4);background:rgba(40,30,0,.55);border-left:3px solid var(--amber);
   border-radius:6px;padding:11px 14px;font-size:13px;margin-top:14px}
 .warn-box b{color:var(--amber)}
 .start-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}
@@ -52,8 +52,8 @@
 .step-chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:20px;
   padding:5px 13px;font-size:12.5px;color:var(--dim)}
 .step-chip .tag{font-family:var(--mono);font-size:10px;color:var(--cyan);border:1px solid var(--cyan-d);border-radius:3px;padding:0 5px}
-.step-chip[data-state="active"]{border-color:var(--cyan);color:#fff;box-shadow:0 0 0 1px rgba(0,229,255,.25) inset,var(--glow-cyan)}
-.step-chip[data-state="done"]{border-color:rgba(0,230,118,.5);color:var(--green)}
+.step-chip[data-state="active"]{border-color:var(--cyan);color:#fff;box-shadow:0 0 0 1px rgb(var(--smile-cyan-rgb) / .25) inset,var(--glow-cyan)}
+.step-chip[data-state="done"]{border-color:rgb(var(--smile-green-rgb) / .5);color:var(--green)}
 .step-chip[data-state="done"] .tag{color:var(--green);border-color:var(--green)}
 
 .rec-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
@@ -100,7 +100,7 @@
   background:linear-gradient(160deg,var(--panel2),var(--panel))}
 .card .k{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
 .card .v{font-family:var(--display);font-size:30px;font-weight:700;line-height:1.15;color:#fff;
-  text-shadow:0 0 12px rgba(0,229,255,.3)}
+  text-shadow:0 0 12px rgb(var(--smile-cyan-rgb) / .3)}
 .card .v em{font-style:normal;font-size:13px;color:var(--cyan);margin-left:4px}
 .card .s{font-size:11.5px;color:var(--dim);margin-top:2px}
 .card.ok{border-color:rgba(45,212,167,.4)} .card.watch{border-color:rgba(251,191,36,.45)} .card.out{border-color:rgba(251,113,133,.5)}

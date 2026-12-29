@@ -105,7 +105,7 @@ export function CalibrationScreen({ dispatch }: CalibrationScreenProps) {
           style={{
             width: `${progress}%`,
             height: '100%',
-            background: 'var(--color-accent-cyan, #00e5ff)',
+            background: 'var(--smile-cyan)',
             transition: 'width 0.1s linear',
           }}
         />

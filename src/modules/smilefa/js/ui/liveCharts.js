@@ -10,8 +10,9 @@
 
 import { loadChartJs } from '../loader.js';
 import { EXPRESSIONS } from '../vision/emotion.js';
+import { smileColor } from '../../../../styles/smileTokens.js';
 
-const COLORS = ['#6b7a99', '#00e676', '#3ba7ff', '#ff3333', '#b98bff', '#ffcc00', '#ff6b00'];
+const COLORS = [smileColor('muted'), smileColor('green'), '#3ba7ff', smileColor('red'), '#b98bff', smileColor('amber'), smileColor('orange')];
 const WINDOW_MS = 20000;
 
 export class LiveCharts {
@@ -56,9 +57,9 @@ export class LiveCharts {
         responsive: true,
         scales: {
           x: { type: 'linear', display: false },
-          y: { min: 0, max: 1, ticks: { color: '#6b7a99' } },
+          y: { min: 0, max: 1, ticks: { color: smileColor('muted') } },
         },
-        plugins: { legend: { labels: { color: '#6b7a99', boxWidth: 10 } } },
+        plugins: { legend: { labels: { color: smileColor('muted'), boxWidth: 10 } } },
       },
     });
   }

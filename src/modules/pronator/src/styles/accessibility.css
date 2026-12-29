@@ -37,7 +37,7 @@
 
 /*
  * Override default browser focus to provide visible, high-contrast focus ring.
- * Cyan (#00e5ff) on dark navy (#0a0e17) provides >3:1 contrast ratio.
+ * Cyan (var(--smile-cyan)) on dark navy (#0a0e17) provides >3:1 contrast ratio.
  */
 :focus-visible {
   outline: 2px solid var(--color-accent-cyan);
@@ -54,7 +54,7 @@ textarea:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--color-accent-cyan);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.2);
+  box-shadow: 0 0 0 4px rgb(var(--smile-cyan-rgb) / 0.2);
 }
 
 /* Focus indicator for checkboxes and radio inputs */

@@ -34,7 +34,7 @@ function actionBar(pdfBtn) {
     const cb = onNewParticipant
     newBtn = h(
       'button',
-      { class: 'btn', id: 'newParticipantBtn', type: 'button' },
+      { class: 'btn smile-btn smile-btn--secondary', id: 'newParticipantBtn', type: 'button' },
       'New Participant',
     )
     newBtn.addEventListener('click', () => cb())
@@ -70,7 +70,7 @@ function actionBar(pdfBtn) {
 }
 
 function showError(el, msg) {
-  replace(el, h('div', { class: 'card warnbar', role: 'alert' }, msg), ...actionBar(null))
+  replace(el, h('div', { class: 'card smile-card warnbar', role: 'alert' }, msg), ...actionBar(null))
 }
 
 /**
@@ -108,13 +108,13 @@ export async function init(mountEl, { participantId, onNewParticipant: onNew } =
     if (!c) {
       replace(
         mountEl,
-        h('div', { class: 'card warnbar', role: 'alert' }, `No report found for ${participantId}`),
+        h('div', { class: 'card smile-card warnbar', role: 'alert' }, `No report found for ${participantId}`),
         ...actionBar(null),
       )
       return
     }
     destroyCharts()
-    const pdfBtn = h('button', { class: 'btn primary', id: 'pdfBtn', type: 'button' }, 'PDF')
+    const pdfBtn = h('button', { class: 'btn primary smile-btn smile-btn--primary', id: 'pdfBtn', type: 'button' }, 'PDF')
     pdfBtn.addEventListener('click', async () => {
       if (pdfBtn.disabled) return
       pdfBtn.disabled = true
