@@ -11,6 +11,7 @@ import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useCameraGuard } from '@/composables/useCameraGuard'
 import { useSessionStore } from '@/stores/session.js'
 import { ageFromStore, toPlrGender } from '@/utils/participant.js'
+import { registerModuleReset } from '@/utils/newParticipant.js'
 // Stops the rear camera (and torch) if the module left a stream running.
 useCameraGuard()
 
@@ -26,6 +27,9 @@ let disposed = false
 
 onMounted(async () => {
   plr = await import('@/modules/plr/app/main.js')
+  // The module keeps subject details and measurements in a singleton that outlives
+  // this view; register how to clear them for a new participant.
+  registerModuleReset('plr', plr.resetSession)
   // User may have navigated away while the module was loading.
   if (disposed || !mount.value) return
   // Pre-fill the subject details from the intake saved in the session store.

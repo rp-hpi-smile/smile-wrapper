@@ -121,7 +121,10 @@ async function startSetup() {
       thresholds: ctx.cfg.thresholds,
       onReady: startTest,
     })
+    // Reuse the already-loaded face model when repeating the assessment.
+    if (ctx.landmarker && ctx.landmarker.instance) ctx.setup.landmarker = ctx.landmarker
     await ctx.setup.start()
+    ctx.landmarker = ctx.setup.landmarker
   } catch (err) {
     showCameraError(err)
   }
@@ -198,6 +201,8 @@ async function finishTest(buffers) {
   // Pass per-phase buffers so the clinician view can draw time-series charts.
   renderClinician(result, emotionSummary, ctx.lastBuffers)
   showScreen('s4')
+  // Results are on screen, so "Repeat test" can now be used.
+  setResultNavEnabled(true)
 
   // Notify the Vue wrapper (if present) that the test is complete.
   window.__smileWrapper?.onSmileFaComplete?.(result)
@@ -251,7 +256,7 @@ function wireResultActions() {
     if (el) el.addEventListener('click', fn)
   }
 
-  on('btn-repeat', () => location.reload())
+  on('btn-repeat', () => resetAssessment())
   on('btn-clinician', () => showScreen('s5'))
   on('btn-clin-back', () => showScreen('s4'))
   on('btn-save-baseline', async () => {
@@ -274,6 +279,97 @@ function wireResultActions() {
       renderHistory()
     }
   })
+}
+
+/* ---- Repeat assessment ------------------------------------------------ */
+
+/**
+ * Throw away the finished assessment (buffers, result, charts, rendered
+ * results, camera) and return to S0 so the test can be run again from the
+ * start. Participant details entered on S1 are kept.
+ */
+function resetAssessment() {
+  // Stop anything still running.
+  try {
+    if (ctx.setup && ctx.setup._cancelLoop) ctx.setup._cancelLoop()
+  } catch {
+    /* already stopped */
+  }
+  if (ctx.setup && ctx.setup.camera) ctx.setup.camera.stop()
+  if (ctx.charts) ctx.charts.destroy()
+
+  ctx.setup = null
+  ctx.test = null
+  ctx.emotion = null
+  ctx.charts = null
+  ctx.lastBuffers = null
+  ctx.lastResult = null
+  ctx.lastEmotion = null
+  state.result = null
+  state.session = null
+  delete state.meta.M03
+
+  // Release the video elements (camera stream or offline file).
+  for (const id of ['setup-video', 'test-video']) {
+    const v = document.getElementById(id)
+    if (!v) continue
+    v.pause()
+    v.srcObject = null
+    v.removeAttribute('src')
+    v.load()
+  }
+
+  // Clear everything rendered for the previous run.
+  const clear = (id) => {
+    const el = document.getElementById(id)
+    if (el) el.replaceChildren()
+  }
+  ;['key-metrics', 'interpretation', 'face-diagram', 'phase-list'].forEach(clear)
+  document.querySelectorAll('.tab-panel').forEach((el) => el.replaceChildren())
+  const text = (id, value) => {
+    const el = document.getElementById(id)
+    if (el) el.textContent = value
+  }
+  text('indicator-label', '')
+  text('public-message', '')
+  text('affected-side', '')
+  text('score-value', '0')
+  text('instruction', '')
+  text('countdown-ring', '')
+  const ring = document.getElementById('score-ring-fill')
+  if (ring) ring.style.strokeDashoffset = ''
+  const fill = document.getElementById('quality-fill')
+  if (fill) fill.style.width = '0%'
+  const picto = document.getElementById('pictogram')
+  if (picto) picto.removeAttribute('src')
+  document
+    .querySelectorAll('#gate-checklist li')
+    .forEach((li) => li.classList.remove('is-pass', 'is-warn', 'is-fail'))
+
+  // Drop the old controller's click/change listeners by swapping in clones,
+  // so the next SetupController is the only one wired to them.
+  for (const id of ['btn-begin-test', 'video-file']) {
+    const el = document.getElementById(id)
+    if (!el) continue
+    const fresh = el.cloneNode(true)
+    if (id === 'btn-begin-test') fresh.disabled = true
+    if (id === 'video-file') fresh.value = ''
+    el.replaceWith(fresh)
+  }
+
+  setResultNavEnabled(false)
+  // The previous result is discarded, so the hub badge goes back to "not done".
+  window.__smileWrapper?.onModuleReset?.('smilefa')
+
+  showScreen('s0')
+}
+
+/** Enable/disable the result-screen action buttons together. */
+function setResultNavEnabled(enabled) {
+  for (const id of ['btn-next-test', 'btn-repeat', 'btn-save-baseline']) {
+    const el = document.getElementById(id)
+    if (el) el.disabled = !enabled
+  }
 }
 
 /* ---- S6 history ------------------------------------------------------- */

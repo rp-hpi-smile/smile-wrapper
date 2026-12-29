@@ -16,6 +16,7 @@ vi.mock('@/modules/summary/app/main.js', () => {
 
 import SummaryView from '../SummaryView.vue'
 import { useSessionStore } from '@/stores/session.js'
+import { registerModuleReset } from '@/utils/newParticipant.js'
 
 const styleTags = () => document.head.querySelectorAll('style[data-view-style="summary"]')
 
@@ -89,10 +90,13 @@ describe('SummaryView', () => {
       sex: 'f',
     })
     store.setModuleStatus('plr', 'done')
+    const resetModule = vi.fn()
+    registerModuleReset('test-module', resetModule)
 
     const { onNewParticipant } = init.mock.calls[0][1]
     await onNewParticipant()
 
+    expect(resetModule).toHaveBeenCalledTimes(1)
     expect(router.currentRoute.value.name).toBe('intake')
     expect(store.participant_id).toBe('')
     expect(store.session_id).toBe('')

@@ -85,6 +85,17 @@ export function setParticipant({ participant, age, sex } = {}) {
   if (sex !== undefined) state.meta.sex = sex
 }
 
+/* Full reset for a NEW participant: captures, results, participant meta and the
+   per-session options. Device settings (language, microphone) are kept. */
+export function resetSession() {
+  resetCaptures()
+  Object.assign(state.meta, { participant: '', age: '', sex: 'm', timepoint: '' })
+  state.optVowel = false
+  state.baseline = null
+  state.cppsCal = null
+  state.tab = 'pronunciation'
+}
+
 /* Reset everything except participant meta (used sparingly). */
 export function resetCaptures() {
   state.audio = {}

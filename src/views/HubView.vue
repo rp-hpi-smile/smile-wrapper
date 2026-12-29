@@ -2,7 +2,15 @@
   <div class="layout">
     <nav class="sidebar" :class="{ collapsed }">
       <div class="sidebar-header">
-        <span v-if="!collapsed">SMILE</span>
+        <button
+          v-if="!collapsed"
+          type="button"
+          class="brand"
+          title="Back to start (new participant)"
+          @click="onNewParticipant"
+        >
+          SMILE
+        </button>
         <button @click="collapsed = !collapsed">☰</button>
       </div>
       <ul class="nav-list">
@@ -40,6 +48,7 @@
 import { ref, computed, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/session.js'
+import { startNewParticipant } from '@/utils/newParticipant.js'
 
 const router = useRouter()
 const collapsed = ref(false)
@@ -51,6 +60,14 @@ const items = [
 ]
 
 const sessionStore = useSessionStore()
+
+// SMILE title: back to the intake form with a blank session and blank module
+// data for the next participant.
+async function onNewParticipant() {
+  if (!window.confirm('Return to the start and clear this session for a new participant?')) return
+  await startNewParticipant(router, sessionStore)
+}
+
 const statusOf = (item) => sessionStore.moduleStatus[item.key]
 const allCompleted = computed(() => items.every((item) => statusOf(item) !== 'idle'))
 const statusText = (item) =>
@@ -64,9 +81,23 @@ const statusText = (item) =>
 window.__smileWrapper = {
   ...window.__smileWrapper,
   onModuleStatus: (name, status) => sessionStore.setModuleStatus(name, status),
+  // "Next test" buttons inside modules: open the module after `name` in the nav order.
+  onNextModule: (name) => {
+    const next = items[items.findIndex((item) => item.key === name) + 1]
+    if (next) router.push(next.route)
+  },
+  // "Restart From First" (end of the last module): back to the first module.
+  onRestartFromFirst: () => router.push(items[0].route),
+  // "Repeat test" inside a module: its previous result is discarded, so clear its badge.
+  onModuleReset: (name) => sessionStore.setModuleStatus(name, 'idle'),
 }
 onUnmounted(() => {
-  if (window.__smileWrapper) delete window.__smileWrapper.onModuleStatus
+  if (window.__smileWrapper) {
+    delete window.__smileWrapper.onModuleStatus
+    delete window.__smileWrapper.onNextModule
+    delete window.__smileWrapper.onRestartFromFirst
+    delete window.__smileWrapper.onModuleReset
+  }
 })
 </script>
 
@@ -98,6 +129,19 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-header .brand {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sidebar-header .brand:hover {
+  text-decoration: underline;
 }
 
 .nav-list {

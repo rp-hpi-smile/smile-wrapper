@@ -257,24 +257,39 @@
 
 .results-screen__actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: var(--spacing-md);
   width: 100%;
-  max-width: 320px;
+  max-width: 560px;
 }
 
 .results-screen__btn {
   display: block;
-  width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
   padding: var(--spacing-md) var(--spacing-lg);
   border-radius: var(--border-radius-md);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-medium);
   font-family: var(--font-family);
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
   min-height: 44px;
   border: var(--border-width) solid transparent;
+}
+
+.results-screen__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.results-screen__btn--primary {
+  background-color: var(--color-accent-orange);
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
 .results-screen__btn--primary {
