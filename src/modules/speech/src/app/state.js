@@ -13,6 +13,11 @@ export const state = {
   /* participant / setup (Route 1) */
   meta: { participant: '', age: '', sex: 'm', timepoint: '' },
   lang: 'en',
+  /* language supplied by the host app (shown read-only with a "Change" link) */
+  hostLocks: { lang: false },
+  /* participant ID shown read-only in place of the participant code field;
+     meta.participant (what is exported) is not changed by it */
+  hostParticipantId: '',
 
   /* device / capture context */
   deviceId: null, // chosen microphone
@@ -83,6 +88,15 @@ export function setParticipant({ participant, age, sex } = {}) {
   if (participant !== undefined) state.meta.participant = participant
   if (age !== undefined) state.meta.age = String(age)
   if (sex !== undefined) state.meta.sex = sex
+}
+
+/* Language supplied by the host app (the wrapper's Intake). Call before
+   mountSpeech(). lang must be a SCRIPTS key; when locked the selector renders
+   read-only with a "Change" link that makes it editable again. */
+export function setHostSession({ lang, lockLang = false, participantId = '' } = {}) {
+  if (lang !== undefined) state.lang = lang
+  state.hostLocks = { lang: !!lockLang }
+  state.hostParticipantId = participantId || ''
 }
 
 /* Full reset for a NEW participant: captures, results, participant meta and the

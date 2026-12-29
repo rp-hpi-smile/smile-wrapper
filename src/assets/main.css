@@ -1,5 +1,29 @@
 @import './base.css';
 
+/*
+ * Visible viewport for the app shell. 100dvh excludes browser bars that are
+ * showing (100vh does not on iPad Safari); --smile-safe-h also removes the
+ * safe-area insets (status bar / home indicator in the Home Screen app), which
+ * the shell applies as padding. Module containers size to --smile-safe-h.
+ */
+:root {
+  --smile-vh: 100vh;
+  --smile-safe-h: calc(
+    var(--smile-vh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
+}
+@supports (height: 100dvh) {
+  :root {
+    --smile-vh: 100dvh;
+  }
+}
+/* base.css and the module stylesheets give body min-height: 100vh, which is
+   taller than the visible area while Safari's bars show and makes the page
+   scroll. The higher specificity wins over those later-loaded rules. */
+html body {
+  min-height: var(--smile-vh);
+}
+
 #app {
   max-width: 1280px;
   margin: 0 auto;

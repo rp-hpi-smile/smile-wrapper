@@ -99,6 +99,18 @@ function getScreenDescription(state: AppState): string {
   }
 }
 
+// Phase reported to the host app (SMILE wrapper hub) so it can fold its side
+// menu during camera steps. Harmless when running standalone.
+const CAPTURE_SCREENS = new Set<string>([
+  'cameraSetup',
+  'instruction',
+  'positionValidation',
+  'calibration',
+  'assessmentStart',
+  'assessment',
+])
+const RESULT_SCREENS = new Set<string>(['completion', 'failure', 'results'])
+
 function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPrefill }) {
   const [state, dispatch] = useAssessmentStateMachine()
   const speechSystem = useMemo(() => {
@@ -247,6 +259,15 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
     session.getRecordingManager().delete()
     setRecording(null)
   }, [session])
+
+  useEffect(() => {
+    const phase = CAPTURE_SCREENS.has(state.screen)
+      ? 'capture'
+      : RESULT_SCREENS.has(state.screen)
+        ? 'result'
+        : 'setup'
+    window.postMessage({ type: 'smile:phase', phase }, window.location.origin)
+  }, [state.screen])
 
   // Focus management: move focus to main content heading on screen transitions
   useEffect(() => {

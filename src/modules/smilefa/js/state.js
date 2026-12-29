@@ -51,6 +51,22 @@ export function showScreen(screen) {
     el.hidden = el.dataset.screen !== screen
   })
   for (const fn of listeners) fn(screen)
+  postPhase(screen)
+}
+
+/**
+ * Tell the host app (SMILE wrapper hub) whether this screen is a set-up,
+ * camera/capture or result step, so it can fold its side menu. Harmless when
+ * running standalone.
+ */
+function postPhase(screen) {
+  const phase =
+    screen === 's2' || screen === 's3'
+      ? 'capture'
+      : screen === 's4' || screen === 's5'
+        ? 'result'
+        : 'setup'
+  window.postMessage({ type: 'smile:phase', phase }, window.location.origin)
 }
 
 /**

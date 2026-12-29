@@ -64,6 +64,8 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
   const [declarationAccepted, setDeclarationAccepted] = useState(false)
 
   const prefilled = Boolean(initial?.name || initial?.gender || initial?.age !== undefined)
+  // Host participant ID is shown read-only; `name` stays the recorded value.
+  const hostId = initial?.participantId
 
   const trimmedName = name.trim()
   const ageNumber = Number.parseInt(age, 10)
@@ -143,13 +145,16 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
             </div>
             <div className="pd-start__fields">
               <label className="pd-field pd-field--name">
-                <span className="pd-field__label">Full name</span>
+                <span className="pd-field__label">{hostId ? 'Participant ID' : 'Full name'}</span>
                 <input
                   id="participant-name"
-                  className="pd-input"
+                  className={hostId ? 'pd-input pd-input--host' : 'pd-input'}
                   type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  value={hostId ?? name}
+                  readOnly={Boolean(hostId)}
+                  onChange={(e) => {
+                    if (!hostId) setName(e.target.value)
+                  }}
                   autoComplete="name"
                   aria-required="true"
                   aria-invalid={!nameValid}

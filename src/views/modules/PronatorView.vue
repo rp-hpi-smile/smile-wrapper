@@ -23,7 +23,9 @@ onMounted(async () => {
   if (disposed || !mount.value) return
   // Pre-fill the participant form from the intake saved in the session store.
   // Undefined values are left blank for the participant to complete.
+  // The participant ID is shown read-only; the recorded name stays full_name.
   unmountApp = init(mount.value, {
+    participantId: sessionStore.participant_id || undefined,
     name: sessionStore.full_name || undefined,
     gender: toPronatorGender(sessionStore.sex),
     age: ageFromStore(sessionStore.age),
@@ -50,14 +52,22 @@ onBeforeUnmount(() => {
  */
 #pronator-app {
   margin: -2rem;
-  min-width: 834px;
+  /* 1024 px iPad with the full 200 px menu leaves 824 px. */
+  min-width: 800px;
   /*
    * Fill the pane in the app's dark colour (--color-bg-primary) from the first
    * frame. The app's own stylesheet is only attached once the React chunk has
    * loaded, so without this the white host body shows while it loads.
    */
-  min-height: calc(100vh - var(--hub-topbar-height, 0px));
+  min-height: var(--smile-safe-h, 100vh);
   background-color: #050810;
+}
+
+/* Participant ID from Intake: read-only. */
+#pronator-app #participant-name[readonly] {
+  color: #00e5ff;
+  border-style: dashed;
+  cursor: default;
 }
 
 /* React root: fill the wrapper, don't expand to 100vh */
@@ -89,8 +99,7 @@ onBeforeUnmount(() => {
  * calibration, assessment, results) keep the natural-height layout above.
  */
 #pronator-app:has(.pd-start, .pd-setup) {
-  height: 100vh;
-  height: 100dvh;
+  height: var(--smile-safe-h, 100vh);
   overflow: hidden;
 }
 #pronator-app:has(.pd-start, .pd-setup) .app,

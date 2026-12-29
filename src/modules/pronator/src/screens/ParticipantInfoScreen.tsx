@@ -50,6 +50,8 @@ export function ParticipantInfoScreen({ dispatch, initial }: ParticipantInfoScre
   const [age, setAge] = useState(initial?.age !== undefined ? String(initial.age) : '')
   const [declarationAccepted, setDeclarationAccepted] = useState(false)
   const [attemptedSubmit, setAttemptedSubmit] = useState(false)
+  // Host participant ID is shown read-only; `name` stays the recorded value.
+  const hostId = initial?.participantId
 
   const trimmedName = name.trim()
   const ageNumber = Number.parseInt(age, 10)
@@ -101,14 +103,17 @@ export function ParticipantInfoScreen({ dispatch, initial }: ParticipantInfoScre
         {/* Name */}
         <div className="participant-screen__field">
           <label className="participant-screen__label" htmlFor="participant-name">
-            Full name
+            {hostId ? 'Participant ID' : 'Full name'}
           </label>
           <input
             id="participant-name"
             className="participant-screen__input"
             type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            value={hostId ?? name}
+            readOnly={Boolean(hostId)}
+            onChange={(e) => {
+              if (!hostId) setName(e.target.value)
+            }}
             autoComplete="name"
             aria-required="true"
             aria-invalid={attemptedSubmit && !nameValid}
