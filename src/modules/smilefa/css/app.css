@@ -179,17 +179,10 @@ select {
   grid-auto-rows: min-content 1fr min-content;
 }
 
+/* Look: shared .smile-card. */
 .col {
   position: relative;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--orange);
-  border-radius: var(--radius);
-  padding: var(--s5);
   overflow: auto;
-  box-shadow:
-    var(--shadow-md),
-    inset 0 1px 0 rgb(var(--smile-cyan-rgb) / 0.05);
 }
 
 .col--center-hero {
@@ -202,65 +195,18 @@ select {
 }
 
 /* ---- Buttons ---------------------------------------------------------- */
+/* Look: shared .smile-btn (variants below map to its modifiers). */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s2);
-  min-height: var(--tap);
-  padding: 0 var(--s5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel-2);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-weight: var(--fw-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    transform 0.08s ease,
-    box-shadow 0.15s ease;
-}
-.btn:hover:not(:disabled) {
-  background: var(--panel-3);
-  border-color: var(--cyan);
-  box-shadow: var(--shadow-sm);
 }
 .btn:active:not(:disabled) {
   transform: translateY(1px);
 }
-.btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
 
-.btn--primary {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: #1a0a00;
-  box-shadow: var(--glow-orange);
-}
-.btn--primary:hover:not(:disabled) {
-  background: var(--orange-2);
-  filter: brightness(1.05);
-  box-shadow: var(--glow-orange);
-}
 
-.btn--ghost {
-  background: transparent;
-}
-.btn--danger {
-  border-color: var(--red);
-  color: var(--red);
-  background: transparent;
-}
-.btn--danger:hover:not(:disabled) {
-  background: var(--red-tint);
-  box-shadow: 0 0 12px rgb(var(--smile-red-rgb) / 0.4);
-}
 .btn--lg {
   min-height: 56px;
   font-size: var(--fs-lg);
@@ -711,20 +657,13 @@ legend {
   flex: 1 1 auto;
   min-height: 0;
 }
+/* Look: shared .smile-card. */
 .result-card {
   position: relative;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--orange);
-  border-radius: var(--radius);
-  padding: var(--s6);
   display: flex;
   flex-direction: column;
   gap: var(--s4);
   overflow: auto;
-  box-shadow:
-    var(--shadow-md),
-    inset 0 1px 0 rgb(var(--smile-cyan-rgb) / 0.05);
 }
 .result-card--verdict {
   align-items: center;
@@ -939,14 +878,6 @@ legend {
 }
 
 /* ---- Result buttons (item 5) ------------------------------------------ */
-.btn--outline {
-  background: transparent;
-  border: 1.5px solid var(--cyan);
-  color: var(--cyan);
-}
-.btn--outline:hover:not(:disabled) {
-  background: var(--cyan-tint);
-}
 .btn-link {
   background: none;
   border: none;

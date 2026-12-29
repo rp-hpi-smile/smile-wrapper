@@ -168,61 +168,19 @@ p {
   color: #ff6a6a;
 }
 
+/* Look: shared .smile-card. */
 .card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 15px;
   margin: 12px 16px;
-  box-shadow: 0 0 22px -14px var(--accent-glow);
 }
 
+/* Look: shared .smile-btn. */
 .btn {
   appearance: none;
-  border: 1px solid var(--line);
-  background: var(--panel-2);
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 14px 16px;
-  border-radius: 6px;
   width: 100%;
-  cursor: pointer;
   touch-action: manipulation;
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s,
-    opacity 0.12s;
 }
 .btn:active {
   transform: scale(0.97);
-}
-.btn.primary {
-  background: var(--accent-2);
-  border-color: var(--accent-2);
-  color: var(--btn-text);
-  box-shadow: var(--glow-orange);
-}
-.btn.primary:not(:disabled):hover {
-  box-shadow:
-    0 0 20px rgb(var(--smile-orange-rgb) / 0.8),
-    0 0 40px rgb(var(--smile-orange-rgb) / 0.35);
-}
-.btn.secondary {
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent);
-  box-shadow: var(--glow-cyan);
-}
-.btn.secondary:not(:disabled):hover {
-  background: rgb(var(--smile-cyan-rgb) / 0.08);
-}
-.btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 .btn + .btn {
   margin-top: 10px;
@@ -236,32 +194,6 @@ p {
   flex: 1;
 }
 
-.badge {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.3);
-  color: var(--accent);
-}
-.badge.ok {
-  color: var(--good);
-  border-color: rgb(var(--smile-green-rgb) / 0.5);
-  background: rgb(var(--smile-green-rgb) / 0.1);
-}
-.badge.warn {
-  color: var(--warn);
-  border-color: rgb(var(--smile-amber-rgb) / 0.5);
-  background: rgb(var(--smile-amber-rgb) / 0.1);
-}
-.badge.bad {
-  color: var(--bad);
-  border-color: rgb(var(--smile-red-rgb) / 0.5);
-  background: rgb(var(--smile-red-rgb) / 0.1);
-}
 
 /* Capture screen */
 .stage {

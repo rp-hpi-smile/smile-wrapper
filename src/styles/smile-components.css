@@ -33,10 +33,10 @@
   box-shadow: 0 0 10px var(--smile-cyan);
 }
 .smile-header__brand {
+  flex: none;
   display: flex;
   align-items: baseline;
   gap: var(--smile-sp-12);
-  min-width: 0;
 }
 .smile-header__mark {
   font-family: var(--smile-display);
@@ -56,11 +56,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Optional middle content (session details, a note); it shrinks first. */
 .smile-header__aside {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--smile-sp-12);
-  margin-left: auto;
   min-width: 0;
 }
 .smile-header__note {

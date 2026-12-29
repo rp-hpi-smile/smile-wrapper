@@ -163,7 +163,7 @@ export function InstructionScreen({ dispatch, speechSystem }: InstructionScreenP
       {/* Controls */}
       <div className="instruction-screen__actions">
         <button
-          className="instruction-screen__btn instruction-screen__btn--replay"
+          className="instruction-screen__btn instruction-screen__btn--replay smile-btn smile-btn--secondary"
           onClick={handleReplay}
           type="button"
           aria-label="Replay Instructions"
@@ -171,7 +171,7 @@ export function InstructionScreen({ dispatch, speechSystem }: InstructionScreenP
           Replay Instructions
         </button>
         <button
-          className="instruction-screen__btn instruction-screen__btn--continue"
+          className="instruction-screen__btn instruction-screen__btn--continue smile-btn smile-btn--primary"
           onClick={handleContinue}
           type="button"
           disabled={isSpeaking}

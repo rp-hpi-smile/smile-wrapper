@@ -1,3 +1,5 @@
+import './PdShared.css'
+
 const STEPS = ['Details', 'Setup', 'Test', 'Result'] as const
 
 interface PdHeaderProps {

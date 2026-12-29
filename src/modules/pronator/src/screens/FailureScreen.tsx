@@ -82,14 +82,14 @@ export function FailureScreen({ dispatch, speechSystem, reason }: FailureScreenP
 
       <div className="failure-screen__actions">
         <button
-          className="failure-screen__btn failure-screen__btn--primary"
+          className="failure-screen__btn failure-screen__btn--primary smile-btn smile-btn--primary"
           onClick={() => dispatch({ type: 'REPEAT_ASSESSMENT' })}
           type="button"
         >
           Repeat Assessment
         </button>
         <button
-          className="failure-screen__btn failure-screen__btn--secondary"
+          className="failure-screen__btn failure-screen__btn--secondary smile-btn smile-btn--secondary"
           onClick={() => dispatch({ type: 'RETURN_HOME' })}
           type="button"
         >

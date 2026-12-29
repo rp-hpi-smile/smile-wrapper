@@ -153,7 +153,7 @@ export async function render(root) {
 
   const signalPanel = el(
     'section',
-    { class: 'panel live-wrap' },
+    { class: 'panel smile-card live-wrap' },
     el(
       'h2',
       { class: 'ptitle' },
@@ -175,7 +175,7 @@ export async function render(root) {
 
   const transcriptPanel = el(
     'section',
-    { class: 'panel transcript-panel' },
+    { class: 'panel smile-card transcript-panel' },
     el(
       'h2',
       { class: 'ptitle' },
@@ -205,7 +205,7 @@ export async function render(root) {
 
   const taskPanel = el(
     'section',
-    { class: 'panel' },
+    { class: 'panel smile-card' },
     el(
       'h2',
       { class: 'ptitle' },
@@ -235,7 +235,7 @@ export async function render(root) {
 
   const qualityPanel = el(
     'section',
-    { class: 'panel quality-panel' },
+    { class: 'panel smile-card quality-panel' },
     el(
       'h2',
       { class: 'ptitle' },
@@ -259,12 +259,12 @@ export async function render(root) {
     { class: 'record-footer' },
     el('span', { class: 'spacer' }),
     (() => {
-      const b = el('button', { id: 'repeatTest', disabled: true }, 'Repeat test')
+      const b = el('button', { id: 'repeatTest', class: 'smile-btn smile-btn--secondary', disabled: true }, 'Repeat test')
       b.addEventListener('click', () => repeatTest())
       return b
     })(),
     (() => {
-      const b = el('button', { class: 'go', id: 'nextTest', disabled: true }, 'Next test \u2192')
+      const b = el('button', { class: 'go smile-btn smile-btn--primary', id: 'nextTest', disabled: true }, 'Next test \u2192')
       b.addEventListener('click', () => window.__smileWrapper?.onNextModule?.('speech'))
       return b
     })(),
@@ -374,7 +374,7 @@ export async function render(root) {
 
     const recBtn = el(
       'button',
-      { class: rec ? 'stop' : 'go' },
+      { class: rec ? 'stop smile-btn smile-btn--danger' : 'go smile-btn smile-btn--primary' },
       rec ? '\u25a0 Stop' : done ? 'Record again' : '\u25cf Record',
     )
     recBtn.addEventListener('click', () => (rec ? doStop() : doStart(t)))
@@ -404,7 +404,7 @@ export async function render(root) {
       controls.appendChild(playBtn)
     }
 
-    const loadBtn = el('button', {}, 'Load audio')
+    const loadBtn = el('button', { class: 'smile-btn smile-btn--secondary' }, 'Load audio')
     const fileInput = el('input', { type: 'file', accept: 'audio/*', hidden: true })
     loadBtn.addEventListener('click', () => fileInput.click())
     fileInput.addEventListener('change', async (e) => {
@@ -441,7 +441,7 @@ export async function render(root) {
       role: 'img',
     })
     thumbRow.appendChild(cv)
-    const playBtn = el('button', {}, '\u25b6 Play')
+    const playBtn = el('button', { class: 'smile-btn smile-btn--secondary' }, '\u25b6 Play')
     // play / stop toggle for the captured clip
     playBtn.addEventListener('click', () => {
       if (thumbPlaying) {

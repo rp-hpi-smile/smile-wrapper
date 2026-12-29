@@ -118,7 +118,7 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
       <div className="pd-start__grid">
         {/* 01 Participant */}
         <section
-          className={`pd-card pd-start__details${nameValid && genderValid && ageValid ? ' is-complete' : ''}`}
+          className={`pd-card smile-card pd-start__details${nameValid && genderValid && ageValid ? ' is-complete' : ''}`}
         >
           <h1 className="pd-card__title">
             <span>01</span> Participant
@@ -212,7 +212,7 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
 
         {/* 02 Declaration + start */}
         <section
-          className={`pd-card pd-start__consent${declarationAccepted ? ' is-complete' : ''}`}
+          className={`pd-card smile-card pd-start__consent${declarationAccepted ? ' is-complete' : ''}`}
         >
           <h2 className="pd-card__title">
             <span>02</span> Declaration
@@ -262,7 +262,7 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
               {formValid ? 'Ready — camera setup is next' : `Still needed: ${missing.join(' · ')}`}
             </p>
             <button
-              className="pd-btn"
+              className="pd-btn smile-btn smile-btn--primary"
               type="submit"
               disabled={!formValid}
               aria-disabled={!formValid}

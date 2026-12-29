@@ -128,45 +128,9 @@ button {
   background: var(--red);
 }
 
+/* Look: shared .smile-btn (.primary -> --primary, others -> --secondary). */
 .btn {
-  min-height: var(--tap);
   padding: 0 16px;
-  background: transparent;
-  color: var(--cyan);
-  border: 1px solid var(--cyan);
-  border-radius: var(--radius);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    box-shadow 0.15s,
-    color 0.15s;
-}
-.btn:hover {
-  background: rgb(var(--smile-cyan-rgb) / 0.12);
-  box-shadow: 0 0 12px rgb(var(--smile-cyan-rgb) / 0.35);
-}
-.btn.primary {
-  background: var(--orange);
-  color: var(--smile-bg);
-  border-color: var(--orange);
-}
-.btn.primary:hover {
-  background: #ff8533;
-  box-shadow: var(--glow-orange);
-}
-.btn.sm {
-  min-height: 32px;
-  padding: 0 10px;
-  font-size: 11px;
-}
-.btn[disabled] {
-  opacity: 0.4;
-  cursor: not-allowed;
-  box-shadow: none;
 }
 .menu {
   position: relative;
@@ -273,11 +237,8 @@ main {
   max-width: 1760px;
   margin: 0 auto;
 }
+/* Look: shared .smile-card. */
 .card {
-  background: linear-gradient(180deg, var(--surface), var(--bg2));
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  box-shadow: var(--glow-cyan);
   padding: 16px 18px;
 }
 .card h2 {

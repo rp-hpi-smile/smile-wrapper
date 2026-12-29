@@ -325,7 +325,7 @@ export function AssessmentScreen({ dispatch, speechSystem }: AssessmentScreenPro
             {errorMessage}
           </p>
           <button
-            className="assessment-screen__btn assessment-screen__btn--retry"
+            className="assessment-screen__btn assessment-screen__btn--retry smile-btn smile-btn--secondary"
             onClick={handleRetry}
             type="button"
             aria-label="Retry starting the assessment"
@@ -418,7 +418,7 @@ export function AssessmentScreen({ dispatch, speechSystem }: AssessmentScreenPro
       {/* Stop button — visible and accessible via touch + keyboard */}
       <div className="assessment-screen__actions">
         <button
-          className="assessment-screen__btn assessment-screen__btn--stop"
+          className="assessment-screen__btn assessment-screen__btn--stop smile-btn smile-btn--danger"
           onClick={handleStop}
           type="button"
           aria-label="Stop assessment"

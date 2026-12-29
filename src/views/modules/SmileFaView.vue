@@ -17,7 +17,7 @@
       <SmileHeader module="Face" :active="step" aria-live="off" />
       <!-- S0 Welcome (shown first — user picks language, then Start → S2 setup) -->
       <section id="s0-welcome" class="screen" data-screen="s0" aria-label="Welcome">
-        <div class="col col--left">
+        <div class="col smile-card col--left">
           <h2 data-i18n="s0.language">Language</h2>
           <div
             id="language-select"
@@ -31,7 +31,7 @@
             <button class="lang-btn" data-lang="ta" type="button">தமிழ்</button>
           </div>
         </div>
-        <div class="col col--center col--center-hero">
+        <div class="col smile-card col--center col--center-hero">
           <p class="brand-eyebrow" data-i18n="brand.eyebrow">SMILE</p>
           <h1 class="brand-title" data-i18n="s0.title">Facial Asymmetry Screen</h1>
           <p class="brand-sub" data-i18n="s0.subtitle">
@@ -39,7 +39,7 @@
           </p>
           <button
             id="btn-start"
-            class="btn btn--primary btn--lg"
+            class="btn btn--primary btn--lg smile-btn smile-btn--primary"
             type="button"
             data-i18n="s0.start"
           >
@@ -56,7 +56,7 @@
             >
           </div>
         </div>
-        <div class="col col--right">
+        <div class="col smile-card col--right">
           <h2 data-i18n="s0.about">About</h2>
           <p class="disclaimer" data-i18n="s0.disclaimer">
             This tool measures facial movement asymmetry. It does not diagnose stroke. If symptoms
@@ -78,7 +78,7 @@
         <!-- (S1's own header strip is replaced by the shared SmileHeader above.) -->
 
         <!-- 01 Consent -->
-        <div class="fc-card fc-card--consent">
+        <div class="fc-card smile-card fc-card--consent">
           <h2 class="fc-title"><span>01</span> <i data-i18n="s1.consent">Consent</i></h2>
           <p class="fc-privacy">
             <span class="fc-privacy__icon" aria-hidden="true">
@@ -98,7 +98,7 @@
               ><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" /></svg
             ></span>
             <span class="fc-tile__text" data-i18n="s1.agree">I understand and consent (PDPA)</span>
-            <span class="fc-tag">PDPA</span>
+            <span class="fc-tag smile-chip smile-chip--info">PDPA</span>
           </label>
 
           <label class="fc-tile">
@@ -129,14 +129,14 @@
                 ><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg
               ></span>
             </p>
-            <button id="btn-to-setup" class="btn btn--primary fc-btn" type="button" disabled>
+            <button id="btn-to-setup" class="btn btn--primary fc-btn smile-btn smile-btn--primary" type="button" disabled>
               <span data-i18n="s1.continue">Continue</span> <span aria-hidden="true">→</span>
             </button>
           </div>
         </div>
 
         <!-- 02 Participant (pre-filled from Intake, still editable) -->
-        <fieldset class="fc-card fc-card--details">
+        <fieldset class="fc-card smile-card fc-card--details">
           <legend class="fc-title">
             <span>02</span> <i data-i18n="s1.symptoms">Symptoms &amp; history</i>
             <em class="fc-badge" title="Pre-filled from intake" aria-label="Pre-filled from intake"
@@ -282,7 +282,7 @@
          All element IDs used by smilefa's JS are unchanged. -->
       <section id="s2-setup" class="screen fa-test" data-screen="s2" aria-label="Setup" hidden>
         <div class="fa-stage-wrap">
-          <div class="camera-stage fa-stage">
+          <div class="camera-stage fa-stage smile-camera-stage">
             <video id="setup-video" class="camera-video" playsinline muted></video>
             <canvas id="setup-overlay" class="camera-overlay"></canvas>
             <div class="guide-oval" aria-hidden="true"></div>
@@ -298,7 +298,7 @@
         </div>
 
         <aside class="fa-rail">
-          <div class="fa-card fa-card--gates">
+          <div class="fa-card smile-card fa-card--gates">
             <h2 class="fa-card__title">
               <span>01</span> <i data-i18n="s2.checks">Quality checks</i>
             </h2>
@@ -330,7 +330,7 @@
             </ul>
           </div>
 
-          <div class="fa-card fa-card--tips">
+          <div class="fa-card smile-card fa-card--tips">
             <h2 class="fa-card__title"><span>02</span> <i data-i18n="s2.tips">Tips</i></h2>
             <ul class="tips">
               <li data-i18n="s2.tip.light">Face an even light source; avoid side lighting.</li>
@@ -345,7 +345,7 @@
 
           <button
             id="btn-begin-test"
-            class="btn btn--primary fa-begin"
+            class="btn btn--primary fa-begin smile-btn smile-btn--primary"
             type="button"
             disabled
             data-i18n="s2.begin"
@@ -359,7 +359,7 @@
          All element IDs used by smilefa's JS are unchanged. -->
       <section id="s3-test" class="screen fa-test" data-screen="s3" aria-label="Test" hidden>
         <div class="fa-stage-wrap">
-          <div class="camera-stage fa-stage">
+          <div class="camera-stage fa-stage smile-camera-stage">
             <video id="test-video" class="camera-video" playsinline muted></video>
             <canvas id="test-overlay" class="camera-overlay"></canvas>
 
@@ -381,7 +381,7 @@
         </div>
 
         <aside class="fa-rail">
-          <div class="fa-card fa-card--phases">
+          <div class="fa-card smile-card fa-card--phases">
             <h2 class="fa-card__title"><span>01</span> Phases</h2>
             <ol id="phase-list" class="phase-list"></ol>
             <div class="quality-meter" aria-label="Measurement quality">
@@ -392,7 +392,7 @@
             </div>
           </div>
 
-          <div class="fa-card fa-card--expr">
+          <div class="fa-card smile-card fa-card--expr">
             <h2 class="fa-card__title"><span>02</span> Expression</h2>
             <div class="fa-chart">
               <canvas id="emotion-chart" class="chart"></canvas>
@@ -420,7 +420,7 @@
           <div class="result-header__org">Republic Polytechnic</div>
         </header>
         <div class="result-grid">
-          <div class="result-card result-card--verdict">
+          <div class="result-card smile-card result-card--verdict">
             <div id="indicator" class="indicator" role="status" data-state="green">
               <span class="indicator__dot" aria-hidden="true"></span>
               <span id="indicator-label" class="indicator__label"></span>
@@ -438,11 +438,11 @@
             <p id="public-message" class="public-message"></p>
             <p id="affected-side" class="affected-side"></p>
           </div>
-          <div class="result-card result-card--diagram">
+          <div class="result-card smile-card result-card--diagram">
             <h3 class="result-card__title">Affected region</h3>
             <div id="face-diagram" class="face-diagram" aria-label="Affected region diagram"></div>
           </div>
-          <div class="result-card result-card--details">
+          <div class="result-card smile-card result-card--details">
             <a href="tel:995" id="emergency-cta" class="emergency-cta" role="button">
               <span class="emergency-cta__icon" aria-hidden="true">☎</span>
               <span class="emergency-cta__text">If symptoms are sudden, call 995 now</span>
@@ -454,17 +454,17 @@
             <div class="result-actions">
               <button
                 id="btn-next-test"
-                class="btn btn--primary"
+                class="btn btn--primary smile-btn smile-btn--primary"
                 type="button"
                 disabled
                 @click="goToNextTest"
               >
                 Next test →
               </button>
-              <button id="btn-repeat" class="btn btn--outline" type="button" disabled>
+              <button id="btn-repeat" class="btn btn--outline smile-btn smile-btn--secondary" type="button" disabled>
                 Repeat test
               </button>
-              <button id="btn-save-baseline" class="btn btn--outline" type="button" disabled>
+              <button id="btn-save-baseline" class="btn btn--outline smile-btn smile-btn--secondary" type="button" disabled>
                 Save as baseline
               </button>
             </div>
@@ -484,11 +484,11 @@
         hidden
       >
         <div class="clin-topbar">
-          <button id="btn-clin-back" class="btn btn--ghost" type="button">← Back to result</button>
+          <button id="btn-clin-back" class="btn btn--ghost smile-btn smile-btn--secondary" type="button">← Back to result</button>
           <div class="clin-topbar__actions">
-            <button id="btn-export-json" class="btn" type="button">Export JSON</button>
-            <button id="btn-export-csv" class="btn" type="button">Export CSV</button>
-            <button id="btn-print" class="btn" type="button">Print report</button>
+            <button id="btn-export-json" class="btn smile-btn smile-btn--secondary" type="button">Export JSON</button>
+            <button id="btn-export-csv" class="btn smile-btn smile-btn--secondary" type="button">Export CSV</button>
+            <button id="btn-print" class="btn smile-btn smile-btn--secondary" type="button">Print report</button>
           </div>
         </div>
         <div class="tabs" role="tablist">
@@ -505,17 +505,17 @@
 
       <!-- S6 History -->
       <section id="s6-history" class="screen" data-screen="s6" aria-label="History" hidden>
-        <div class="col col--left">
+        <div class="col smile-card col--left">
           <h2>Sessions</h2>
           <ul id="session-list" class="session-list"></ul>
         </div>
-        <div class="col col--center">
+        <div class="col smile-card col--center">
           <h2>Baseline trends</h2>
           <canvas id="trend-chart" class="chart"></canvas>
         </div>
-        <div class="col col--right">
-          <button id="btn-export-all" class="btn" type="button">Export all</button>
-          <button id="btn-delete-all" class="btn btn--danger" type="button">Delete all data</button>
+        <div class="col smile-card col--right">
+          <button id="btn-export-all" class="btn smile-btn smile-btn--secondary" type="button">Export all</button>
+          <button id="btn-delete-all" class="btn btn--danger smile-btn smile-btn--danger" type="button">Delete all data</button>
         </div>
       </section>
     </main>
@@ -792,12 +792,6 @@ onMounted(async () => {
   aspect-ratio: auto;
   width: min(100cqw, 100cqh * 16 / 9);
   height: min(100cqh, 100cqw / 0.84);
-  border-radius: 16px;
-  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.35);
-  box-shadow:
-    0 0 0 1px rgb(var(--smile-cyan-rgb) / 0.08),
-    0 0 32px rgb(var(--smile-cyan-rgb) / 0.18),
-    0 18px 48px rgba(0, 0, 0, 0.6);
 }
 
 /* HUD corner brackets */
@@ -953,11 +947,6 @@ onMounted(async () => {
 :is(#s2-setup, #s3-test) .fa-card {
   position: relative;
   padding: 16px 18px;
-  background:
-    linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent 40%), var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
 }
 :is(#s2-setup, #s3-test) .fa-card::after {
   content: '';
@@ -1311,28 +1300,11 @@ onMounted(async () => {
   min-height: 0;
   margin: 0;
   padding: 18px 22px 20px;
-  background:
-    linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent 40%), var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
   display: flex;
   flex-direction: column;
   transition:
     border-color 0.3s,
     box-shadow 0.3s;
-}
-#s1-consent .fc-card::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: calc(100% - 16px);
-  width: 22.6px;
-  height: 1px;
-  background: var(--cyan);
-  box-shadow: 0 0 6px var(--cyan);
-  transform-origin: top left;
-  transform: rotate(45deg);
 }
 #s1-consent .fc-card--consent:has(#m12-consent:checked) {
   border-color: rgb(var(--smile-cyan-rgb) / 0.55);
@@ -1553,27 +1525,6 @@ onMounted(async () => {
   min-width: 200px;
   min-height: 54px;
   padding: 0 32px;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-radius: 4px;
-  clip-path: polygon(
-    0 0,
-    calc(100% - 12px) 0,
-    100% 12px,
-    100% 100%,
-    12px 100%,
-    0 calc(100% - 12px)
-  );
-}
-#s1-consent .fc-btn:disabled {
-  color: var(--text-mute);
-  background: #1a2238;
-  box-shadow: none;
-  filter: none;
-  opacity: 1;
 }
 
 /* Details card */

@@ -85,14 +85,14 @@ function buildIntro() {
   s.appendChild(brand('details'))
   s.appendChild(disclaimerBanner())
 
-  const capCard = el('div', { class: 'card' }, [
+  const capCard = el('div', { class: 'card smile-card' }, [
     el('h2', {}, ['Device capabilities']),
     capBadge('Secure context (HTTPS)', caps.secureContext),
     capBadge('Camera (getUserMedia)', caps.hasGetUserMedia),
     capBadge('LED torch control', caps.torchSupported),
     capBadge('Voice guidance', caps.speechSupported),
   ])
-  const info = el('div', { class: 'card' }, [
+  const info = el('div', { class: 'card smile-card' }, [
     el('h2', {}, ['How it works']),
     el('p', { class: 'muted' }, [
       "The operator holds the phone and points the REAR camera and LED at the patient's eyes. Voice guidance says which eye to hold on. The app verifies the eye is centered, open, and in focus, then fires the LED and measures the pupil light reflex for each eye. It reports per-eye values and a neutral symmetric / asymmetric indicator.",
@@ -104,7 +104,7 @@ function buildIntro() {
 
   if (!caps.secureContext || !caps.hasGetUserMedia) {
     actions.appendChild(
-      el('div', { class: 'card' }, [
+      el('div', { class: 'card smile-card' }, [
         el('p', {}, [caps.reason]),
         el('p', { class: 'muted' }, [
           'Open this page over HTTPS on a phone (for example the GitHub Pages URL) to enable the camera.',
@@ -113,7 +113,7 @@ function buildIntro() {
     )
   } else if (!caps.torchSupported) {
     actions.appendChild(
-      el('div', { class: 'card' }, [
+      el('div', { class: 'card smile-card' }, [
         el('p', {}, [caps.reason]),
         el('p', { class: 'muted' }, [
           'Without LED control there is no controlled light stimulus, so a real PLR measurement cannot be performed. You can run a clearly-labeled demo (no stimulus) to see the workflow, or use an Android Chrome device with torch support for a real screening.',
@@ -124,7 +124,7 @@ function buildIntro() {
       el(
         'button',
         {
-          class: 'btn secondary',
+          class: 'btn smile-btn smile-btn--secondary',
           onclick: () => {
             config.demoMode = true
             config.externalLight = false
@@ -136,7 +136,7 @@ function buildIntro() {
       ),
     )
     actions.appendChild(
-      el('div', { class: 'card' }, [
+      el('div', { class: 'card smile-card' }, [
         el('p', { class: 'muted' }, [
           "External-light demo: hold a small torch in your other hand. The app tells you exactly when to shine it and when to switch it off, and measures the pupil response. This is an UNCONTROLLED manual stimulus (a quality caveat) — not the same as the phone's own LED and not pupillometer-grade.",
         ]),
@@ -146,7 +146,7 @@ function buildIntro() {
       el(
         'button',
         {
-          class: 'btn secondary',
+          class: 'btn smile-btn smile-btn--secondary',
           onclick: () => {
             config.demoMode = true
             config.externalLight = true
@@ -165,7 +165,7 @@ function buildIntro() {
       el(
         'button',
         {
-          class: 'btn primary',
+          class: 'btn smile-btn smile-btn--primary',
           onclick: () => {
             config.demoMode = false
             void startCapture()
@@ -177,7 +177,7 @@ function buildIntro() {
   }
 
   actions.appendChild(
-    el('button', { class: 'btn secondary', onclick: () => show('settings') }, [
+    el('button', { class: 'btn smile-btn smile-btn--secondary', onclick: () => show('settings') }, [
       'Protocol settings',
     ]),
   )
@@ -199,7 +199,7 @@ function cols(left, right) {
 function capBadge(label, ok) {
   return el('div', { class: 'field' }, [
     el('label', {}, [label]),
-    el('span', { class: `badge ${ok ? 'ok' : 'bad'}` }, [ok ? 'available' : 'unavailable']),
+    el('span', { class: `smile-chip smile-chip--${ok ? 'ok' : 'caution'}` }, [ok ? 'available' : 'unavailable']),
   ])
 }
 
@@ -210,7 +210,7 @@ function capBadge(label, ok) {
 let hostParticipantId = ''
 
 function buildSubjectCard() {
-  const card = el('div', { class: 'card' }, [
+  const card = el('div', { class: 'card smile-card' }, [
     el('h2', {}, ['Subject details']),
     el('p', { class: 'muted' }, [
       'Optional. Recorded on-device with this session and included in the export. Leave blank to keep the session anonymous.',
@@ -269,7 +269,7 @@ function buildSettings() {
   const s = screen('settings')
   s.appendChild(brand('setup'))
 
-  const card = el('div', { class: 'card' }, [el('h2', {}, ['Protocol'])])
+  const card = el('div', { class: 'card smile-card' }, [el('h2', {}, ['Protocol'])])
 
   const orderSel = el('select', {
     onchange: (e) => {
@@ -313,13 +313,13 @@ function buildSettings() {
   })
   card.appendChild(field('Voice guidance', voiceChk))
 
-  const thrCard = el('div', { class: 'card' }, [
+  const thrCard = el('div', { class: 'card smile-card' }, [
     el('h2', {}, ['Asymmetry threshold']),
     el('p', { class: 'muted' }, [
       'Unvalidated screening threshold. This is NOT a clinically validated cutoff and no such cutoff is implied. Higher = less sensitive. Adjust with care; the default is conservative.',
     ]),
   ])
-  const thrVal = el('span', { class: 'badge' }, [String(config.asymmetryThreshold)])
+  const thrVal = el('span', { class: 'smile-chip smile-chip--info' }, [String(config.asymmetryThreshold)])
   const thrRange = el('input', {
     type: 'range',
     min: '5',
@@ -338,7 +338,7 @@ function buildSettings() {
     ]),
   )
   const donePad = el('div', { class: 'pad' }, [
-    el('button', { class: 'btn primary', onclick: () => show('intro') }, ['Done']),
+    el('button', { class: 'btn smile-btn smile-btn--primary', onclick: () => show('intro') }, ['Done']),
   ])
   s.appendChild(cols([card], [thrCard, donePad]))
   return s
@@ -378,7 +378,7 @@ function buildCapture() {
   const s = screen('capture')
   s.appendChild(brand('test'))
 
-  const stage = el('div', { class: 'stage' })
+  const stage = el('div', { class: 'stage smile-camera-stage' })
   videoEl = el('video', { autoplay: 'true', playsinline: 'true', muted: 'true' })
   overlayEl = el('canvas', { class: 'overlay' })
   stage.appendChild(videoEl)
@@ -388,8 +388,9 @@ function buildCapture() {
   stage.appendChild(torchLiveEl)
 
   const hud = el('div', { class: 'hud' })
-  cueEl = el('div', { class: 'pill cue' }, ['Preparing…'])
-  hud.appendChild(cueEl)
+  // Status line slot of the shared camera stage.
+  cueEl = el('div', { class: 'smile-camera-stage__status' }, ['Preparing…'])
+  stage.appendChild(cueEl)
   stage.appendChild(hud)
 
   gateListEl = el('div', { class: 'gate-list' })
@@ -409,13 +410,13 @@ function buildCapture() {
   if (config.manualStart) {
     captureNowBtn = el(
       'button',
-      { class: 'btn primary', onclick: () => engine?.requestTrigger() },
+      { class: 'btn smile-btn smile-btn--primary', onclick: () => engine?.requestTrigger() },
       ['Capture now'],
     )
     captureBtns.push(captureNowBtn)
   }
   captureBtns.push(
-    el('button', { class: 'btn secondary', onclick: () => abortCapture() }, ['Stop']),
+    el('button', { class: 'btn smile-btn smile-btn--secondary', onclick: () => abortCapture() }, ['Stop']),
   )
   const controls = el('div', { class: 'capture-controls' }, captureBtns)
   stage.appendChild(controls)
@@ -748,7 +749,7 @@ function buildSubjectTable(result) {
     tb.appendChild(el('tr', {}, [el('td', {}, [label]), el('td', {}, [value])]))
   }
   table.appendChild(tb)
-  return el('div', { class: 'card' }, [el('h2', {}, ['Subject details']), table])
+  return el('div', { class: 'card smile-card' }, [el('h2', {}, ['Subject details']), table])
 }
 
 // Human-readable local rendering of an ISO timestamp; falls back to the raw
@@ -826,11 +827,11 @@ function renderResults(result) {
     )
   }
   table.appendChild(tb)
-  resLeft.push(el('div', { class: 'card' }, [el('h2', {}, ['Per-eye metrics']), table]))
+  resLeft.push(el('div', { class: 'card smile-card' }, [el('h2', {}, ['Per-eye metrics']), table]))
 
   const a = result.asymmetry
   resRight.push(
-    el('div', { class: 'card' }, [
+    el('div', { class: 'card smile-card' }, [
       el('h2', {}, ['Interocular asymmetry']),
       kv('Δ % constriction (pts)', num(a.constrictionDeltaPct)),
       kv('Δ mean velocity (mm/s)', num(a.velocityDelta)),
@@ -839,7 +840,7 @@ function renderResults(result) {
     ]),
   )
 
-  const plotCard = el('div', { class: 'card' }, [el('h2', {}, ['Pupil diameter vs time'])])
+  const plotCard = el('div', { class: 'card smile-card' }, [el('h2', {}, ['Pupil diameter vs time'])])
   const plotWrap = el('div', { class: 'plot-wrap' })
   const canvas = el('canvas', { class: 'plot' })
   plotWrap.appendChild(canvas)
@@ -868,7 +869,7 @@ function renderResults(result) {
     badge(`Blinks retested: ${q.blinksRetested}`, 'ok'),
     badge(`Focus conf: ${q.focusConfidence.toFixed(2)}`, q.focusConfidence < 0.25 ? 'bad' : 'ok'),
   ])
-  const qcard = el('div', { class: 'card' }, [el('h2', {}, ['Session quality']), flags])
+  const qcard = el('div', { class: 'card smile-card' }, [el('h2', {}, ['Session quality']), flags])
   if (q.notes.length) {
     const ul = el('ul', { class: 'muted' })
     for (const note of Array.from(new Set(q.notes))) {
@@ -880,8 +881,8 @@ function renderResults(result) {
   body.appendChild(cols(resLeft, resRight))
 
   const exportRow = el('div', { class: 'row' }, [
-    el('button', { class: 'btn', onclick: () => exportJSON(result) }, ['Export JSON']),
-    el('button', { class: 'btn', onclick: () => exportCSV(result) }, ['Export CSV']),
+    el('button', { class: 'btn smile-btn smile-btn--secondary', onclick: () => exportJSON(result) }, ['Export JSON']),
+    el('button', { class: 'btn smile-btn smile-btn--secondary', onclick: () => exportCSV(result) }, ['Export CSV']),
   ])
 
   const actionsPad = el('div', { class: 'pad' }, [exportRow])
@@ -894,13 +895,13 @@ function renderResults(result) {
 
   // Repeat / Next stay disabled until the module status is final: immediately
   // when nothing is sent, otherwise once the Sheets upload has finished.
-  const repeatBtn = el('button', { class: 'btn', disabled: true, onclick: repeatTest }, [
+  const repeatBtn = el('button', { class: 'btn smile-btn smile-btn--secondary', disabled: true, onclick: repeatTest }, [
     'Repeat Test',
   ])
   const nextBtn = el(
     'button',
     {
-      class: 'btn primary',
+      class: 'btn smile-btn smile-btn--primary',
       disabled: true,
       onclick: () => window.__smileWrapper?.onNextModule?.('plr'),
     },
@@ -955,7 +956,7 @@ async function autoSendToSheets(result, statusEl, actionRow) {
       const retry = el(
         'button',
         {
-          class: 'btn retry-sheets',
+          class: 'btn smile-btn smile-btn--secondary retry-sheets',
           onclick: async (e) => {
             const btn = e.currentTarget
             btn.disabled = true
@@ -990,7 +991,8 @@ function flagBadge(label, ok) {
 }
 
 function badge(text, kind) {
-  return el('span', { class: `badge ${kind}` }, [text])
+  // Shared chips; amber for quality warnings (red is kept for flagged results).
+  return el('span', { class: `smile-chip smile-chip--${kind === 'ok' ? 'ok' : 'caution'}` }, [text])
 }
 
 function num(v, dp = 2) {

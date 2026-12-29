@@ -83,11 +83,11 @@ export async function render(root) {
     root.appendChild(
       el(
         'section',
-        { class: 'panel' },
+        { class: 'panel smile-card' },
         el('h2', { class: 'ptitle' }, 'No recording yet'),
         el('p', { class: 'dim' }, 'Record the reading task first.'),
         (() => {
-          const b = el('button', { class: 'go' }, 'Go to recording \u2192')
+          const b = el('button', { class: 'go smile-btn smile-btn--primary' }, 'Go to recording \u2192')
           b.addEventListener('click', () => go('record'))
           return b
         })(),
@@ -167,7 +167,7 @@ export async function render(root) {
 
     return el(
       'section',
-      { class: 'panel' },
+      { class: 'panel smile-card' },
       el('h2', { class: 'ptitle' }, 'Headline'),
       el(
         'div',
@@ -240,7 +240,7 @@ export async function render(root) {
 
     const panel = el(
       'section',
-      { class: 'panel' },
+      { class: 'panel smile-card' },
       el(
         'h2',
         { class: 'ptitle' },
@@ -282,16 +282,16 @@ export async function render(root) {
         const mk = r.mk,
           has = isFinite(r.v)
         const badge = !has
-          ? el('span', { class: 'pill info' }, 'not measured')
+          ? el('span', { class: 'pill smile-chip smile-chip--na' }, 'not measured')
           : r.naLang
-            ? el('span', { class: 'pill watch' }, 'English norms only')
+            ? el('span', { class: 'pill smile-chip smile-chip--caution' }, 'English norms only')
             : r.uncal
-              ? el('span', { class: 'pill watch' }, 'needs calibration')
+              ? el('span', { class: 'pill smile-chip smile-chip--caution' }, 'needs calibration')
               : r.side === 'dys'
-                ? el('span', { class: 'pill out' }, 'resembles impaired')
+                ? el('span', { class: 'pill smile-chip smile-chip--flag' }, 'resembles impaired')
                 : r.side === 'mid'
-                  ? el('span', { class: 'pill watch' }, 'in the overlap')
-                  : el('span', { class: 'pill ok' }, 'resembles control')
+                  ? el('span', { class: 'pill smile-chip smile-chip--caution' }, 'in the overlap')
+                  : el('span', { class: 'pill smile-chip smile-chip--ok' }, 'resembles control')
         const lrTxt =
           !has || r.uncal || r.naLang
             ? ''
@@ -446,7 +446,7 @@ export async function render(root) {
     })
     return el(
       'section',
-      { class: 'panel' },
+      { class: 'panel smile-card' },
       el(
         'h2',
         { class: 'ptitle' },
@@ -494,7 +494,7 @@ export async function render(root) {
     })
     return el(
       'section',
-      { class: 'panel' },
+      { class: 'panel smile-card' },
       el('h2', { class: 'ptitle' }, 'Key metrics', el('span', { class: 'meta' }, 'plain figures')),
       cardsHost,
     )
@@ -604,7 +604,7 @@ export async function render(root) {
     renderBody()
     return el(
       'section',
-      { class: 'panel' },
+      { class: 'panel smile-card' },
       el(
         'h2',
         { class: 'ptitle' },
@@ -633,7 +633,7 @@ export async function render(root) {
     })
     return el(
       'section',
-      { class: 'panel' },
+      { class: 'panel smile-card' },
       el('h2', { class: 'ptitle' }, 'Signal views', el('span', { class: 'meta' }, 'per task')),
       el('div', { style: 'margin-bottom:12px' }, sel),
       el(
@@ -777,7 +777,7 @@ export async function render(root) {
 
     return el(
       'section',
-      { class: 'panel' },
+      { class: 'panel smile-card' },
       el(
         'h2',
         { class: 'ptitle' },
@@ -826,7 +826,7 @@ export async function render(root) {
 
   /* ---------- Export & baseline ---------- */
   function buildExport() {
-    const exportBtn = el('button', { class: 'go' }, 'Export JSON + CSV + WAV')
+    const exportBtn = el('button', { class: 'go smile-btn smile-btn--primary' }, 'Export JSON + CSV + WAV')
     exportBtn.addEventListener('click', () => {
       const stem = exportAll()
       toast('Exported ' + stem)
@@ -859,7 +859,7 @@ export async function render(root) {
         baseState.textContent = 'Could not read that file.'
       }
     })
-    const clearBtn = el('button', {}, 'Clear baseline')
+    const clearBtn = el('button', { class: 'smile-btn smile-btn--secondary' }, 'Clear baseline')
     clearBtn.addEventListener('click', () => {
       state.baseline = null
       baseState.textContent = 'No baseline loaded.'
@@ -868,7 +868,7 @@ export async function render(root) {
 
     return el(
       'section',
-      { class: 'panel' },
+      { class: 'panel smile-card' },
       el('h2', { class: 'ptitle' }, 'Export & baseline'),
       el('div', { class: 'export-row' }, exportBtn),
       el(

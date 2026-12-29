@@ -586,7 +586,7 @@ export function CameraSetupScreen({
           )}
           <p className="camera-setup-screen__permission-guidance">{getPermissionGuidance()}</p>
           <button
-            className="camera-setup-screen__btn camera-setup-screen__btn--retry"
+            className="camera-setup-screen__btn camera-setup-screen__btn--retry smile-btn smile-btn--secondary"
             onClick={() => {
               setPermissionState('requesting')
               requestCamera()
@@ -625,7 +625,7 @@ export function CameraSetupScreen({
       <div className="pd-setup__grid">
         {/* ── Camera stage ── */}
         <div className="pd-setup__stage-wrap">
-          <div className="pd-setup__stage">
+          <div className="pd-setup__stage smile-camera-stage">
             <div className="camera-setup-screen__preview-container" ref={previewContainerRef}>
               <video
                 ref={videoRef}
@@ -697,12 +697,12 @@ export function CameraSetupScreen({
 
         {/* ── Side panel: instructions + readiness + start ── */}
         <aside className="camera-setup-screen__side-panel pd-setup__rail">
-          <section className="pd-card pd-setup__how" aria-label="Position instructions">
+          <section className="pd-card smile-card pd-setup__how" aria-label="Position instructions">
             <h2 className="pd-card__title">
               <span>01</span> Position
               <span className="pd-card__title-aside">
                 <button
-                  className="pd-btn pd-btn--ghost pd-setup__replay"
+                  className="pd-btn pd-btn--ghost pd-setup__replay smile-btn smile-btn--secondary"
                   onClick={handleReplay}
                   type="button"
                   aria-label="Replay Instructions"
@@ -758,7 +758,7 @@ export function CameraSetupScreen({
           </section>
 
           <section
-            className={`pd-card pd-setup__ready${ready ? ' is-ready' : ''}`}
+            className={`pd-card smile-card pd-setup__ready${ready ? ' is-ready' : ''}`}
             aria-label="Readiness"
           >
             <h2 className="pd-card__title">
@@ -806,7 +806,7 @@ export function CameraSetupScreen({
               {/* Camera switch control */}
               {cameras.length > 1 && (
                 <button
-                  className="pd-btn pd-btn--ghost camera-setup-screen__btn--switch"
+                  className="pd-btn pd-btn--ghost camera-setup-screen__btn--switch smile-btn smile-btn--secondary"
                   onClick={handleSwitchCamera}
                   type="button"
                   data-testid="camera-switch-btn"
@@ -818,7 +818,7 @@ export function CameraSetupScreen({
               {/* Start — enabled when position confirmed */}
               {positionConfirmed ? (
                 <button
-                  className="pd-btn camera-setup-screen__btn--continue"
+                  className="pd-btn camera-setup-screen__btn--continue smile-btn smile-btn--primary"
                   onClick={handleContinue}
                   type="button"
                   data-testid="continue-btn"
@@ -827,7 +827,7 @@ export function CameraSetupScreen({
                 </button>
               ) : (
                 <button
-                  className="pd-btn"
+                  className="pd-btn smile-btn smile-btn--primary"
                   type="button"
                   disabled
                   aria-disabled="true"

@@ -196,37 +196,7 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-/* ---- Shared: card style matching Intake / Face (cut corner, numbered title) ---- */
-.speech-shell .page:has(> .session-grid) .panel,
-.speech-shell .page:has(> .record-split) .panel {
-  min-width: 0;
-  min-height: 0;
-  padding: 14px 18px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background:
-    linear-gradient(180deg, rgb(var(--smile-cyan-rgb) / 0.05), transparent 40%), var(--panel);
-  box-shadow: none;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-}
-.speech-shell .page:has(> .session-grid) .panel::before,
-.speech-shell .page:has(> .record-split) .panel::before {
-  top: 0;
-  left: calc(100% - 16px);
-  width: 22.6px;
-  height: 1px;
-  border: 0;
-  border-radius: 0;
-  opacity: 1;
-  background: var(--cyan);
-  box-shadow: 0 0 6px var(--cyan);
-  transform-origin: top left;
-  transform: rotate(45deg);
-}
-.speech-shell .page:has(> .session-grid) .panel::after,
-.speech-shell .page:has(> .record-split) .panel::after {
-  display: none;
-}
+/* ---- Shared: cards are .smile-card (numbered titles below) ---- */
 .speech-shell .page:has(> .session-grid) .ptitle,
 .speech-shell .page:has(> .record-split) .ptitle {
   justify-content: flex-start;
@@ -259,21 +229,6 @@ onUnmounted(() => {
   line-height: 1.4;
 }
 
-/* Primary buttons get the Intake/Face cut corners */
-.speech-shell .page:has(> .session-grid) button.go,
-.speech-shell .page:has(> .record-split) button.go,
-.speech-shell .page:has(> .record-split) button.stop {
-  min-height: 46px;
-  border-radius: 4px;
-  clip-path: polygon(
-    0 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% 100%,
-    10px 100%,
-    0 calc(100% - 10px)
-  );
-}
 .speech-shell .page:has(> .session-grid) button,
 .speech-shell .page:has(> .record-split) button {
   min-height: 44px;

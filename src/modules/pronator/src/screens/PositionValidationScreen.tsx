@@ -316,7 +316,7 @@ export function PositionValidationScreen({
           </p>
           <div className="position-validation-screen__timeout-actions">
             <button
-              className="position-validation-screen__btn position-validation-screen__btn--replay"
+              className="position-validation-screen__btn position-validation-screen__btn--replay smile-btn smile-btn--secondary"
               onClick={handleReplayInstructions}
               type="button"
               data-testid="replay-instructions-btn"
@@ -324,7 +324,7 @@ export function PositionValidationScreen({
               Replay Instructions
             </button>
             <button
-              className="position-validation-screen__btn position-validation-screen__btn--exit"
+              className="position-validation-screen__btn position-validation-screen__btn--exit smile-btn smile-btn--secondary"
               onClick={handleExitAssessment}
               type="button"
               data-testid="exit-assessment-btn"
