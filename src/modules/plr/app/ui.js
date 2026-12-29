@@ -1,4 +1,5 @@
 // Small helpers for building DOM without a framework.
+import { smileNotice } from "../../../styles/smileComponents.js";
 
 export function el(tag, props = {}, children = []) {
   const node = document.createElement(tag);
@@ -20,6 +21,7 @@ export function el(tag, props = {}, children = []) {
 export const DISCLAIMER_HTML =
   "<strong>Not a medical diagnosis.</strong> This is a screening and education tool only. It does not detect or rule out RAPD, optic neuropathy, or any condition. For clinical concern, refer to an ophthalmologist.";
 
+// Shared slim notice (one line, "More" expands); wording unchanged.
 export function disclaimerBanner() {
-  return el("div", { class: "disclaimer", html: DISCLAIMER_HTML });
+  return smileNotice({ html: DISCLAIMER_HTML });
 }

@@ -13,6 +13,8 @@
 
     <!-- App root — mirrors smilefa/index.html structure -->
     <main ref="mount" id="smilefa-app" class="app" aria-live="polite">
+      <!-- Shared header; the chip follows the module's screen (phase messages). -->
+      <SmileHeader module="Face" :active="step" aria-live="off" />
       <!-- S0 Welcome (shown first — user picks language, then Start → S2 setup) -->
       <section id="s0-welcome" class="screen" data-screen="s0" aria-label="Welcome">
         <div class="col col--left">
@@ -73,18 +75,7 @@
         aria-label="Consent and symptoms"
         hidden
       >
-        <header class="fc-head">
-          <div class="fc-brand">
-            <span class="fc-brand__mark">SMILE</span>
-            <span class="fc-brand__sub" data-i18n="s0.title">Facial Asymmetry Screen</span>
-          </div>
-          <ol class="fc-steps" aria-label="Progress">
-            <li class="on"><span>01</span> <i data-i18n="s1.consent">Consent</i></li>
-            <li><span>02</span></li>
-            <li><span>03</span></li>
-            <li><span>04</span></li>
-          </ol>
-        </header>
+        <!-- (S1's own header strip is replaced by the shared SmileHeader above.) -->
 
         <!-- 01 Consent -->
         <div class="fc-card fc-card--consent">
@@ -542,8 +533,12 @@ import { useCameraGuard } from '@/composables/useCameraGuard'
 import { useSessionStore } from '@/stores/session.js'
 import { toSmileFaGender, yearOfBirthFromAge } from '@/utils/participant.js'
 import { registerModuleReset } from '@/utils/newParticipant.js'
+import SmileHeader from '@/components/smile/SmileHeader.vue'
+import { useModuleStep } from '@/composables/useModuleStep'
 
 const mount = ref(null)
+// Header chip, from the step field of the module's phase messages.
+const step = useModuleStep('details')
 const router = useRouter()
 const sessionStore = useSessionStore()
 
@@ -687,10 +682,26 @@ onMounted(async () => {
   /* Visible viewport inside the hub; replaces smilefa's own .app 100dvh. */
   height: var(--smile-safe-h, 100vh);
   box-sizing: border-box;
-  /* Undo Pronator's global `.app` flex/overflow rules if that view was visited. */
-  display: block;
-  align-items: normal;
+  /* Header on top, the visible screen fills the rest. */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   overflow: visible;
+}
+/* The result screen's own SMILE header is replaced on screen by the shared one. */
+@media screen {
+  #smilefa-app .result-header {
+    display: none;
+  }
+}
+/* Shared header runs edge to edge over SmileFA's .app padding. */
+#smilefa-app > .smile-header {
+  margin: calc(var(--gap) * -1) calc(var(--gap) * -1) var(--gap);
+}
+#smilefa-app > .screen {
+  flex: 1;
+  min-height: 0;
+  height: auto;
 }
 
 /* Pronator's `.app::before` draws a fixed grid overlay; not wanted here. */
@@ -1203,18 +1214,14 @@ onMounted(async () => {
 /* ======================================================================
  * S1 Consent — one screen, no scrolling
  * ==================================================================== */
-#smilefa-app:has(> #s1-consent:not([hidden])) {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
+/* Shared header on top; the consent cards fill the rest. */
 #s1-consent.fa-consent {
-  flex: 0 1 auto;
+  flex: 1 1 auto;
   width: 100%;
   height: auto;
   max-height: 100%;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 14px 18px;
   align-content: stretch;
   max-width: 1240px;

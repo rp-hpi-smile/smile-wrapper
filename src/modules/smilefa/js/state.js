@@ -66,7 +66,11 @@ function postPhase(screen) {
       : screen === 's4' || screen === 's5'
         ? 'result'
         : 'setup'
-  window.postMessage({ type: 'smile:phase', phase }, window.location.origin)
+  // Header step chip: Details / Setup / Test / Result (history: none).
+  const step =
+    { s0: 'details', s1: 'details', s2: 'setup', s3: 'test', s4: 'result', s5: 'result' }[screen] ??
+    null
+  window.postMessage({ type: 'smile:phase', phase, step }, window.location.origin)
 }
 
 /**

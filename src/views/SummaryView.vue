@@ -4,12 +4,17 @@
   </div>
   <!-- .smile-module-summary: root that the report's stylesheet is scoped to -->
   <div v-else class="smile-module-summary summary-root">
-    <div v-if="language" class="summary-session" data-testid="summary-session">
-      <span class="summary-session__label">Participant ID</span>
-      <span class="summary-session__code">{{ participant_id }}</span>
-      <span class="summary-session__label">Language</span>
-      <span>{{ languageLabel(language) }}</span>
-    </div>
+    <!-- Shared header (no step chips on the report); session details on the right. -->
+    <SmileHeader module="Report" :steps="false">
+      <div class="summary-session" data-testid="summary-session">
+        <span class="summary-session__label">Participant ID</span>
+        <span class="summary-session__code">{{ participant_id }}</span>
+        <template v-if="language">
+          <span class="summary-session__label">Language</span>
+          <span>{{ languageLabel(language) }}</span>
+        </template>
+      </div>
+    </SmileHeader>
     <div ref="mount" id="summary-app" class="summary-app"></div>
   </div>
 </template>
@@ -28,6 +33,7 @@ import { attachViewStyles } from '@/utils/viewStyles.js'
 import { useSessionStore } from '@/stores/session.js'
 import { startNewParticipant } from '@/utils/newParticipant.js'
 import { languageLabel } from '@/utils/session.js'
+import SmileHeader from '@/components/smile/SmileHeader.vue'
 
 const sessionStore = useSessionStore()
 const { participant_id, language } = storeToRefs(sessionStore)
@@ -76,21 +82,30 @@ onBeforeUnmount(() => {
   min-height: var(--smile-vh, 100vh);
 }
 
-/* Session set-up from Intake, read-only. */
+/* Status-bar inset in the Home Screen app (the report is outside the hub). */
+.summary-root > .smile-header {
+  height: calc(56px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+/* The report paints its own page background (it is outside the hub). */
+.summary-root {
+  background-color: var(--smile-bg);
+  background-image:
+    linear-gradient(var(--smile-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--smile-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Session set-up from Intake, read-only (in the header). */
 .summary-session {
   display: flex;
   align-items: baseline;
   gap: 0.5rem 1rem;
-  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1.5rem 0.5rem;
-  border-bottom: 1px solid rgb(var(--smile-cyan-rgb) / 0.18);
-  background: var(--smile-bg);
-  color: var(--smile-text);
-  font-family: var(--smile-body);
-  font-size: 0.9rem;
+  font-size: var(--smile-fs-14);
 }
 .summary-session__label {
   font-family: var(--smile-display);
-  font-size: 0.6rem;
+  font-size: var(--smile-fs-12);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--smile-muted);

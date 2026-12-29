@@ -8,6 +8,7 @@ import { drawPlot, PLOT_COLORS } from './plot.js'
 import { exportCSV, exportJSON } from './export.js'
 import { sendToSheets } from './sheets.js'
 import { el, disclaimerBanner } from './ui.js'
+import { smileHeader } from '../../../styles/smileComponents.js'
 import { WakeListener } from './listen.js'
 import { APP_VERSION, SHEETS_WEBAPP_URL } from './config.js'
 import { smileColor } from '../../../styles/smileTokens.js'
@@ -56,14 +57,13 @@ const subject = {
 }
 
 // ---------- Brand header ----------
-function brand() {
-  return el('div', { class: 'brand' }, [
-    el('div', { class: 'dot' }),
-    el('div', {}, [
-      el('div', { class: 'title' }, ['PLR Screener']),
-      el('div', { class: 'sub' }, ['Screening & teaching demo — not a diagnostic device']),
-    ]),
-  ])
+// Shared SMILE header; step = the chip lit on this screen.
+function brand(step) {
+  return smileHeader({
+    module: 'Pupil',
+    active: step,
+    note: 'Screening & teaching demo — not a diagnostic device',
+  })
 }
 
 function screen(id) {
@@ -75,13 +75,14 @@ function show(id) {
   ;(app ?? document).querySelector(`#screen-${id}`)?.classList.add('active')
   // Tell the host app (SMILE wrapper hub) the phase so it can fold its side menu.
   const phase = id === 'capture' ? 'capture' : id === 'results' ? 'result' : 'setup'
-  window.postMessage({ type: 'smile:phase', phase }, window.location.origin)
+  const step = { intro: 'details', settings: 'setup', capture: 'test', results: 'result' }[id] ?? null
+  window.postMessage({ type: 'smile:phase', phase, step }, window.location.origin)
 }
 
 // ================= INTRO SCREEN =================
 function buildIntro() {
   const s = screen('intro')
-  s.appendChild(brand())
+  s.appendChild(brand('details'))
   s.appendChild(disclaimerBanner())
 
   const capCard = el('div', { class: 'card' }, [
@@ -266,7 +267,7 @@ function buildSubjectCard() {
 // ================= SETTINGS SCREEN =================
 function buildSettings() {
   const s = screen('settings')
-  s.appendChild(brand())
+  s.appendChild(brand('setup'))
 
   const card = el('div', { class: 'card' }, [el('h2', {}, ['Protocol'])])
 
@@ -375,6 +376,7 @@ let captureNowBtn
 
 function buildCapture() {
   const s = screen('capture')
+  s.appendChild(brand('test'))
 
   const stage = el('div', { class: 'stage' })
   videoEl = el('video', { autoplay: 'true', playsinline: 'true', muted: 'true' })
@@ -638,7 +640,7 @@ function abortCapture() {
 // ================= RESULTS =================
 function buildResults() {
   const s = screen('results')
-  s.appendChild(brand())
+  s.appendChild(brand('result'))
   s.appendChild(disclaimerBanner())
   s.appendChild(el('div', { id: 'results-body' }))
   return s

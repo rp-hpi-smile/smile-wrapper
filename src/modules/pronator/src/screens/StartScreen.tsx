@@ -7,6 +7,7 @@ import type {
 } from '../types/index'
 import type { SpeechSystem } from '../audio/SpeechSystem'
 import { PdHeader } from '../components/PdHeader'
+import { SmileNotice } from '../components/SmileNotice'
 import './StartScreen.css'
 
 /**
@@ -243,10 +244,10 @@ export function StartScreen({ dispatch, initial, onParticipant, speechSystem }: 
             </span>
           </label>
 
-          <p className="pd-start__note pd-start__note--warn">
+          <SmileNotice>
             This tool does not provide medical advice, diagnosis, or treatment recommendations. If
             you have concerns about your health, please consult a qualified healthcare provider.
-          </p>
+          </SmileNotice>
           <p className="pd-start__note pd-start__note--privacy">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" />

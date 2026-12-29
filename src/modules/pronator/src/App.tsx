@@ -110,6 +110,8 @@ const CAPTURE_SCREENS = new Set<string>([
   'assessment',
 ])
 const RESULT_SCREENS = new Set<string>(['completion', 'failure', 'results'])
+const DETAIL_SCREENS = new Set<string>(['welcome', 'howItWorks', 'participantInfo', 'safetyConfirmation'])
+const TEST_SCREENS = new Set<string>(['assessmentStart', 'assessment'])
 
 function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPrefill }) {
   const [state, dispatch] = useAssessmentStateMachine()
@@ -266,7 +268,14 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
       : RESULT_SCREENS.has(state.screen)
         ? 'result'
         : 'setup'
-    window.postMessage({ type: 'smile:phase', phase }, window.location.origin)
+    const step = DETAIL_SCREENS.has(state.screen)
+      ? 'details'
+      : TEST_SCREENS.has(state.screen)
+        ? 'test'
+        : RESULT_SCREENS.has(state.screen)
+          ? 'result'
+          : 'setup'
+    window.postMessage({ type: 'smile:phase', phase, step }, window.location.origin)
   }, [state.screen])
 
   // Focus management: move focus to main content heading on screen transitions
