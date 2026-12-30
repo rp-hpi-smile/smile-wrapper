@@ -5,11 +5,22 @@ import { useOptionalAssessmentSession } from '../session/AssessmentSessionContex
 import { CameraOverlay } from '../components/CameraOverlay';
 import { PdHeader } from '../components/PdHeader';
 import './AssessmentScreen.css';
+import '../components/PdLive.css';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 /** Assessment duration in seconds */
 const ASSESSMENT_DURATION = 30;
+
+/** Shown over the video until timing really starts (no static 30 before then). */
+export const GET_READY_TEXT = 'Get ready - keep your arms up';
+
+/** Status line while the 30 seconds run. */
+const RUNNING_TEXT = 'Assessment in progress — subject: keep your eyes closed';
+
+/** Countdown ring geometry (SVG units, 120 x 120 box). */
+const RING_R = 54;
+const RING_C = 2 * Math.PI * RING_R;
 
 /** Delay between position confirmation speech and eyes-closed instruction (ms) */
 const INTER_SPEECH_DELAY_MS = 2500;
@@ -341,43 +352,70 @@ export function AssessmentScreen({ dispatch, speechSystem }: AssessmentScreenPro
 
   const inStage = Boolean(session);
 
-  const timer = (
+  // The countdown only exists once timing has started; before that a "get
+  // ready" prompt is shown instead of a static 30.
+  const timerInner = (
     <div
-      className={`assessment-screen__timer-container${inStage ? ' smile-camera-stage__timer' : ''}`}
+      className="assessment-screen__timer"
+      role="timer"
+      aria-live="polite"
+      aria-atomic="true"
+      aria-label={`${timeRemaining} seconds remaining`}
     >
-      <div
-        className="assessment-screen__timer"
-        role="timer"
-        aria-live="polite"
-        aria-atomic="true"
-        aria-label={`${timeRemaining} seconds remaining`}
-      >
-        <span className="assessment-screen__timer-value">{timeRemaining}</span>
-        <span className="assessment-screen__timer-label">seconds remaining</span>
-      </div>
+      <span className="assessment-screen__timer-value">{timeRemaining}</span>
+      <span className="assessment-screen__timer-label">seconds remaining</span>
     </div>
   );
 
+  const timer = inStage ? (
+    // ~120 px ring, top-right over the video.
+    <div className="assessment-screen__timer-container pd-live__ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle className="pd-live__ring-track" cx="60" cy="60" r={RING_R} />
+        <circle
+          className="pd-live__ring-value"
+          cx="60"
+          cy="60"
+          r={RING_R}
+          strokeDasharray={RING_C}
+          strokeDashoffset={RING_C * (1 - timeRemaining / ASSESSMENT_DURATION)}
+        />
+      </svg>
+      {timerInner}
+    </div>
+  ) : (
+    <div className="assessment-screen__timer-container">{timerInner}</div>
+  );
+
+  const statusText = phase === 'starting' ? GET_READY_TEXT : RUNNING_TEXT;
+
   const status = (
-    <div className={`assessment-screen__status${inStage ? ' smile-camera-stage__status' : ''}`}>
-      {phase === 'starting' && (
-        <p className="assessment-screen__status-text">Preparing assessment…</p>
-      )}
-      {phase === 'running' && (
-        <p className="assessment-screen__status-text">Assessment in progress — subject: keep your eyes closed</p>
-      )}
+    <div className="assessment-screen__status">
+      <p className="assessment-screen__status-text">{statusText}</p>
     </div>
   );
 
   const captionBlock = caption && (
     <div
-      className={`assessment-screen__caption${inStage ? ' smile-camera-stage__instruction' : ''}`}
+      className="assessment-screen__caption"
       role="status"
       aria-live="polite"
       aria-atomic="true"
     >
       <p className="assessment-screen__caption-text">{caption}</p>
     </div>
+  );
+
+  // Stop button — visible and accessible via touch + keyboard
+  const stopButton = (
+    <button
+      className={`assessment-screen__btn assessment-screen__btn--stop smile-btn smile-btn--danger${inStage ? ' pd-live__stop' : ''}`}
+      onClick={handleStop}
+      type="button"
+      aria-label="Stop assessment"
+    >
+      Stop Assessment
+    </button>
   );
 
   // Live camera preview with pose markers so the operator can confirm the
@@ -399,7 +437,7 @@ export function AssessmentScreen({ dispatch, speechSystem }: AssessmentScreenPro
         height={displaySize.height}
         videoWidth={videoDimensions.width}
         videoHeight={videoDimensions.height}
-        objectFit="contain"
+        objectFit="cover"
         mirrored
         mode="tracking"
         poseLandmarks={poseLandmarks}
@@ -410,7 +448,7 @@ export function AssessmentScreen({ dispatch, speechSystem }: AssessmentScreenPro
 
   const inFrame = (
     <p
-      className="assessment-screen__inframe"
+      className={`assessment-screen__inframe${inStage ? ' pd-live__chip' : ''}`}
       aria-live="polite"
       style={{
         margin: '4px 0 0',
@@ -424,43 +462,47 @@ export function AssessmentScreen({ dispatch, speechSystem }: AssessmentScreenPro
   );
 
   return (
-    <div className="assessment-screen" role="region" aria-label="Assessment in Progress">
+    <div
+      className={`assessment-screen${inStage ? ' pd-live' : ''}`}
+      role="region"
+      aria-label="Assessment in Progress"
+    >
       <PdHeader step={2} />
-      {/* With a live session the timer, status line and caption sit in the
-          shared .smile-camera-stage slots over the preview; without one they
-          stack as plain blocks. Content and ARIA roles are the same. */}
+      {/* With a live session the camera fills the screen: countdown ring
+          top-right, "get ready" in the centre until timing starts, and the
+          instruction text + Stop in a bar across the bottom of the video.
+          Without one the same parts stack as plain blocks. */}
       {session ? (
-        <>
-          <div
-            className="assessment-screen__preview smile-camera-stage"
-            ref={previewContainerRef}
-          >
-            {preview}
-            {timer}
-            {status}
-            {captionBlock}
-          </div>
+        <div
+          className="assessment-screen__preview smile-camera-stage pd-live__stage"
+          ref={previewContainerRef}
+        >
+          {preview}
           {inFrame}
-        </>
+          {phase === 'running' && timer}
+          {phase === 'starting' && (
+            <div className="assessment-screen__status pd-live__center" role="status" aria-live="polite">
+              <p className="assessment-screen__status-text pd-live__center-title">{GET_READY_TEXT}</p>
+            </div>
+          )}
+          <div className="pd-live__bar">
+            <div className="pd-live__bar-text">
+              {captionBlock ||
+                (phase === 'running' && (
+                  <p className="assessment-screen__status-text">{RUNNING_TEXT}</p>
+                ))}
+            </div>
+            {stopButton}
+          </div>
+        </div>
       ) : (
         <>
-          {timer}
+          {phase === 'running' && timer}
           {status}
           {captionBlock}
+          <div className="assessment-screen__actions">{stopButton}</div>
         </>
       )}
-
-      {/* Stop button — visible and accessible via touch + keyboard */}
-      <div className="assessment-screen__actions">
-        <button
-          className="assessment-screen__btn assessment-screen__btn--stop smile-btn smile-btn--danger"
-          onClick={handleStop}
-          type="button"
-          aria-label="Stop assessment"
-        >
-          Stop Assessment
-        </button>
-      </div>
     </div>
   );
 }

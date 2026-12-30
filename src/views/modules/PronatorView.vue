@@ -95,24 +95,25 @@ onBeforeUnmount(() => {
 
 /*
  * One-screen layout for the combined Start (details + declaration) and
- * Setup (camera + instructions) screens. Everything fits the iPad landscape
- * viewport — no page scrolling. Other screens (position validation,
- * calibration, assessment, results) keep the natural-height layout above.
+ * Setup (camera + instructions) screens, and the live camera screens
+ * (.pd-live: position check, calibration, assessment). Everything fits the
+ * iPad landscape viewport — no page scrolling. Other screens (results,
+ * failure) keep the natural-height layout above.
  */
-#pronator-app:has(.pd-start, .pd-setup) {
+#pronator-app:has(.pd-start, .pd-setup, .pd-live) {
   height: var(--smile-safe-h, 100vh);
   overflow: hidden;
 }
-#pronator-app:has(.pd-start, .pd-setup) .app,
-#pronator-app:has(.pd-start, .pd-setup) .compatibility-gate {
+#pronator-app:has(.pd-start, .pd-setup, .pd-live) .app,
+#pronator-app:has(.pd-start, .pd-setup, .pd-live) .compatibility-gate {
   height: 100%;
 }
-#pronator-app:has(.pd-start, .pd-setup) .app__portrait-container {
+#pronator-app:has(.pd-start, .pd-setup, .pd-live) .app__portrait-container {
   height: 100%;
   padding: 16px 22px 18px;
   justify-content: stretch;
 }
-#pronator-app:has(.pd-start, .pd-setup) .app__screen {
+#pronator-app:has(.pd-start, .pd-setup, .pd-live) .app__screen {
   flex: 1;
   min-height: 0;
   padding: 0;
@@ -123,7 +124,7 @@ onBeforeUnmount(() => {
   justify-content: stretch;
 }
 @media (max-height: 760px) {
-  #pronator-app:has(.pd-start, .pd-setup) .app__portrait-container {
+  #pronator-app:has(.pd-start, .pd-setup, .pd-live) .app__portrait-container {
     padding: 12px 20px 14px;
   }
 }

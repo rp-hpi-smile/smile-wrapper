@@ -1,51 +1,30 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, act } from '@testing-library/react'
 import {
   CompletionScreen,
-  COMPLETION_MESSAGE,
-  POST_SPEECH_DELAY_MS,
-  NO_SPEECH_FALLBACK_DELAY_MS,
-} from './CompletionScreen';
-import type { SpeechSystem } from '../audio/SpeechSystem';
-import type { PronatorDriftAssessment } from '../types/index';
+  SPINNER_DELAY_MS,
+  RESULT_POLL_MS,
+  RESULT_WAIT_MAX_MS,
+} from './CompletionScreen'
+import type { SpeechSystem } from '../audio/SpeechSystem'
+import type { PronatorDriftAssessment } from '../types/index'
 
 // ─── Test Helpers ────────────────────────────────────────────────────────────
 
-/**
- * Creates a mock SpeechSystem for testing.
- */
-function createMockSpeechSystem(options?: {
-  failOnSpeak?: boolean;
-  muted?: boolean;
-  unavailable?: boolean;
-}): SpeechSystem {
-  const captionListeners: Array<(caption: string | null) => void> = [];
-
-  const mock = {
-    speak: vi.fn(async (text: string) => {
-      if (options?.failOnSpeak) {
-        throw new Error('Speech synthesis failed');
-      }
-      captionListeners.forEach(cb => cb(text));
-      captionListeners.forEach(cb => cb(null));
-    }),
+function createMockSpeechSystem(): SpeechSystem {
+  return {
+    speak: vi.fn(async () => {}),
     cancel: vi.fn(),
     setVolume: vi.fn(),
     setMuted: vi.fn(),
-    isMuted: vi.fn(() => options?.muted ?? false),
-    isAvailable: vi.fn(() => !(options?.unavailable ?? false)),
+    isMuted: vi.fn(() => false),
+    isAvailable: vi.fn(() => true),
     getCurrentCaption: vi.fn(() => null),
-    onCaptionChange: vi.fn((callback: (caption: string | null) => void) => {
-      captionListeners.push(callback);
-    }),
-  } as unknown as SpeechSystem;
-
-  return mock;
+    onCaptionChange: vi.fn(),
+  } as unknown as SpeechSystem
 }
 
-/**
- * Creates a minimal mock PronatorDriftAssessment for testing.
- */
+/** Minimal mock PronatorDriftAssessment. */
 function createMockAssessment(): PronatorDriftAssessment {
   return {
     assessmentId: 'test-uuid-1234',
@@ -99,280 +78,148 @@ function createMockAssessment(): PronatorDriftAssessment {
       confidence: 0.88,
     },
     overallClassification: 'no_significant_drift',
-  };
+  }
 }
 
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
 describe('CompletionScreen', () => {
-  const mockDispatch = vi.fn();
-  let mockSpeech: SpeechSystem;
-  let mockAssessment: PronatorDriftAssessment;
+  const mockDispatch = vi.fn()
+  let mockAssessment: PronatorDriftAssessment
 
   beforeEach(() => {
-    vi.useFakeTimers();
-    mockDispatch.mockClear();
-    mockSpeech = createMockSpeechSystem();
-    mockAssessment = createMockAssessment();
-  });
+    vi.useFakeTimers()
+    mockDispatch.mockClear()
+    mockAssessment = createMockAssessment()
+  })
 
   afterEach(() => {
-    vi.useRealTimers();
-  });
+    vi.useRealTimers()
+  })
 
-  it('renders with "Assessment Complete" region label', async () => {
+  it('shows results straight away when the result is ready (no spinner)', async () => {
     await act(async () => {
       render(
         <CompletionScreen
           dispatch={mockDispatch}
-          speechSystem={mockSpeech}
+          buildAssessment={() => mockAssessment}
+          isResultReady={() => true}
+        />,
+      )
+    })
+    expect(mockDispatch).toHaveBeenCalledWith({ type: 'SHOW_RESULTS', assessment: mockAssessment })
+    expect(screen.queryByText('Preparing results…')).toBeNull()
+  })
+
+  it('treats the result as ready when no readiness check is given', async () => {
+    await act(async () => {
+      render(<CompletionScreen dispatch={mockDispatch} assessment={mockAssessment} />)
+    })
+    expect(mockDispatch).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not speak the completion message (it plays on the Results screen)', async () => {
+    const speech = createMockSpeechSystem()
+    await act(async () => {
+      render(
+        <CompletionScreen
+          dispatch={mockDispatch}
+          speechSystem={speech}
           assessment={mockAssessment}
-        />
-      );
-    });
-    expect(screen.getByRole('region', { name: 'Assessment Complete' })).toBeDefined();
-  });
+        />,
+      )
+    })
+    expect(speech.speak).not.toHaveBeenCalled()
+  })
 
-  it('displays "Assessment complete" heading', async () => {
+  it('shows a spinner only once processing takes longer than 1 s', async () => {
+    let ready = false
     await act(async () => {
       render(
         <CompletionScreen
           dispatch={mockDispatch}
-          speechSystem={mockSpeech}
-          assessment={mockAssessment}
-        />
-      );
-    });
-    expect(screen.getByText('Assessment complete')).toBeDefined();
-  });
+          buildAssessment={() => mockAssessment}
+          isResultReady={() => ready}
+        />,
+      )
+    })
+    await act(async () => {
+      vi.advanceTimersByTime(SPINNER_DELAY_MS - 100)
+    })
+    expect(screen.queryByText('Preparing results…')).toBeNull()
+    await act(async () => {
+      vi.advanceTimersByTime(200)
+    })
+    expect(screen.getByText('Preparing results…')).toBeDefined()
+    expect(mockDispatch).not.toHaveBeenCalled()
 
-  it('speaks the completion message on mount', async () => {
+    ready = true
+    await act(async () => {
+      vi.advanceTimersByTime(RESULT_POLL_MS)
+    })
+    expect(mockDispatch).toHaveBeenCalledTimes(1)
+  })
+
+  it('builds the assessment at the moment results are shown', async () => {
+    let ready = false
+    const build = vi.fn(() => mockAssessment)
     await act(async () => {
       render(
         <CompletionScreen
           dispatch={mockDispatch}
-          speechSystem={mockSpeech}
-          assessment={mockAssessment}
-        />
-      );
-    });
-    expect(mockSpeech.speak).toHaveBeenCalledWith(
-      COMPLETION_MESSAGE,
-      expect.objectContaining({ rate: expect.any(Number) })
-    );
-  });
+          buildAssessment={build}
+          isResultReady={() => ready}
+        />,
+      )
+    })
+    expect(build).not.toHaveBeenCalled()
+    ready = true
+    await act(async () => {
+      vi.advanceTimersByTime(RESULT_POLL_MS)
+    })
+    expect(build).toHaveBeenCalledTimes(1)
+  })
 
-  it('dispatches SHOW_RESULTS with assessment data after speech + 2s delay', async () => {
+  it('shows results anyway after the longest wait when no result is stored', async () => {
     await act(async () => {
       render(
         <CompletionScreen
           dispatch={mockDispatch}
-          speechSystem={mockSpeech}
-          assessment={mockAssessment}
-        />
-      );
-    });
-
-    // Speech completes immediately in mock, then 2s delay
+          buildAssessment={() => mockAssessment}
+          isResultReady={() => false}
+        />,
+      )
+    })
     await act(async () => {
-      vi.advanceTimersByTime(POST_SPEECH_DELAY_MS);
-    });
+      vi.advanceTimersByTime(RESULT_WAIT_MAX_MS - RESULT_POLL_MS * 2)
+    })
+    expect(mockDispatch).not.toHaveBeenCalled()
+    await act(async () => {
+      vi.advanceTimersByTime(RESULT_POLL_MS * 3)
+    })
+    expect(mockDispatch).toHaveBeenCalledTimes(1)
+  })
 
-    expect(mockDispatch).toHaveBeenCalledWith({
-      type: 'SHOW_RESULTS',
-      assessment: mockAssessment,
-    });
-  });
-
-  it('does NOT dispatch SHOW_RESULTS before 2s delay after speech completes', async () => {
+  it('dispatches SHOW_RESULTS only once', async () => {
     await act(async () => {
       render(
         <CompletionScreen
           dispatch={mockDispatch}
-          speechSystem={mockSpeech}
-          assessment={mockAssessment}
-        />
-      );
-    });
-
-    // Advance less than the post-speech delay
+          buildAssessment={() => mockAssessment}
+          isResultReady={() => true}
+        />,
+      )
+    })
     await act(async () => {
-      vi.advanceTimersByTime(POST_SPEECH_DELAY_MS - 100);
-    });
+      vi.advanceTimersByTime(RESULT_WAIT_MAX_MS * 2)
+    })
+    expect(mockDispatch).toHaveBeenCalledTimes(1)
+  })
 
-    expect(mockDispatch).not.toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'SHOW_RESULTS' })
-    );
-  });
-
-  it('uses fallback path when speech system is unavailable', async () => {
-    const unavailableSpeech = createMockSpeechSystem({ unavailable: true });
-
+  it('has an accessible region label', async () => {
     await act(async () => {
-      render(
-        <CompletionScreen
-          dispatch={mockDispatch}
-          speechSystem={unavailableSpeech}
-          assessment={mockAssessment}
-        />
-      );
-    });
-
-    // Should show on-screen completion message
-    expect(screen.getByText(COMPLETION_MESSAGE)).toBeDefined();
-
-    // Should NOT dispatch immediately
-    expect(mockDispatch).not.toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'SHOW_RESULTS' })
-    );
-
-    // Wait 5 seconds then dispatches
-    await act(async () => {
-      vi.advanceTimersByTime(NO_SPEECH_FALLBACK_DELAY_MS);
-    });
-
-    expect(mockDispatch).toHaveBeenCalledWith({
-      type: 'SHOW_RESULTS',
-      assessment: mockAssessment,
-    });
-  });
-
-  it('uses fallback path when speech system is muted', async () => {
-    const mutedSpeech = createMockSpeechSystem({ muted: true });
-
-    await act(async () => {
-      render(
-        <CompletionScreen
-          dispatch={mockDispatch}
-          speechSystem={mutedSpeech}
-          assessment={mockAssessment}
-        />
-      );
-    });
-
-    // Should show on-screen completion message
-    expect(screen.getByText(COMPLETION_MESSAGE)).toBeDefined();
-
-    // Wait 5 seconds then dispatches
-    await act(async () => {
-      vi.advanceTimersByTime(NO_SPEECH_FALLBACK_DELAY_MS);
-    });
-
-    expect(mockDispatch).toHaveBeenCalledWith({
-      type: 'SHOW_RESULTS',
-      assessment: mockAssessment,
-    });
-  });
-
-  it('uses fallback path when no speech system is provided', async () => {
-    await act(async () => {
-      render(
-        <CompletionScreen
-          dispatch={mockDispatch}
-          speechSystem={undefined}
-          assessment={mockAssessment}
-        />
-      );
-    });
-
-    // Should show on-screen completion message
-    expect(screen.getByText(COMPLETION_MESSAGE)).toBeDefined();
-
-    // Wait 5 seconds then dispatches
-    await act(async () => {
-      vi.advanceTimersByTime(NO_SPEECH_FALLBACK_DELAY_MS);
-    });
-
-    expect(mockDispatch).toHaveBeenCalledWith({
-      type: 'SHOW_RESULTS',
-      assessment: mockAssessment,
-    });
-  });
-
-  it('falls back to 5s delay when speech fails', async () => {
-    const failingSpeech = createMockSpeechSystem({ failOnSpeak: true });
-
-    await act(async () => {
-      render(
-        <CompletionScreen
-          dispatch={mockDispatch}
-          speechSystem={failingSpeech}
-          assessment={mockAssessment}
-        />
-      );
-    });
-
-    // Should show on-screen message after failure
-    expect(screen.getByText(COMPLETION_MESSAGE)).toBeDefined();
-
-    // Should not dispatch before 5s
-    expect(mockDispatch).not.toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'SHOW_RESULTS' })
-    );
-
-    // Wait 5 seconds then dispatches
-    await act(async () => {
-      vi.advanceTimersByTime(NO_SPEECH_FALLBACK_DELAY_MS);
-    });
-
-    expect(mockDispatch).toHaveBeenCalledWith({
-      type: 'SHOW_RESULTS',
-      assessment: mockAssessment,
-    });
-  });
-
-  it('shows a waiting indicator while speech is playing', async () => {
-    // Use a speech system that resolves after a delay to simulate speech duration
-    const slowSpeech = createMockSpeechSystem();
-    (slowSpeech.speak as ReturnType<typeof vi.fn>).mockImplementation(
-      () => new Promise((resolve) => setTimeout(resolve, 3000))
-    );
-
-    await act(async () => {
-      render(
-        <CompletionScreen
-          dispatch={mockDispatch}
-          speechSystem={slowSpeech}
-          assessment={mockAssessment}
-        />
-      );
-    });
-
-    expect(screen.getByText('Playing completion message…')).toBeDefined();
-  });
-
-  it('shows "Preparing results" text after speech completes but before SHOW_RESULTS', async () => {
-    await act(async () => {
-      render(
-        <CompletionScreen
-          dispatch={mockDispatch}
-          speechSystem={mockSpeech}
-          assessment={mockAssessment}
-        />
-      );
-    });
-
-    // Speech completes immediately in mock, transition to 'waiting' phase
-    expect(screen.getByText('Preparing results…')).toBeDefined();
-  });
-
-  it('does not dispatch SHOW_RESULTS without assessment data', async () => {
-    await act(async () => {
-      render(
-        <CompletionScreen
-          dispatch={mockDispatch}
-          speechSystem={mockSpeech}
-          assessment={undefined}
-        />
-      );
-    });
-
-    await act(async () => {
-      vi.advanceTimersByTime(POST_SPEECH_DELAY_MS);
-    });
-
-    expect(mockDispatch).not.toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'SHOW_RESULTS' })
-    );
-  });
-});
+      render(<CompletionScreen dispatch={mockDispatch} isResultReady={() => false} />)
+    })
+    expect(screen.getByRole('region', { name: 'Assessment Complete' })).toBeDefined()
+  })
+})

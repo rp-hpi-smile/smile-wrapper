@@ -18,7 +18,9 @@ import { CVWorkerManager } from '../cv/CVWorkerManager';
 import type { CVWorkerManagerConfig } from '../cv/CVWorkerManager';
 import { detectExtendedArm } from '../analysis/ArmPoseDetector';
 import { useOptionalAssessmentSession } from '../session/AssessmentSessionContext';
+import { PdHeader } from '../components/PdHeader';
 import './PositionValidationScreen.css';
+import '../components/PdLive.css';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -359,11 +361,15 @@ export function PositionValidationScreen({
   const holdPercentage = Math.round((handConfirmCountRef.current / HAND_CONFIRM_FRAMES) * 100);
 
   return (
-    <div className="position-validation-screen" role="region" aria-label="Position Validation">
-      <h2 className="position-validation-screen__title">Hold Your {armLabel} Arm Steady</h2>
+    <div className="position-validation-screen pd-live" role="region" aria-label="Position Validation">
+      <PdHeader step={2} />
 
-      {/* Live camera preview with overlay */}
-      <div className="position-validation-screen__preview-container" ref={previewContainerRef}>
+      {/* Full-size live camera stage: skeleton + shoulder-height line, title
+          on top, hold progress and feedback in a bar across the bottom. */}
+      <div
+        className="position-validation-screen__preview-container smile-camera-stage pd-live__stage"
+        ref={previewContainerRef}
+      >
         <video
           ref={videoRef}
           className="position-validation-screen__video"
@@ -378,15 +384,18 @@ export function PositionValidationScreen({
           height={displaySize.height}
           videoWidth={videoDimensions.width}
           videoHeight={videoDimensions.height}
-          objectFit="contain"
+          objectFit="cover"
           mirrored
           mode="tracking"
           testArm={testArm}
           handLandmarks={handLandmarks}
           poseLandmarks={poseLandmarks}
         />
-      </div>
+        <div className="pd-live__top">
+          <h2 className="position-validation-screen__title">Hold Your {armLabel} Arm Steady</h2>
+        </div>
 
+        <div className="pd-live__bar pd-live__bar--stack">
       {/* Hold Progress Indicator */}
       <div className="position-validation-screen__progress" data-testid="hold-progress">
         <div className="position-validation-screen__progress-bar-container">
@@ -416,6 +425,8 @@ export function PositionValidationScreen({
             Extend your {armLabel.toLowerCase()} arm so your hand is visible in the middle of the frame
           </p>
         )}
+      </div>
+        </div>
       </div>
     </div>
   );
