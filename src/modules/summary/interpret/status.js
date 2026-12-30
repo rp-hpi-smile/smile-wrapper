@@ -1,5 +1,13 @@
 /** Per-test status on the 4-level scale (spec 8.1). Uses each source app's OWN flags; only the PLR anisocoria rule is new. Pure. */
 
+/** Speech sessions the source app did not score (draft script / no transcription). */
+export const SP_NOT_SCORED_TEXT = {
+  draft_language: 'Not scored - language not validated',
+  no_transcription: 'Not scored - no transcription'
+};
+const spNotScored = d => d.scoreStatus === 'not_scored';
+const spNotScoredText = d => SP_NOT_SCORED_TEXT[d.scoreReason] || SP_NOT_SCORED_TEXT.draft_language;
+
 /**
  * Compute status for one canonical record.
  * @param {{test:string, data:object}} rec
@@ -18,6 +26,8 @@ export function computeStatus(rec, rules) {
     }
     case 'SP': {
       const r = rules.SP;
+      // Not scored by the Speech module: grey, never counted as flagged.
+      if (spNotScored(d)) return { status: 'unable', reason: spNotScoredText(d) };
       if (d.deviationIndex === null) return { status: 'unable', reason: 'No deviation index' };
       if (d.paramsMissing) return { status: 'unable', reason: 'Parameters tab rows missing' };
       if (d.deviationIndex >= r.flaggedAtOrAbove) return { status: 'flagged', reason: `Deviation index ${d.deviationIndex} (multiple outside)` };
@@ -62,7 +72,7 @@ export function headline(rec, ref) {
       const f = d.composites;
       return `SMILE-FAI ${f.FAI === null ? '\u2014' : Math.round(f.FAI)}/100 \u00b7 pattern ${f.pattern || '\u2014'}`;
     }
-    case 'SP': return `Deviation index ${d.deviationIndex === null ? '\u2014' : Math.round(d.deviationIndex)}/100`;
+    case 'SP': return spNotScored(d) ? spNotScoredText(d) : `Deviation index ${d.deviationIndex === null ? '\u2014' : Math.round(d.deviationIndex)}/100`;
     case 'PLR': return `${d.indicator || '\u2014'} \u00b7 score ${d.asymmetryScore === null ? '\u2014' : d.asymmetryScore.toFixed(1)} / ${d.asymmetryThreshold ?? '\u2014'}`;
     case 'PD': return (ref.pdNorms.classificationLabels[d.classification]) || d.classification || '\u2014';
     default: return '';

@@ -5,7 +5,7 @@ import { createSpeechRadar } from '../charts/speechRadar.js';
 import { drawSlur, slurBadgeText } from '../charts/slurPlots.js';
 import { darkTheme } from '../charts/theme.js';
 import { evaluateSlur, slurSummary } from '../interpret/slur.js';
-import { wordMatch } from '../interpret/wordMatch.js';
+import { spWordMatch } from '../interpret/wordMatch.js';
 import { panelFrame, kpi, chartBox, track } from './panelCommon.js';
 
 export const XCRIPT_CAPTION = 'Browser speech recognition; accuracy varies with accent, noise and language. Transcript content is not part of the motor-speech score.';
@@ -44,7 +44,7 @@ function alignedTranscript(wm) {
 export function renderSP(cs, C, ui) {
   const rec = cs.selected.SP, d = rec.data;
   const slur = evaluateSlur(d, C.slur), ss = slurSummary(slur);
-  const wm = wordMatch(d.script, d.transcripts.read, d.language, C.app.wordMatch);
+  const wm = spWordMatch(d, C.app.wordMatch);
   const fl = flaggedParams(d);
   const di = d.deviationIndex;
   const kpis = [
@@ -52,7 +52,7 @@ export function renderSP(cs, C, ui) {
     kpi('Language', d.languageName || d.language),
     kpi('Flagged parameters', `${fl.filter(p => p.flag === 'out').length} out \u00b7 ${fl.filter(p => p.flag === 'watch').length} watch`),
     kpi('Slur markers', `${ss.n} of ${ss.m}`, { note: 'resemble impaired (of eligible)' }),
-    kpi('Word match', wm.pct === null ? null : `${wm.pct}%`, { note: `${wm.level === 'char' ? 'character' : 'word'} level \u00b7 dashboard-derived` }),
+    kpi('Word match', wm.pct === null ? null : `${wm.pct}%`, { note: wm.skipped ? 'not scored' : `${wm.level === 'char' ? 'character' : 'word'} level \u00b7 dashboard-derived` }),
     kpi('Quality / gating', d.paramsMissing ? 'Params missing' : 'OK', { status: d.paramsMissing ? 'unable' : '', note: slur.filter(r => r.gated && r.gated !== 'not measured').length ? `${slur.filter(r => r.gated && r.gated !== 'not measured').length} markers gated` : '' })
   ];
   const alt = 'Speech domain scores: ' + C.spRef.domains.map(([k, l]) => `${l} ${d.domains[k] ?? 'n/a'}`).join(', ');
@@ -76,7 +76,7 @@ export function renderSP(cs, C, ui) {
     fl.length ? h('div', { class: 'tablewrap', style: { maxHeight: '220px' } }, table(['Parameter', 'Value', 'Typical range', 'z (\u00b14, \u00b12 marked)', 'Flag', 'Task', 'Prov.'], fl.map(pRow)))
       : h('p', { class: 'muted' }, d.paramsMissing ? 'Parameter rows not found for this session.' : 'All parameters within reference ranges'),
     h('div', { class: 'two', style: { marginTop: '10px' } },
-      h('div', { class: 'xcript' }, h('h4', null, `Reading task \u00b7 word match ${wm.pct === null ? '\u2014' : wm.pct + '%'}`),
+      h('div', { class: 'xcript' }, h('h4', null, wm.skipped ? 'Reading task' : `Reading task \u00b7 word match ${wm.pct === null ? '\u2014' : wm.pct + '%'}`),
         h('div', { class: 'muted', style: { fontSize: '12px' } }, 'Target: ', d.script || '\u2014'),
         h('div', { style: { marginTop: '6px' } }, wm.ops.length ? alignedTranscript(wm) : d.transcripts.read || '\u2014'),
         h('div', { class: 'muted', style: { fontSize: '12px', marginTop: '6px' } }, WM_LABEL)),

@@ -3,7 +3,7 @@ import { P, statusCell } from '../doc.js';
 import { chartPng, slurGridPng } from '../charts.js';
 import { fx } from '../../../util/format.js';
 import { evaluateSlur, slurSummary } from '../../../interpret/slur.js';
-import { wordMatch } from '../../../interpret/wordMatch.js';
+import { spWordMatch } from '../../../interpret/wordMatch.js';
 import { talkingPoints } from '../../../interpret/talkingPoints.js';
 import { XCRIPT_CAPTION, WM_LABEL, DYS_EXPLAINER } from '../../../ui/panelSP.js';
 
@@ -28,10 +28,11 @@ export async function spSection(doc, { cs, C }) {
     { content: p.flag, styles: { textColor: p.flag === 'out' ? P.red : p.flag === 'watch' ? P.amber : P.text, fontStyle: p.flag === 'ok' ? 'normal' : 'bold' } }, p.task, p.provisional ? 'yes' : '']), { fontSize: 7.6 });
   if (!d.params.length) doc.para('No parameter rows were found for this session.', { color: P.amber });
   doc.h2('4.3 Transcripts');
-  const wm = wordMatch(d.script, d.transcripts.read, d.language, C.app.wordMatch);
+  const wm = spWordMatch(d, C.app.wordMatch);
   doc.para(`Reading task target: ${d.script || '\u2014'}`, { bold: true });
   doc.para(`Reading task transcript (ASR): ${d.transcripts.read || '\u2014'}`);
-  doc.para(`Word match: ${wm.pct === null ? '\u2014' : wm.pct + '%'} (${wm.level === 'char' ? 'character' : 'word'} level; ${wm.errors} differences of ${wm.refLen}). ${WM_LABEL}`, { pt: 8.5 });
+  if (wm.skipped) doc.para(`Word match: not shown (${r.statusReason || 'not scored'}).`, { pt: 8.5 });
+  else doc.para(`Word match: ${wm.pct === null ? '\u2014' : wm.pct + '%'} (${wm.level === 'char' ? 'character' : 'word'} level; ${wm.errors} differences of ${wm.refLen}). ${WM_LABEL}`, { pt: 8.5 });
   const om = wm.ops.filter(o => o.op === 'omit').map(o => o.ref), sb = wm.ops.filter(o => o.op === 'sub').map(o => `${o.ref} -> ${o.hyp}`);
   if (om.length || sb.length) doc.para(`Omitted: ${om.join(', ') || 'none'}. Substituted: ${sb.join(', ') || 'none'}.`, { pt: 8.5 });
   doc.para(`Free speech transcript (ASR): ${d.transcripts.free || '\u2014'}`);

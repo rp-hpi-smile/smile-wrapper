@@ -26,7 +26,9 @@ var SESSIONS_HEADERS = [
   'tool', 'version', 'deviationIndex',
   'domain_pronunciation', 'domain_intonation', 'domain_fluency',
   'domain_voice', 'domain_clarity',
-  'transcript_read', 'transcript_free', 'sessionId'
+  'transcript_read', 'transcript_free', 'sessionId',
+  // added last (keep existing columns unchanged): overall score status
+  'scoreStatus', 'reason'
 ];
 
 var PARAM_HEADERS = [
@@ -62,7 +64,8 @@ function doPost(e) {
       num_(body.deviationIndex),
       score_(domains.pronunciation), score_(domains.intonation),
       score_(domains.fluency), score_(domains.voice), score_(domains.clarity),
-      tx.read || '', tx.free || '', sessionId
+      tx.read || '', tx.free || '', sessionId,
+      meta.scoreStatus || '', meta.reason || ''
     ]);
 
     // ---- parameters tab (one long row per parameter) ----
@@ -96,6 +99,11 @@ function sheet_(ss, name, headers) {
     sh = ss.insertSheet(name);
     sh.appendRow(headers);
     sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < headers.length) {
+    // An existing tab from before new columns were added: write the missing
+    // header cells at the end; existing columns and rows are left as they are.
+    var have = sh.getLastColumn();
+    sh.getRange(1, have + 1, 1, headers.length - have).setValues([headers.slice(have)]);
   }
   return sh;
 }
