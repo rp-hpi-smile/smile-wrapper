@@ -19,7 +19,7 @@
 <script setup>
 // Thin line icons (24 px grid, stroke = currentColor) replacing emoji.
 defineProps({
-  /** face | speech | pupil | arm | menu | tick | phone | rotate */
+  /** face | speech | pupil | arm | menu | tick | minus | phone | rotate */
   name: { type: String, required: true },
 })
 
@@ -42,6 +42,7 @@ const PATHS = {
   arm: ['M3 13h9l3-3h4', 'M3 17h10l3-3h3', 'M19 10v4', 'M12 13v4'],
   menu: ['M4 7h16', 'M4 12h16', 'M4 17h16'],
   tick: ['M5 12.5l4.2 4L19 7'],
+  minus: ['M6 12h12'],
   phone: [
     'M5 4h3l2 5l-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
   ],

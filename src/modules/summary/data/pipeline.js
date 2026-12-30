@@ -28,7 +28,7 @@ export function buildDataset(raw, ctx) {
   const records = [...fa.records, ...sp.records, ...plr.records, ...pd.records];
   const detail = attachDetail(records, t);
   const exclusions = [...fa.exclusions, ...sp.exclusions, ...plr.exclusions, ...pd.exclusions];
-  for (const r of records) { const s = computeStatus(r, rules); r.status = s.status; r.statusReason = s.reason; r.dashboardRule = !!s.dashboardRule; }
+  for (const r of records) { const s = computeStatus(r, rules); r.status = s.status; r.statusReason = s.reason; r.dashboardRule = !!s.dashboardRule; r.statusLabel = s.label; }
   const displayMap = buildDisplayMap(records);
   const matching = buildCases(records, cfg, displayMap);
   const suggestions = computeSuggestions(matching.partials, cfg);

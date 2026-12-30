@@ -154,8 +154,9 @@ export class PdfDoc {
 /**
  * Status cell for autotable: label text in the status colour.
  * @param {string} status @param {object} rules
+ * @param {string} [label] record's own label (e.g. "Not done"), replaces the rules label
  * @returns {{content:string, styles:object}}
  */
-export function statusCell(status, rules) {
-  return { content: rules.labels[status] || status, styles: { textColor: STATUS_RGB[status] || P.text, fontStyle: 'bold' } };
+export function statusCell(status, rules, label) {
+  return { content: label || rules.labels[status] || status, styles: { textColor: STATUS_RGB[status] || P.text, fontStyle: 'bold' } };
 }

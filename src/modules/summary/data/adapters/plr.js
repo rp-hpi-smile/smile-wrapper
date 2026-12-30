@@ -44,7 +44,9 @@ export function adaptPLR(table, ctx) {
       protocol: baselineMs === null ? null : { baselineMs, stimulusMs: toNum(row.stimulusMs), redilationMs: toNum(row.redilationMs), order: cell(row, 'eyeOrder') },
       anisocoriaMm: both(left.baselineMm, right.baselineMm),
       deltaCon: both(left.percentConstriction, right.percentConstriction),
-      deltaACV: both(left.meanVelocity, right.meanVelocity)
+      deltaACV: both(left.meanVelocity, right.meanVelocity),
+      // Trailing columns (07): 'not_done' + reason when the operator skipped. Blank on older rows.
+      runStatus: cell(row, 'status').toLowerCase(), runReason: cell(row, 'reason')
     };
     return { record: r };
   });

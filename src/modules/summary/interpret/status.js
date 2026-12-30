@@ -8,11 +8,17 @@ export const SP_NOT_SCORED_TEXT = {
 const spNotScored = d => d.scoreStatus === 'not_scored';
 const spNotScoredText = d => SP_NOT_SCORED_TEXT[d.scoreReason] || SP_NOT_SCORED_TEXT.draft_language;
 
+/** PLR sessions the operator skipped (device without LED control). */
+export const PLR_NOT_DONE_LABEL = 'Not done';
+export const PLR_NOT_DONE_TEXT = { no_light_control: 'Not done - no light control' };
+const plrNotDone = d => d.runStatus === 'not_done';
+
 /**
  * Compute status for one canonical record.
  * @param {{test:string, data:object}} rec
  * @param {object} rules config/status-rules.json
- * @returns {{status:'within'|'borderline'|'flagged'|'unable', reason:string, dashboardRule?:boolean}}
+ * @returns {{status:'within'|'borderline'|'flagged'|'unable', reason:string, dashboardRule?:boolean, label?:string}}
+ *   label: optional display text replacing the status label (e.g. "Not done").
  */
 export function computeStatus(rec, rules) {
   const d = rec.data;
@@ -36,6 +42,8 @@ export function computeStatus(rec, rules) {
     }
     case 'PLR': {
       const r = rules.PLR;
+      // Skipped: grey like "unable", shown as "Not done", never counted as flagged.
+      if (plrNotDone(d)) return { status: 'unable', reason: PLR_NOT_DONE_TEXT[d.runReason] || PLR_NOT_DONE_LABEL, label: PLR_NOT_DONE_LABEL };
       if (d.unreliable === true || r.unableIndicators.includes(d.indicator) || d.stimulusDelivered === false) {
         return { status: 'unable', reason: d.unreliable ? 'Session unreliable' : d.stimulusDelivered === false ? 'Stimulus not delivered' : 'Insufficient data' };
       }
@@ -73,7 +81,8 @@ export function headline(rec, ref) {
       return `SMILE-FAI ${f.FAI === null ? '\u2014' : Math.round(f.FAI)}/100 \u00b7 pattern ${f.pattern || '\u2014'}`;
     }
     case 'SP': return spNotScored(d) ? spNotScoredText(d) : `Deviation index ${d.deviationIndex === null ? '\u2014' : Math.round(d.deviationIndex)}/100`;
-    case 'PLR': return `${d.indicator || '\u2014'} \u00b7 score ${d.asymmetryScore === null ? '\u2014' : d.asymmetryScore.toFixed(1)} / ${d.asymmetryThreshold ?? '\u2014'}`;
+    case 'PLR': if (plrNotDone(d)) return PLR_NOT_DONE_TEXT[d.runReason] || PLR_NOT_DONE_LABEL;
+      return `${d.indicator || '\u2014'} \u00b7 score ${d.asymmetryScore === null ? '\u2014' : d.asymmetryScore.toFixed(1)} / ${d.asymmetryThreshold ?? '\u2014'}`;
     case 'PD': return (ref.pdNorms.classificationLabels[d.classification]) || d.classification || '\u2014';
     default: return '';
   }

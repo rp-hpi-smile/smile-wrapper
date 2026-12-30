@@ -49,7 +49,8 @@ export function buildSheetRow(result) {
     indicator: a.indicator ?? "",
     asymmetryScore: round(a.score),
     asymmetryThreshold: a.threshold ?? "",
-    unreliable: !!result.quality?.unreliable,
+    // A skipped session has no quality block: blank, not "false".
+    unreliable: result.quality ? !!result.quality.unreliable : "",
     // Right eye
     right_baselineMm: round(r?.baselineMm),
     right_minMm: round(r?.minMm),
@@ -66,6 +67,9 @@ export function buildSheetRow(result) {
     left_meanVelocity: round(l?.meanVelocity),
     left_maxVelocity: round(l?.maxVelocity),
     left_reliable: l ? !!l.reliable : "",
+    // Appended last (07): "done" for a finished run, "not_done" for a skip.
+    status: result.status ?? "done",
+    reason: result.reason ?? "",
   };
 }
 

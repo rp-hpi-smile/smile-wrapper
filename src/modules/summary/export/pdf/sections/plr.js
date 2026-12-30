@@ -26,7 +26,7 @@ export async function plrSection(doc, { cs, C }) {
     ['Delta %CON', fx(d.deltaCon, 1)], ['Delta ACV (mm/s)', fx(d.deltaACV, 2)],
     ['Asymmetry score (source app)', `${fx(d.asymmetryScore, 1)} vs threshold ${d.asymmetryThreshold ?? '\u2014'}`],
     ['Anisocoria |baseline L - R|', d.anisocoriaMm === null ? '\u2014' : `${d.anisocoriaMm.toFixed(1)} mm`],
-    ['Indicator (source app)', d.indicator || '\u2014'], ['Status', statusCell(r.status, C.rules)]
+    ['Indicator (source app)', d.indicator || '\u2014'], ['Status', statusCell(r.status, C.rules, r.statusLabel)]
   ], { columnStyles: { 0: { fontStyle: 'bold', cellWidth: 70 } } });
   doc.para(ctx.asymmetryFormula + ' ' + ctx.anisocoria.text, { pt: 8.5 });
   if (r.dashboardRule) doc.para(`Dashboard rule applied: ${r.statusReason}.`, { color: P.amber });

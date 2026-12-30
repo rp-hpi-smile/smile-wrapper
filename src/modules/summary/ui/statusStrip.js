@@ -8,10 +8,11 @@ const ORDER = [['FA', 'F'], ['PD', 'A'], ['SP', 'S'], ['PLR', '+']];
 /**
  * Status label element: icon + text (colour never carries meaning alone).
  * @param {string} status @param {object} rules status-rules.json
+ * @param {string} [label] record's own label (e.g. "Not done"), replaces the rules label
  * @returns {HTMLElement}
  */
-export function statusLabel(status, rules) {
-  return h('span', { class: `stat ${status}` }, `${rules.icons[status]} ${rules.labels[status]}`);
+export function statusLabel(status, rules, label) {
+  return h('span', { class: `stat ${status}` }, `${rules.icons[status]} ${label || rules.labels[status]}`);
 }
 
 /**
@@ -25,10 +26,10 @@ export function renderStrip(c, C, onChip) {
     const name = C.sources.chipLabels[t];
     return h('button', {
       class: `chip ${r.status}`, type: 'button', onclick: () => onChip(t),
-      'aria-label': `${name}: ${C.rules.labels[r.status]}. ${headline(r, C)}. Go to panel.`
+      'aria-label': `${name}: ${r.statusLabel || C.rules.labels[r.status]}. ${headline(r, C)}. Go to panel.`
     },
       h('span', { class: 'k' }, letter === '+' ? `${name} \u00b7 ADJUNCT` : `${letter} \u00b7 ${name}`),
-      h('span', { class: 's' }, `${C.rules.icons[r.status]} ${C.rules.labels[r.status]}`),
+      h('span', { class: 's' }, `${C.rules.icons[r.status]} ${r.statusLabel || C.rules.labels[r.status]}`),
       h('span', { class: 'h' }, headline(r, C)));
   });
   const s = synthesise(c, C);

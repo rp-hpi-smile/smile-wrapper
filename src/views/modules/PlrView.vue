@@ -65,6 +65,169 @@ onBeforeUnmount(() => {
   min-height: var(--smile-safe-h, 100vh);
 }
 
+/* Device check (no LED control): one centred card. */
+#plr-app .device-card {
+  max-width: 560px;
+  margin: var(--smile-sp-32, 32px) auto;
+}
+#plr-app .device-card h2 {
+  font-size: var(--smile-fs-20, 20px);
+}
+#plr-app .device-card > p:not(.status-line) {
+  margin-bottom: var(--smile-sp-16, 16px);
+}
+#plr-app .device-card .status-line {
+  padding: 8px 0 0;
+}
+#plr-app .device-card .status-line:empty {
+  display: none;
+}
+
+/* Eye capture: exactly the content height; the video takes what is left. */
+#plr-app #screen-capture.active {
+  height: var(--smile-safe-h, 100vh);
+  min-height: 0;
+}
+#plr-app #screen-capture .stage {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* One large status line above the video: the single next action. */
+#plr-app .next-action {
+  flex: none;
+  padding: 10px 16px;
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-20, 20px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: var(--smile-cyan);
+  text-shadow: 0 0 8px rgb(var(--smile-cyan-rgb) / 0.5);
+}
+#plr-app #screen-capture .ready-indicator {
+  bottom: 12px;
+}
+/* Check chips: small row below the video. */
+#plr-app #screen-capture .gate-list {
+  position: static;
+  flex: none;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px 0;
+}
+#plr-app #screen-capture .gate-list .g {
+  padding: 3px 8px;
+  font-size: 12px;
+}
+/* Stop (and Capture now) below the video, full width. */
+#plr-app #screen-capture .capture-controls {
+  position: static;
+  flex: none;
+  display: flex;
+  gap: 10px;
+  padding: 8px 16px;
+  background: none;
+}
+#plr-app #screen-capture .capture-controls .btn + .btn {
+  margin-top: 0;
+}
+#plr-app #screen-capture .disclaimer,
+#plr-app #screen-capture .smile-notice {
+  flex: none;
+  margin-top: 0;
+}
+#plr-app #screen-capture .status-line:empty {
+  display: none;
+}
+
+/* Demo results: one summary card, details behind a toggle. */
+#plr-app .demo-card {
+  max-width: 640px;
+  margin: var(--smile-sp-24, 24px) auto var(--smile-sp-12, 12px);
+}
+#plr-app .demo-card h2 {
+  font-size: var(--smile-fs-20, 20px);
+}
+#plr-app .demo-card > p {
+  margin-bottom: var(--smile-sp-16, 16px);
+}
+/* Button rows: the first button lined up with the rest. */
+#plr-app .row > .btn + .btn {
+  margin-top: 0;
+}
+
+/* Intro on shorter landscape iPads: tighter spacing so it fits without scroll. */
+@media (orientation: landscape) and (max-height: 830px) {
+  #plr-app #screen-intro .card {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  #plr-app #screen-intro .card h2 {
+    margin: 4px 0 6px;
+  }
+  #plr-app #screen-intro .card p {
+    margin: 4px 0;
+  }
+  #plr-app #screen-intro .pad {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  #plr-app #screen-intro .field {
+    padding: 5px 0;
+  }
+  #plr-app #screen-intro .subject-summary {
+    margin-top: 8px;
+    margin-bottom: 4px;
+  }
+}
+@media (orientation: landscape) and (max-height: 760px) {
+  #plr-app #screen-intro .card {
+    margin-top: 6px;
+    margin-bottom: 6px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  #plr-app #screen-intro .btn + .btn {
+    margin-top: 6px;
+  }
+}
+
+/* Subject details from Intake: read-only chip + "Change". */
+#plr-app .subject-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 16px;
+}
+#plr-app .subject-summary__label {
+  color: var(--smile-muted);
+  font-size: var(--smile-fs-14, 14px);
+}
+#plr-app .subject-summary .smile-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#plr-app .subject-summary .host-change {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--smile-cyan);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Participant ID from Intake: read-only. */
 #plr-app input.host-locked {
   color: var(--smile-cyan);
