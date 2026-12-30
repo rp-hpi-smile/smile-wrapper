@@ -18,6 +18,9 @@ export const state = {
   /* participant ID shown read-only in place of the participant code field;
      meta.participant (what is exported) is not changed by it */
   hostParticipantId: '',
+  /* live-transcription check from session setup (media.js probeASR):
+     ok = true | false | null (not checked yet / still checking) */
+  asrCheck: { lang: null, ok: null, reason: '' },
 
   /* device / capture context */
   deviceId: null, // chosen microphone

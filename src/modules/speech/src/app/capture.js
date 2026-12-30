@@ -131,6 +131,12 @@ export function stopMic(){
   recTask = null; chunks = [];
 }
 
+/* Input-level thresholds used by the Session level check and the Record
+   level bar (the meters show rms * LEVEL_SCALE as a percentage). */
+export const LEVEL_QUIET_RMS = 0.012;   // below this: too quiet
+export const LEVEL_CLIP_PEAK = 0.985;   // above this: clipping
+export const LEVEL_SCALE = 420;
+
 /* Live level read for the input-level check + live waveform.
    Returns { peak, rms } in 0..1, or null if no analyser. */
 export function readLevel(){

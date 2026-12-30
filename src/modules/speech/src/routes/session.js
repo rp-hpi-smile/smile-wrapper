@@ -10,9 +10,18 @@ import { state } from '../app/state.js'
 import { go } from '../app/router.js'
 import { el, toast } from '../app/ui.js'
 import { SCRIPTS } from '../data/scripts.js'
-import { initMic, listMics, permissionState, readLevel, micReady } from '../app/capture.js'
-import { modelAvailable, SR, useLocalASR } from '../app/media.js'
-import { preloadLocal, localStatus, onLocalStatus } from '../app/local-asr.js'
+import {
+  initMic,
+  listMics,
+  permissionState,
+  readLevel,
+  micReady,
+  LEVEL_QUIET_RMS,
+  LEVEL_CLIP_PEAK,
+  LEVEL_SCALE,
+} from '../app/capture.js'
+import { modelAvailable, useLocalASR, probeASR } from '../app/media.js'
+import { preloadLocal, onLocalStatus } from '../app/local-asr.js'
 
 export const title = 'Session setup'
 
@@ -208,6 +217,7 @@ export async function render(root) {
     renderUnvalidatedWarn()
     if (micReady() && useLocalASR(state.lang)) preloadLocal()
     paintContext()
+    if (micReady()) checkLiveTranscription()
   })
 
   const setupPanel = el(
@@ -350,30 +360,7 @@ export async function render(root) {
       unknown: el('span', { class: 'dim' }, 'unknown until enabled'),
     }
     rows.push(['Microphone permission', permMap[perm] || permMap.unknown])
-    if (useLocalASR(state.lang)) {
-      const st = localStatus()
-      rows.push([
-        'Live recogniser',
-        st === 'ready'
-          ? el('span', { class: 'ok' }, 'on this device — ready')
-          : st === 'loading'
-            ? el('span', { class: 'dim' }, 'on this device — loading…')
-            : st === 'failed'
-              ? el('span', { class: 'out' }, 'on this device — could not load; capture still works')
-              : el(
-                  'span',
-                  { class: 'dim' },
-                  'on this device — loads when the microphone is enabled',
-                ),
-      ])
-    } else {
-      rows.push([
-        'Live recogniser',
-        SR
-          ? el('span', { class: 'ok' }, 'available (Chrome / Edge)')
-          : el('span', { class: 'watch' }, 'not in this browser — capture still works'),
-      ])
-    }
+    rows.push(['Live transcription', liveTranscriptionStatus()])
     for (const [k, v] of rows) {
       ctxRows.appendChild(
         el(
@@ -385,9 +372,48 @@ export async function render(root) {
       )
     }
   }
+  /* ---- live transcription: checked on this device before recording ---- */
+  // Shown only after a real start/stop check (probeASR, up to 3 s) for the
+  // chosen language; the Record screen hides its transcript panel when it fails.
+  function liveTranscriptionStatus() {
+    const c = state.asrCheck
+    const name = L().name
+    if (c.lang !== state.lang || c.ok === null) {
+      return el(
+        'span',
+        { class: 'dim' },
+        micReady() ? 'checking on this device…' : 'checked when the microphone is enabled',
+      )
+    }
+    return c.ok
+      ? el('span', { class: 'ok' }, 'Live transcription available')
+      : el(
+          'span',
+          { class: 'watch' },
+          'Live transcription not available for ' +
+            name +
+            ' on this device - recordings are still analysed',
+        )
+  }
+  let checkRun = 0
+  async function checkLiveTranscription() {
+    const lang = state.lang
+    const run = ++checkRun
+    if (state.asrCheck.lang !== lang) state.asrCheck = { lang, ok: null, reason: '' }
+    paintContext()
+    const res = await probeASR(lang, 3000)
+    if (run !== checkRun || state.lang !== lang) return // a newer check replaced this one
+    state.asrCheck = { lang, ok: res.ok, reason: res.reason }
+    paintContext()
+  }
+
   paintContext()
   if (unsubLocal) unsubLocal()
-  unsubLocal = onLocalStatus(() => paintContext())
+  // The on-device transcriber reports its load status; re-check when it changes.
+  unsubLocal = onLocalStatus(() => {
+    if (micReady() && useLocalASR(state.lang)) checkLiveTranscription()
+    else paintContext()
+  })
 
   /* ---- mic device list ---- */
   async function paintMics() {
@@ -432,6 +458,7 @@ export async function render(root) {
       await paintMics()
       micSel.value = state.deviceId || ''
       startLevelLoop()
+      checkLiveTranscription()
     } catch (e) {
       levelVerdict.innerHTML = ''
       levelVerdict.appendChild(
@@ -452,16 +479,16 @@ export async function render(root) {
       raf = requestAnimationFrame(loop)
       const lv = readLevel()
       if (!lv) return
-      const pctLvl = Math.min(100, lv.rms * 420)
+      const pctLvl = Math.min(100, lv.rms * LEVEL_SCALE)
       fill.style.width = pctLvl + '%'
       levelMeter.setAttribute('aria-valuenow', Math.round(pctLvl))
       // pass/fail verdict
-      if (lv.peak > 0.985) {
+      if (lv.peak > LEVEL_CLIP_PEAK) {
         clipInd.textContent = 'CLIPPING'
         setVerdict('out', 'Clipping — reduce input gain.')
       } else {
         clipInd.textContent = ''
-        if (lv.rms < 0.012) {
+        if (lv.rms < LEVEL_QUIET_RMS) {
           setVerdict('watch', 'Too quiet — move closer to the microphone.')
         } else {
           setVerdict('ok', 'Your level looks good.')
@@ -488,6 +515,7 @@ export async function render(root) {
     enableBtn.textContent = 'Microphone ready'
     enableBtn.disabled = true
     startLevelLoop()
+    if (state.asrCheck.lang !== state.lang || state.asrCheck.ok === null) checkLiveTranscription()
   }
 }
 
