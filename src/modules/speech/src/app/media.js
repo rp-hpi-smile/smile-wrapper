@@ -11,7 +11,7 @@
 import { state, notify } from './state.js';
 import { SCRIPTS } from '../data/scripts.js';
 import { setChunkTap } from './capture.js';
-import { LOCAL_LANGS, startLocal, pushLocal, finishLocal } from './local-asr.js';
+import { LOCAL_LANGS, startLocal, pushLocal, finishLocal, localStatus } from './local-asr.js';
 
 /* ---- TTS voice resolution ------------------------------------------- */
 export function ttsVoice(code){
@@ -135,6 +135,54 @@ export function startASR(lang, taskId, onUpdate, onIssue){
     asr.start();
     return true;
   } catch(e){ asr = null; return false; }
+}
+
+/* Short check (up to timeoutMs, default 3 s) that live transcription can run
+   for `lang` on this device: starts the recogniser and stops it again. Nothing
+   is transcribed or kept. Resolves { ok, reason }; ok is null while the
+   on-device transcriber is still loading.
+   - no recogniser for the language (Hokkien) -> not available
+   - Android + en/zh/ms/ta -> the on-device transcriber's load status
+   - other Android languages -> not available (the browser recogniser gets no
+     audio while the app records)
+   - otherwise the browser recogniser must start (or reach audio) without an
+     error, e.g. Chrome on iPad aborts on start -> not available */
+export function probeASR(lang, timeoutMs){
+  const L = SCRIPTS[lang];
+  if(!L || !L.asr) return Promise.resolve({ ok:false, reason:'no-recogniser' });
+  if(useLocalASR(lang)){
+    const st = localStatus();
+    return Promise.resolve({ ok: st === 'ready' ? true : st === 'failed' ? false : null, reason: 'local-' + st });
+  }
+  if(ANDROID) return Promise.resolve({ ok:false, reason:'android-no-audio' });
+  if(!SR) return Promise.resolve({ ok:false, reason:'no-browser-recogniser' });
+  if(asr) return Promise.resolve({ ok:true, reason:'running' });
+  return new Promise((resolve) => {
+    let done = false, r = null, okTimer = null, limit = null;
+    const finish = (ok, reason) => {
+      if(done) return;
+      done = true;
+      clearTimeout(okTimer); clearTimeout(limit);
+      if(r){
+        r.onstart = r.onaudiostart = r.onerror = r.onend = null;
+        try { r.abort(); } catch(e){}
+      }
+      resolve({ ok, reason });
+    };
+    limit = setTimeout(() => finish(false, 'timeout'), timeoutMs || 3000);
+    try {
+      r = new SR();
+      r.lang = L.asr;
+      r.continuous = false;
+      r.interimResults = false;
+      r.onaudiostart = () => finish(true, 'audio');
+      // some browsers abort right after start, so wait a moment before trusting it
+      r.onstart = () => { okTimer = setTimeout(() => finish(true, 'started'), 700); };
+      r.onerror = (e) => finish(e.error === 'no-speech', e.error || 'error');
+      r.onend = () => finish(false, 'ended');
+      r.start();
+    } catch(e){ finish(false, 'start-failed'); }
+  });
 }
 
 export function stopASR(){

@@ -36,6 +36,9 @@ import {
   recordingTask,
   ingest,
   loadFile,
+  LEVEL_QUIET_RMS,
+  LEVEL_CLIP_PEAK,
+  LEVEL_SCALE,
 } from '../app/capture.js'
 import {
   playModel,
@@ -147,7 +150,14 @@ export async function render(root) {
     },
     el('i', { id: 'recLvl' }),
     el('u', {}),
+    // the "good" band: from the too-quiet threshold to the meter's target mark
+    el('b', {
+      class: 'meter-band',
+      'aria-hidden': 'true',
+      style: 'left:' + LEVEL_QUIET_RMS * LEVEL_SCALE + '%',
+    }),
   )
+  const levelMsg = el('div', { class: 'level-msg', id: 'recLevelMsg', 'aria-live': 'polite' })
   clipEl = el('span', { class: 'clip-ind watch', id: 'recClip' })
   const micStatus = el('span', { class: 'dim', id: 'micStatus' })
 
@@ -171,6 +181,7 @@ export async function render(root) {
       clipEl,
     ),
     meter,
+    levelMsg,
   )
 
   const transcriptPanel = el(
@@ -186,6 +197,15 @@ export async function render(root) {
   )
 
   const signalCol = el('div', { class: 'signal-col' }, signalPanel, transcriptPanel)
+
+  // Hide the transcript panel (the waveform takes its space) when the language
+  // has no recogniser or the Session-screen check found none on this device.
+  function paintTxAvailability() {
+    const c = state.asrCheck
+    const off = !L().asr || (c.lang === state.lang && c.ok === false)
+    transcriptPanel.hidden = off
+    root.classList.toggle('no-live-tx', off)
+  }
 
   /* ================= RIGHT: script + controls ================= */
   const stepper = el('div', {
@@ -254,20 +274,18 @@ export async function render(root) {
   /* ================= footer ================= */
   // Both buttons stay disabled until the module status has been reported
   // (analysis done and the session sent or skipped); see maybeAutoSend().
+  // Once every required task is recorded they move into the task controls,
+  // with Next test as the primary button in Record's place (paintControls).
+  const repeatBtn = el('button', { id: 'repeatTest', class: 'smile-btn smile-btn--secondary', disabled: true }, 'Repeat test')
+  repeatBtn.addEventListener('click', () => repeatTest())
+  const nextBtn = el('button', { class: 'go smile-btn smile-btn--primary', id: 'nextTest', disabled: true }, 'Next test \u2192')
+  nextBtn.addEventListener('click', () => window.__smileWrapper?.onNextModule?.('speech'))
   const footer = el(
     'div',
     { class: 'record-footer' },
     el('span', { class: 'spacer' }),
-    (() => {
-      const b = el('button', { id: 'repeatTest', class: 'smile-btn smile-btn--secondary', disabled: true }, 'Repeat test')
-      b.addEventListener('click', () => repeatTest())
-      return b
-    })(),
-    (() => {
-      const b = el('button', { class: 'go smile-btn smile-btn--primary', id: 'nextTest', disabled: true }, 'Next test \u2192')
-      b.addEventListener('click', () => window.__smileWrapper?.onNextModule?.('speech'))
-      return b
-    })(),
+    repeatBtn,
+    nextBtn,
   )
 
   root.appendChild(head)
@@ -371,14 +389,33 @@ export async function render(root) {
     controls.innerHTML = ''
     const rec = isRecording(t.id)
     const done = !!state.audio[t.id]
+    const allDone = !rec && !isRecording() && recordedCount() >= requiredCount()
 
     const recBtn = el(
       'button',
-      { class: rec ? 'stop smile-btn smile-btn--danger' : 'go smile-btn smile-btn--primary' },
+      {
+        class: rec
+          ? 'stop smile-btn smile-btn--danger'
+          : allDone
+            ? 'smile-btn smile-btn--secondary'
+            : 'go smile-btn smile-btn--primary',
+      },
       rec ? '\u25a0 Stop' : done ? 'Record again' : '\u25cf Record',
     )
     recBtn.addEventListener('click', () => (rec ? doStop() : doStart(t)))
-    controls.appendChild(recBtn)
+    if (allDone) {
+      // Both tasks recorded: Next test is the primary action in Record's place,
+      // Repeat test beside it; Record again stays for re-taking this task.
+      controls.appendChild(nextBtn)
+      controls.appendChild(repeatBtn)
+      controls.appendChild(recBtn)
+    } else {
+      controls.appendChild(recBtn)
+      footer.appendChild(repeatBtn)
+      footer.appendChild(nextBtn)
+    }
+    controls.classList.toggle('is-complete', allDone)
+    footer.hidden = allDone
 
     if (t.id !== 'vowel') {
       const playing = modelPlaying()
@@ -569,6 +606,7 @@ export async function render(root) {
   }
 
   function paintTxMeta() {
+    paintTxAvailability()
     const l = L()
     const meta = document.getElementById('txMeta')
     if (!meta) return
@@ -785,6 +823,22 @@ export async function render(root) {
     tick()
   }
 
+  /* ---------- level message under the level bar ---------- */
+  function paintLevelMsg(lv) {
+    const host = document.getElementById('recLevelMsg')
+    if (!host) return
+    const [cls, msg] =
+      lv.peak > LEVEL_CLIP_PEAK
+        ? ['out', 'Clipping - reduce input gain']
+        : lv.rms < LEVEL_QUIET_RMS
+          ? ['watch', 'Too quiet - move closer to the microphone']
+          : ['ok', 'Level good']
+    if (host.dataset.state === cls) return
+    host.dataset.state = cls
+    host.className = 'level-msg ' + cls
+    host.textContent = msg
+  }
+
   /* ---------- live waveform loop ---------- */
   function liveLoop() {
     raf = requestAnimationFrame(liveLoop)
@@ -830,8 +884,9 @@ export async function render(root) {
       g.fillText('REC', w - 26, 18)
     }
     const fillEl = document.getElementById('recLvl')
-    if (fillEl) fillEl.style.width = Math.min(100, lv.rms * 420) + '%'
-    if (clipEl) clipEl.textContent = lv.peak > 0.985 ? 'CLIPPING' : ''
+    if (fillEl) fillEl.style.width = Math.min(100, lv.rms * LEVEL_SCALE) + '%'
+    if (clipEl) clipEl.textContent = lv.peak > LEVEL_CLIP_PEAK ? 'CLIPPING' : ''
+    paintLevelMsg(lv)
   }
 
   // initial paint + loops

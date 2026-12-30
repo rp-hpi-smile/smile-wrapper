@@ -30,6 +30,16 @@ export function charTokens(s) {
  * @param {{charLevelLanguages:string[]}} cfg
  * @returns {{pct:number|null, level:'word'|'char', ops:object[], errors:number, refLen:number}}
  */
+/**
+ * Word match for a Speech record, or a "skipped" result when the Speech module
+ * did not score the session (no word match is shown for it).
+ * @param {object} d SPData @param {object} cfg
+ */
+export function spWordMatch(d, cfg) {
+  if (d.scoreStatus === 'not_scored') return { pct: null, level: 'word', ops: [], errors: 0, refLen: 0, skipped: true };
+  return wordMatch(d.script, d.transcripts.read, d.language, cfg);
+}
+
 export function wordMatch(script, transcript, language, cfg) {
   const lang = String(language || '').toLowerCase().split('-')[0];
   const level = cfg.charLevelLanguages.includes(lang) ? 'char' : 'word';

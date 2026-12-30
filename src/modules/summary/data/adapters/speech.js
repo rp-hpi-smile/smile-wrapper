@@ -44,7 +44,9 @@ export function adaptSpeech(sessions, params, ctx) {
         task: cell(q, 'task'), z: toNum(q.z), flag: cell(q, 'flag').toLowerCase(), provisional: toBool(q.provisional) === true
       })),
       wpm, cppsOffset: toNum(row.cppsOffset), slur: parseJSON(row.slur_json), affect: parseJSON(row.affect_json),
-      paramsMissing: prows.length === 0, timepoint: cell(row, 'timepoint')
+      paramsMissing: prows.length === 0, timepoint: cell(row, 'timepoint'),
+      // Speech module: 'not_scored' (+ reason) when the session has no overall score
+      scoreStatus: cell(row, 'scoreStatus').toLowerCase(), scoreReason: cell(row, 'reason').toLowerCase()
     };
     return { record: r };
   });

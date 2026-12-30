@@ -420,7 +420,11 @@ onUnmounted(() => {
 .speech-shell .page:has(> .record-split) {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr);
-  grid-template-rows: auto auto minmax(120px, 1.15fr) minmax(80px, 1fr) auto auto;
+  /* The signal row is at least a third of the page height plus the panel's
+     title / level rows, so the waveform itself gets >= 1/3 of the left column. */
+  grid-template-rows:
+    auto auto minmax(calc(34% + 132px), 3fr) minmax(64px, 1fr) minmax(0, auto)
+    auto;
   grid-template-areas:
     'head   head'
     'warn   warn'
@@ -430,6 +434,61 @@ onUnmounted(() => {
     'foot   task';
   column-gap: 16px;
   row-gap: 0;
+}
+/* No live transcription on this device: the waveform takes the transcript's space. */
+.speech-shell .page.no-live-tx:has(> .record-split) {
+  grid-template-areas:
+    'head   head'
+    'warn   warn'
+    'signal task'
+    'signal task'
+    'qual   task'
+    'foot   task';
+}
+.speech-shell .record-split .transcript-panel[hidden] {
+  display: none;
+}
+.speech-shell .page:has(> .record-split) > .record-footer[hidden] {
+  display: none;
+}
+.speech-shell .record-split .quality-panel {
+  min-height: 0;
+}
+
+/* Level bar: the marked "good" band (too-quiet threshold to the target mark)
+   and the message under it. */
+.speech-shell .meter .meter-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 30%;
+  z-index: 1;
+  border-left: 2px solid var(--green);
+  border-right: 2px solid var(--green);
+  background: rgb(var(--smile-green-rgb) / 0.14);
+  pointer-events: none;
+}
+.speech-shell .record-split .live-wrap .meter {
+  height: 14px;
+}
+.speech-shell .record-split .level-msg {
+  flex: none;
+  min-height: 20px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Results headline: the "Not scored" chip may wrap in the narrow read-out. */
+.speech-shell #scoreStatusChip {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.35;
+}
+
+/* Both tasks recorded: Next test is the big primary where Record was. */
+.speech-shell .record-split .rec-controls.is-complete > button {
+  min-height: 48px;
 }
 .speech-shell .page:has(> .record-split) > .page-head {
   grid-area: head;
@@ -643,7 +702,7 @@ onUnmounted(() => {
   gap: 10px;
 }
 .speech-shell .record-footer button {
-  min-width: 190px;
+  min-width: 160px;
   min-height: 48px;
 }
 

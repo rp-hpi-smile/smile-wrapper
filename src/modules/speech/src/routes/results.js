@@ -31,6 +31,7 @@ import {
 } from '../app/scoring.js'
 import { drawRing, drawRadar, drawSlur, drawWave, drawSpec, drawF0 } from '../app/charts.js'
 import { exportAll } from '../app/export.js'
+import { scoreStatus, NOT_SCORED_TEXT } from '../app/scoreStatus.js'
 import { sheetConfigured } from '../app/sheet.js'
 
 export const title = 'Results'
@@ -110,8 +111,10 @@ export async function render(root) {
     const rows = rowsAll(state.res, state.lang, state.baseline)
     const dom = domainScores(rows)
     const o = overall(rows)
+    const st = scoreStatus(state.lang, state.tx)
+    const scored = st.scoreStatus !== 'not_scored'
     masonry.innerHTML = ''
-    masonry.appendChild(buildHeadline(rows, o))
+    masonry.appendChild(buildHeadline(rows, o, st))
     masonry.appendChild(buildSlur())
     masonry.appendChild(buildDomain(dom))
     masonry.appendChild(buildCards(rows))
@@ -122,7 +125,7 @@ export async function render(root) {
     // draw canvases after they are in the DOM
     requestAnimationFrame(() => {
       const ring = masonry.querySelector('#ringCv')
-      if (ring) drawRing(ring, rows.length ? o : null)
+      if (ring) drawRing(ring, rows.length && scored ? o : null)
       const radar = masonry.querySelector('#radarCv')
       if (radar) drawRadar(radar, dom)
       masonry.querySelectorAll('canvas.slurcv').forEach((c) => {
@@ -136,8 +139,11 @@ export async function render(root) {
   let currentSlurRows = []
 
   /* ---------- Headline ---------- */
-  function buildHeadline(rows, o) {
+  function buildHeadline(rows, o, st) {
     const flagged = rows.filter((r) => r.flag !== 'ok').length
+    // Not scored (draft script / no transcription): a grey chip instead of the
+    // verdict; the acoustic measurements below are unchanged.
+    const notScored = rows.length && st && st.scoreStatus === 'not_scored'
     const verdict = !rows.length
       ? 'Awaiting data'
       : o < 25
@@ -175,7 +181,7 @@ export async function render(root) {
         el('canvas', {
           id: 'ringCv',
           role: 'img',
-          'aria-label': 'Deviation index ' + (rows.length ? o : 'unavailable'),
+          'aria-label': 'Deviation index ' + (rows.length && !notScored ? o : 'unavailable'),
         }),
         el(
           'div',
@@ -185,13 +191,21 @@ export async function render(root) {
             { class: 'dim', style: 'font-size:12px;letter-spacing:.11em;text-transform:uppercase' },
             'Interpretation',
           ),
-          el('div', { class: 'verdict ' + vcls }, verdict),
+          notScored
+            ? el(
+                'span',
+                { class: 'pill smile-chip smile-chip--na', id: 'scoreStatusChip' },
+                NOT_SCORED_TEXT[st.reason] || NOT_SCORED_TEXT.draft_language,
+              )
+            : el('div', { class: 'verdict ' + vcls }, verdict),
           el(
             'div',
             { class: 'dim', style: 'font-size:13px;margin-top:6px' },
             !rows.length
               ? 'Record the reading task to begin.'
-              : flagged +
+              : notScored
+                ? 'No overall score for this session. The acoustic measurements below are shown as recorded and are not a diagnosis.'
+                : flagged +
                   ' of ' +
                   rows.length +
                   ' parameters flagged. This is a description of the measurements, not a diagnosis.',
@@ -728,7 +742,11 @@ export async function render(root) {
 
     // emotion / sentiment — reported SEPARATELY, never folded into motor score
     const emo = el('div', {})
-    const acc = state.tx.read ? wordAcc(l.read.line, state.tx.read) : null
+    // No word match for a session that is not scored.
+    const acc =
+      state.tx.read && scoreStatus(state.lang, state.tx).scoreStatus !== 'not_scored'
+        ? wordAcc(l.read.line, state.tx.read)
+        : null
     const sr = sentiment(state.tx.free || state.tx.read)
     const ar = acousticArousal(state.res)
     const items = []
@@ -967,7 +985,8 @@ export async function render(root) {
     requestAnimationFrame(() => {
       const rows = rowsAll(state.res, state.lang, state.baseline)
       const ring = document.getElementById('ringCv')
-      if (ring) drawRing(ring, rows.length ? overall(rows) : null)
+      const scored = scoreStatus(state.lang, state.tx).scoreStatus !== 'not_scored'
+      if (ring) drawRing(ring, rows.length && scored ? overall(rows) : null)
       const radar = document.getElementById('radarCv')
       if (radar) drawRadar(radar, domainScores(rows))
       document.querySelectorAll('canvas.slurcv').forEach((c) => {

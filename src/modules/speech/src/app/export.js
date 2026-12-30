@@ -10,6 +10,7 @@ import { SCRIPTS } from '../data/scripts.js';
 import { REF } from '../data/reference.js';
 import { rowsAll, domainScores, overall } from './scoring.js';
 import { wav } from './capture.js';
+import { scoreStatus } from './scoreStatus.js';
 
 function dl(blob, name){
   const u = URL.createObjectURL(blob), a = document.createElement('a');
@@ -29,7 +30,9 @@ export function buildPayload(){
     language: state.lang, languageName: SCRIPTS[state.lang].name, timepoint: state.meta.timepoint,
     recordedAt: new Date().toISOString(), analysisRate: 16000, inputRate: state.inputRate,
     script: SCRIPTS[state.lang].read.line, modelPlaybacks: state.played,
-    tool: 'SMILE Speech Signal Lab', version: '2.1'
+    tool: 'SMILE Speech Signal Lab', version: '2.1',
+    // added last: whether this session has an overall score, and why not
+    ...scoreStatus(state.lang, state.tx)
   };
   const rows = rowsAll(state.res, state.lang, state.baseline);
   return {
@@ -57,8 +60,9 @@ export function exportAll(){
 
   // CSV
   const rows = rowsAll(state.res, state.lang, state.baseline);
-  const csv = [['parameter','label','value','unit','task','z','flag','provisional']]
-    .concat(rows.map(r => [r.n, r.sp.lab, r.v, r.sp.u, r.task, r.z.toFixed(3), r.flag, r.sp.prov?1:0]));
+  // scoreStatus / reason are added as the last two columns
+  const csv = [['parameter','label','value','unit','task','z','flag','provisional','scoreStatus','reason']]
+    .concat(rows.map(r => [r.n, r.sp.lab, r.v, r.sp.u, r.task, r.z.toFixed(3), r.flag, r.sp.prov?1:0, meta.scoreStatus, meta.reason]));
   dl(new Blob([csv.map(r => r.join(',')).join('\n')], { type:'text/csv' }), stem + '.csv');
 
   // WAVs (per task, 16 kHz)
