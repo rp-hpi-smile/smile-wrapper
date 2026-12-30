@@ -28,7 +28,12 @@ vi.mock('@/modules/plr/app/plot.js', () => ({ drawPlot: () => {}, PLOT_COLORS: {
 import * as plr from '@/modules/plr/app/main.js'
 import { buildSheetRow, sendToSheets } from '@/modules/plr/app/sheets.js'
 
-const PREFILL = { participantId: 'Jane Doe - 05012026', name: 'Jane Doe', age: 34, gender: 'female' }
+const PREFILL = {
+  participantId: 'Jane Doe - 05012026',
+  name: 'Jane Doe',
+  age: 34,
+  gender: 'female',
+}
 let container
 
 function mountPlr(prefill = PREFILL) {
@@ -127,14 +132,79 @@ describe('Pupil subject details from Intake', () => {
   })
 })
 
+describe('Pupil eye capture layout', () => {
+  it('status line above the video; check chips and Stop below it', () => {
+    mountPlr()
+    const s = container.querySelector('#screen-capture')
+    const kids = Array.from(s.children)
+    const at = (sel) => kids.findIndex((k) => k.matches(sel))
+    expect(at('.next-action')).toBeGreaterThan(-1)
+    expect(at('.next-action')).toBeLessThan(at('.stage'))
+    expect(at('.gate-list')).toBeGreaterThan(at('.stage'))
+    expect(at('.capture-controls')).toBeGreaterThan(at('.stage'))
+    const stop = s.querySelector('.capture-controls button')
+    expect(stop.textContent).toBe('Stop')
+    expect(stop.className).toContain('smile-btn--secondary')
+    expect(s.querySelector('.ready-hint')).toBeNull()
+  })
+
+  it('names the single next action from the existing checks', () => {
+    const ok = {
+      faceDetected: true,
+      oneEyeTargeted: true,
+      centered: true,
+      open: true,
+      inFocus: true,
+      pupilFound: true,
+    }
+    const gating = (checks, gate = {}) => ({
+      phase: 'gating',
+      targetEye: 'right',
+      message: 'm',
+      gate,
+    })
+    const act = (checks, gate) => plr.nextAction(gating(checks, gate), checks, false)
+    expect(act({ ...ok, faceDetected: false })).toBe('Bring the face into view - about 30 cm away')
+    expect(act({ ...ok, centered: false }, { tooFar: true })).toBe(
+      'Move closer - bring your right eye into the circle',
+    )
+    expect(act({ ...ok, centered: false })).toBe('Bring your right eye into the circle')
+    expect(act({ ...ok, open: false })).toBe('Open your eye wider')
+    expect(plr.nextAction(gating(ok), ok, true)).toBe('Hold still')
+    // Outside positioning the protocol's own message is shown.
+    expect(plr.nextAction({ phase: 'measuring', message: 'Measuring…' }, ok, false)).toBe(
+      'Measuring…',
+    )
+  })
+})
+
 describe('Pupil Sheet row', () => {
   const EXISTING = [
-    'name', 'age', 'gender', 'testTakenAt', 'createdAt', 'appVersion', 'stimulusDelivered',
-    'indicator', 'asymmetryScore', 'asymmetryThreshold', 'unreliable',
-    'right_baselineMm', 'right_minMm', 'right_percentConstriction', 'right_latencyMs',
-    'right_meanVelocity', 'right_maxVelocity', 'right_reliable',
-    'left_baselineMm', 'left_minMm', 'left_percentConstriction', 'left_latencyMs',
-    'left_meanVelocity', 'left_maxVelocity', 'left_reliable',
+    'name',
+    'age',
+    'gender',
+    'testTakenAt',
+    'createdAt',
+    'appVersion',
+    'stimulusDelivered',
+    'indicator',
+    'asymmetryScore',
+    'asymmetryThreshold',
+    'unreliable',
+    'right_baselineMm',
+    'right_minMm',
+    'right_percentConstriction',
+    'right_latencyMs',
+    'right_meanVelocity',
+    'right_maxVelocity',
+    'right_reliable',
+    'left_baselineMm',
+    'left_minMm',
+    'left_percentConstriction',
+    'left_latencyMs',
+    'left_meanVelocity',
+    'left_maxVelocity',
+    'left_reliable',
   ]
 
   it('keeps the existing columns in order and appends status, reason', () => {
@@ -152,7 +222,12 @@ describe('Pupil Sheet row', () => {
   })
 
   it('a result without status (older code path) is written as done', () => {
-    const row = buildSheetRow({ subject: {}, eyes: {}, asymmetry: {}, quality: { unreliable: true } })
+    const row = buildSheetRow({
+      subject: {},
+      eyes: {},
+      asymmetry: {},
+      quality: { unreliable: true },
+    })
     expect(row.status).toBe('done')
     expect(row.reason).toBe('')
   })

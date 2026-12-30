@@ -486,7 +486,6 @@ let overlayEl
 let cueEl
 let statusEl
 let readyEl
-let hintEl
 let gateListEl
 let torchLiveEl
 let captureNowBtn
@@ -494,6 +493,10 @@ let captureNowBtn
 function buildCapture() {
   const s = screen('capture')
   s.appendChild(brand('test'))
+
+  // One large line above the video: the single next action (07).
+  cueEl = el('div', { class: 'next-action', role: 'status', 'aria-live': 'polite' }, ['Preparing…'])
+  s.appendChild(cueEl)
 
   const stage = el('div', { class: 'stage smile-camera-stage' })
   videoEl = el('video', { autoplay: 'true', playsinline: 'true', muted: 'true' })
@@ -505,23 +508,16 @@ function buildCapture() {
   stage.appendChild(torchLiveEl)
 
   const hud = el('div', { class: 'hud' })
-  // Status line slot of the shared camera stage.
-  cueEl = el('div', { class: 'smile-camera-stage__status' }, ['Preparing…'])
-  stage.appendChild(cueEl)
   stage.appendChild(hud)
 
+  // Check chips: a small row below the video.
   gateListEl = el('div', { class: 'gate-list' })
-  stage.appendChild(gateListEl)
 
   readyEl = el('div', { class: 'ready-indicator' }, [
     el('span', { class: 'light' }),
     el('span', {}, ['Not ready']),
   ])
   stage.appendChild(readyEl)
-
-  // "Why isn't it ready?" hint — names the first failing check + a tip.
-  hintEl = el('div', { class: 'ready-hint' }, [''])
-  stage.appendChild(hintEl)
 
   const captureBtns = []
   if (config.manualStart) {
@@ -535,10 +531,12 @@ function buildCapture() {
   captureBtns.push(
     el('button', { class: 'btn smile-btn smile-btn--secondary', onclick: () => abortCapture() }, ['Stop']),
   )
+  // Below the video, full width.
   const controls = el('div', { class: 'capture-controls' }, captureBtns)
-  stage.appendChild(controls)
 
   s.appendChild(stage)
+  s.appendChild(gateListEl)
+  s.appendChild(controls)
   s.appendChild(disclaimerBanner())
   statusEl = el('div', { class: 'status-line' }, [''])
   s.appendChild(statusEl)
@@ -636,7 +634,6 @@ async function startCapture() {
 }
 
 function renderProtocolState(state) {
-  cueEl.textContent = state.message
 
   const ready = state.gate?.ready ?? false
   readyEl.classList.toggle('ready', ready)
@@ -673,46 +670,28 @@ function renderProtocolState(state) {
     }
   }
 
-  updateReadyHint(state, c, ready)
+  cueEl.textContent = nextAction(state, c, ready)
 }
 
-// Show a plain-language "why isn't it ready?" hint that names the first failing
-// check (in priority order) and gives an actionable tip. Only during the
-// positioning phases; hidden once ready or while a measurement is running.
-function updateReadyHint(state, checks, ready) {
+// The single next action for the status line. While positioning it names the
+// first failing check (same checks and priority order as before); otherwise
+// it shows the protocol's own message (measuring, LED on, …).
+export function nextAction(state, checks, ready) {
   const positioning = state.phase === 'prompt' || state.phase === 'gating'
-  if (!positioning || ready || !checks) {
-    hintEl.textContent = ''
-    hintEl.classList.remove('show')
-    return
-  }
+  if (!positioning || !checks) return state.message
+  if (ready) return config.manualStart ? 'Hold still - tap Capture now' : 'Hold still'
 
   const gate = state.gate
-  const eye = state.targetEye ? `${state.targetEye} eye` : 'eye'
-  let msg = ''
-  if (!checks.faceDetected) {
-    msg = 'No face detected — hold the phone ~30 cm away with the whole face in view.'
-  } else if (!checks.oneEyeTargeted) {
-    msg = `Can't find the ${eye} — aim the camera at it.`
-  } else if (gate?.tooClose) {
-    msg = 'Too close — move the phone back so the whole face fits in the frame.'
-  } else if (gate?.tooFar) {
-    msg = `Too far — move a little closer to the ${eye}.`
-  } else if (!checks.centered) {
-    msg = `Move the ${eye} into the centre circle.`
-  } else if (!checks.open) {
-    msg = 'Eye looks closed or mid-blink — hold it open.'
-  } else if (!checks.inFocus) {
-    msg = 'Not sharp enough — steady the phone and adjust distance until the eye is crisp.'
-  } else if (!checks.pupilFound) {
-    msg =
-      "Can't isolate the pupil — reduce glare/reflections, avoid extreme close-ups, and hold steady."
-  } else {
-    msg = 'Almost there — hold steady.'
-  }
-
-  hintEl.textContent = 'Why not ready: ' + msg
-  hintEl.classList.add('show')
+  const eye = state.targetEye ? `your ${state.targetEye} eye` : 'the eye'
+  if (!checks.faceDetected) return 'Bring the face into view - about 30 cm away'
+  if (!checks.oneEyeTargeted) return `Aim the camera at ${eye}`
+  if (gate?.tooClose) return 'Move back - the whole face must fit in the frame'
+  if (gate?.tooFar) return `Move closer - bring ${eye} into the circle`
+  if (!checks.centered) return `Bring ${eye} into the circle`
+  if (!checks.open) return 'Open your eye wider'
+  if (!checks.inFocus) return 'Hold still - the eye is not sharp yet'
+  if (!checks.pupilFound) return 'Hold still - reduce glare on the eye'
+  return 'Hold still'
 }
 
 function drawOverlay(f) {
@@ -883,6 +862,9 @@ function formatTimestamp(iso) {
 function renderResults(result) {
   const body = (app ?? document).querySelector('#results-body')
   body.innerHTML = ''
+  // Demo: no measurement was taken. Indicator, tables and chart go behind
+  // "Show details" (07); exports and navigation below stay as they are.
+  const target = result.config?.demoMode ? buildDemoCard(body, result) : body
 
   const ind = result.asymmetry.indicator
   const cls =
@@ -898,7 +880,7 @@ function renderResults(result) {
       : ind === 'asymmetric'
         ? 'Asymmetric — consider clinical referral'
         : 'Symmetric'
-  body.appendChild(
+  target.appendChild(
     el('div', { class: `indicator ${cls}` }, [
       label,
       el('div', { class: 'sub' }, [
@@ -998,7 +980,7 @@ function renderResults(result) {
     qcard.appendChild(ul)
   }
   resRight.push(qcard)
-  body.appendChild(cols(resLeft, resRight))
+  target.appendChild(cols(resLeft, resRight))
 
   const exportRow = el('div', { class: 'row' }, [
     el('button', { class: 'btn smile-btn smile-btn--secondary', onclick: () => exportJSON(result) }, ['Export JSON']),
@@ -1043,6 +1025,41 @@ function renderResults(result) {
   actionsPad.appendChild(el('div', { class: 'row' }, [repeatBtn, nextBtn]))
 
   body.appendChild(actionsPad)
+}
+
+// Demo summary card; returns the (hidden) container for the full details.
+function buildDemoCard(body, result) {
+  const details = el('div', { class: 'demo-details', hidden: 'hidden' })
+  const toggle = el(
+    'button',
+    {
+      type: 'button',
+      class: 'btn smile-btn smile-btn--secondary demo-toggle',
+      'aria-expanded': 'false',
+      onclick: () => {
+        details.hidden = !details.hidden
+        toggle.textContent = details.hidden ? 'Show details' : 'Hide details'
+        toggle.setAttribute('aria-expanded', String(!details.hidden))
+        // The plot was drawn while hidden (zero size): draw it again.
+        const canvas = details.querySelector('canvas.plot')
+        if (!details.hidden && canvas) drawPlot(canvas, result.eyes.left, result.eyes.right)
+      },
+    },
+    ['Show details'],
+  )
+  body.appendChild(
+    el('div', { class: 'card smile-card demo-card' }, [
+      el('h2', {}, ['Demo complete - no measurement taken']),
+      el('p', { class: 'muted' }, [
+        result.config?.externalLight
+          ? 'External-light demo: the hand-held light is not a controlled stimulus, so these values are not a screening result.'
+          : 'Demo mode: no light stimulus was delivered, so nothing was measured.',
+      ]),
+      toggle,
+    ]),
+  )
+  body.appendChild(details)
+  return details
 }
 
 // Discard the finished run (measurements and the rendered results) and go back
