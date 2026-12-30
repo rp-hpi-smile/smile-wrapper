@@ -20,7 +20,6 @@ body {
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.45;
-  min-width: 1024px;
   min-height: 100vh;
   -webkit-text-size-adjust: 100%;
 }
@@ -255,7 +254,7 @@ main {
   border-bottom: 1px solid var(--hairline);
 }
 .panel-meta {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .warnbar {
@@ -265,7 +264,7 @@ main {
   border-radius: var(--radius);
   padding: 8px 12px;
   margin: 8px 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .alert995 {
   background: rgb(var(--smile-red-rgb) / 0.15);
@@ -279,7 +278,7 @@ main {
 
 .identity {
   display: grid;
-  grid-template-columns: 1.6fr repeat(4, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
   gap: 14px;
   align-items: center;
 }
@@ -329,7 +328,7 @@ main {
 
 .strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(150px, 1fr)) 2.2fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2.2fr);
   gap: 12px;
   margin: 14px 0;
 }
@@ -361,8 +360,15 @@ main {
   font-weight: 700;
 }
 .chip .h {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
+}
+/* One-line confidence note from the module's reported state (09). */
+.chip .n {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--text);
 }
 .chip.within {
   border-color: var(--green);
@@ -401,17 +407,36 @@ main {
   margin-top: 4px;
 }
 
+/* One panel per row; two per row from 1100 px. */
 .grid2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+@media (min-width: 1100px) {
+  .grid2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .panel.expanded {
   grid-column: 1 / -1;
 }
+/* Collapsed panel: header + one summary line (09). */
+.panel.collapsed > header {
+  margin-bottom: 8px;
+}
+.panel-summary {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.panel-summary__note {
+  color: var(--muted);
+}
 .kpis {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -436,7 +461,7 @@ main {
   margin-top: 2px;
 }
 .kpi .n {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
 }
 .kpi.within .v {
@@ -491,12 +516,12 @@ main {
   background: transparent;
 }
 .caption {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin: 6px 0 10px;
 }
 .note {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   border-left: 2px solid var(--hairline);
   padding-left: 8px;
@@ -523,7 +548,7 @@ summary {
 table.dt {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 table.dt th {
   font-family: var(--font-head);
@@ -598,9 +623,29 @@ input[type='checkbox'] {
   height: 20px;
   accent-color: var(--orange);
 }
+/* Narrow panel (two panels per row on an iPad): side-by-side blocks stack, so
+   charts, marker cells and their chips keep their full width. */
+.panel {
+  container-type: inline-size;
+}
+@container (max-width: 760px) {
+  /* !important: panelSP sets grid-template-columns inline. */
+  .two {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+.slurcell,
+.slurcell h4 {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.slurcell .stat {
+  max-width: 100%;
+  white-space: normal;
+}
 .slurgrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .slurcell {
@@ -628,7 +673,7 @@ input[type='checkbox'] {
 }
 .two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 .xcript {
@@ -834,10 +879,13 @@ footer.foot strong {
 
 @media (max-width: 1100px) {
   .identity {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .strip {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .strip .synth {
+    grid-column: 1 / -1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

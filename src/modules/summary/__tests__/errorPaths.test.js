@@ -118,8 +118,17 @@ describe('module error paths and hash behavior', () => {
       'pdfBtn',
       'newParticipantBtn',
     ])
+    // New Participant asks first (09): Cancel keeps the session.
     bar.querySelector('#newParticipantBtn').click()
-    expect(onNewParticipant).toHaveBeenCalledTimes(1)
+    const dlg = document.querySelector('.smile-dialog')
+    expect(dlg.textContent).toContain('Start a new participant? This clears the current session.')
+    dlg.querySelector('.smile-dialog__cancel').click()
+    await vi.waitFor(() => expect(document.querySelector('.smile-dialog')).toBeNull())
+    expect(onNewParticipant).not.toHaveBeenCalled()
+    // Start new calls the host callback.
+    bar.querySelector('#newParticipantBtn').click()
+    document.querySelector('.smile-dialog__confirm').click()
+    await vi.waitFor(() => expect(onNewParticipant).toHaveBeenCalledTimes(1))
   })
 
   it('not-found state keeps New Participant but has no PDF button', async () => {

@@ -60,6 +60,66 @@ export function smileHeader({ module, active = null, steps = true, note }) {
   return header
 }
 
+/** Text of the New Participant confirmation (combined report and hub). */
+export const NEW_PARTICIPANT_CONFIRM = 'Start a new participant? This clears the current session.'
+
+/**
+ * Confirmation dialog in the SMILE style (replaces window.confirm). Modal:
+ * focus starts on Cancel and stays on the two buttons; Escape or a click on
+ * the backdrop cancels.
+ * @param {{ message: string, confirmLabel?: string, cancelLabel?: string }} opts
+ * @returns {Promise<boolean>} true when the confirm button is pressed
+ */
+export function smileConfirm({ message, confirmLabel = 'OK', cancelLabel = 'Cancel' }) {
+  return new Promise((resolve) => {
+    const previous = document.activeElement
+    const backdrop = node('div', 'smile-dialog-backdrop')
+    const dialog = node('div', 'smile-dialog smile-card')
+    dialog.setAttribute('role', 'alertdialog')
+    dialog.setAttribute('aria-modal', 'true')
+    const text = node('p', 'smile-dialog__message', message)
+    text.id = `smile-dialog-msg-${Date.now()}`
+    dialog.setAttribute('aria-labelledby', text.id)
+    const cancel = node(
+      'button',
+      'smile-btn smile-btn--secondary smile-dialog__cancel',
+      cancelLabel,
+    )
+    const ok = node('button', 'smile-btn smile-btn--primary smile-dialog__confirm', confirmLabel)
+    cancel.type = 'button'
+    ok.type = 'button'
+    const actions = node('div', 'smile-dialog__actions')
+    actions.append(cancel, ok)
+    dialog.append(text, actions)
+    backdrop.append(dialog)
+
+    const close = (result) => {
+      document.removeEventListener('keydown', onKey, true)
+      backdrop.remove()
+      if (previous && typeof previous.focus === 'function') previous.focus()
+      resolve(result)
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        close(false)
+      } else if (e.key === 'Tab') {
+        // Keep focus on the two buttons.
+        e.preventDefault()
+        ;(document.activeElement === cancel ? ok : cancel).focus()
+      }
+    }
+    cancel.addEventListener('click', () => close(false))
+    ok.addEventListener('click', () => close(true))
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) close(false)
+    })
+    document.addEventListener('keydown', onKey, true)
+    document.body.append(backdrop)
+    cancel.focus()
+  })
+}
+
 /**
  * Slim amber notice. The full disclaimer stays in the DOM; it is shown on one
  * line until "More" is pressed.

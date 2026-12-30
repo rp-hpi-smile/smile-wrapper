@@ -55,6 +55,7 @@ export function renderFA(cs, C, ui) {
     eb ? h('p', { class: 'caption' }, 'Dominant: ' + emo.map(r => `${r.id} ${r.dominant}`).join(' \u00b7 ') + '. ' + EMO_CAPTION) : null
   ];
   requestAnimationFrame(() => {
+    if (!canvas.isConnected) return; // panel collapsed: charts are not shown
     try { track(createFAChart(canvas, rec, darkTheme, C)); } catch (e) { box.replaceWith(h('div', { class: 'warnbar' }, 'Chart unavailable: ' + e.message)); }
     if (eb) { try { track(createFAEmotionChart(eb.canvas, rec, darkTheme, C)); } catch (e) { eb.box.replaceWith(h('div', { class: 'warnbar' }, 'Chart unavailable: ' + e.message)); } }
   });

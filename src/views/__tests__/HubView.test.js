@@ -129,6 +129,28 @@ describe('HubView skipped module', () => {
   })
 })
 
+describe('HubView new participant (SMILE title)', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('asks first; Cancel keeps the session, Start new goes to intake', async () => {
+    const { wrapper, store, router } = await mountHub()
+    await wrapper.find('.sidebar-header .brand').trigger('click')
+    const dlg = document.querySelector('.smile-dialog')
+    expect(dlg.textContent).toContain('Start a new participant? This clears the current session.')
+    dlg.querySelector('.smile-dialog__cancel').click()
+    await flushPromises()
+    expect(store.participant_id).toBe('Jane Doe - 05012026')
+    expect(router.currentRoute.value.name).toBe('smilefa')
+
+    await wrapper.find('.sidebar-header .brand').trigger('click')
+    document.querySelector('.smile-dialog__confirm').click()
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('intake')
+    expect(store.participant_id).toBe('')
+    wrapper.unmount()
+  })
+})
+
 describe('HubView placement card', () => {
   beforeEach(() => localStorage.clear())
 

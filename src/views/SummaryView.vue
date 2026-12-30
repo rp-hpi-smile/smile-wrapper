@@ -76,16 +76,26 @@ onBeforeUnmount(() => {
   padding: 1rem;
 }
 
-/* The report page fills the viewport (was the report's own body rule). */
+/* The report page fills the viewport (was the report's own body rule). No
+   minimum width: it fits 1024-1366 px without sideways scroll. */
 .summary-root {
-  min-width: 1024px;
   min-height: var(--smile-vh, 100vh);
 }
 
-/* Status-bar inset in the Home Screen app (the report is outside the hub). */
+/* Status-bar inset in the Home Screen app (the report is outside the hub).
+   The header grows and wraps instead of cutting off the session details. */
 .summary-root > .smile-header {
-  height: calc(56px + env(safe-area-inset-top, 0px));
-  padding-top: env(safe-area-inset-top, 0px);
+  height: auto;
+  min-height: calc(56px + env(safe-area-inset-top, 0px));
+  flex-wrap: wrap;
+  row-gap: var(--smile-sp-8);
+  padding-top: calc(var(--smile-sp-8) + env(safe-area-inset-top, 0px));
+  padding-bottom: var(--smile-sp-8);
+}
+
+/* Report content: breathing room from the screen edges. */
+.summary-app {
+  padding: var(--smile-sp-12) var(--smile-sp-16) 0;
 }
 /* The report paints its own page background (it is outside the hub). */
 .summary-root {
@@ -99,6 +109,8 @@ onBeforeUnmount(() => {
 /* Session set-up from Intake, read-only (in the header). */
 .summary-session {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: baseline;
   gap: 0.5rem 1rem;
   font-size: var(--smile-fs-14);

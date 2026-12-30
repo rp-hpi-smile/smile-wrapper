@@ -6,6 +6,8 @@ export const SP_NOT_SCORED_TEXT = {
   no_transcription: 'Not scored - no transcription'
 };
 const spNotScored = d => d.scoreStatus === 'not_scored';
+/** Card / panel label for a Speech session the module did not score (shown instead of "Unable to assess"). */
+export const SP_NOT_SCORED_LABEL = 'Not scored';
 const spNotScoredText = d => SP_NOT_SCORED_TEXT[d.scoreReason] || SP_NOT_SCORED_TEXT.draft_language;
 
 /** PLR sessions the operator skipped (device without LED control). */
@@ -33,7 +35,7 @@ export function computeStatus(rec, rules) {
     case 'SP': {
       const r = rules.SP;
       // Not scored by the Speech module: grey, never counted as flagged.
-      if (spNotScored(d)) return { status: 'unable', reason: spNotScoredText(d) };
+      if (spNotScored(d)) return { status: 'unable', reason: spNotScoredText(d), label: SP_NOT_SCORED_LABEL };
       if (d.deviationIndex === null) return { status: 'unable', reason: 'No deviation index' };
       if (d.paramsMissing) return { status: 'unable', reason: 'Parameters tab rows missing' };
       if (d.deviationIndex >= r.flaggedAtOrAbove) return { status: 'flagged', reason: `Deviation index ${d.deviationIndex} (multiple outside)` };
@@ -65,6 +67,30 @@ export function computeStatus(rec, rules) {
       return { status: 'unable', reason: 'No classification recorded' };
     }
     default: return { status: 'unable', reason: 'Unknown test' };
+  }
+}
+
+/** Short note per Speech not-scored reason (09). */
+export const SP_NOT_SCORED_NOTE = { draft_language: 'Language not validated', no_transcription: 'No transcription' };
+/** Pupil skipped: the device could not switch the camera light (09). */
+export const PLR_NOT_DONE_NOTE = 'Device cannot control light';
+/** Pronator frame-rate or quality warning (09). */
+export const PD_LOW_CONFIDENCE_NOTE = 'Low frame rate - repeat advised';
+
+/**
+ * One-line confidence note for a status card, from the module's reported state
+ * (display only, no effect on the status). Null when there is nothing to say.
+ * @param {{test:string, data:object}} rec
+ * @returns {string|null}
+ */
+export function confidenceNote(rec) {
+  const d = rec && rec.data;
+  if (!d) return null;
+  switch (rec.test) {
+    case 'SP': return spNotScored(d) ? SP_NOT_SCORED_NOTE[d.scoreReason] || SP_NOT_SCORED_NOTE.draft_language : null;
+    case 'PLR': return plrNotDone(d) ? PLR_NOT_DONE_NOTE : null;
+    case 'PD': return (d.analysis && d.analysis.belowMin === true) || d.quality === 'low' ? PD_LOW_CONFIDENCE_NOTE : null;
+    default: return null;
   }
 }
 

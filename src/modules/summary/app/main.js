@@ -15,6 +15,7 @@ import { destroyCharts } from '../ui/panelCommon.js'
 import { toast, setToastMount, clearToastHost } from '../ui/toast.js'
 import { ensureVendors, teardownVendors } from './vendorLoad.js'
 import { normalizeCaseId } from './caseId.js'
+import { smileConfirm, NEW_PARTICIPANT_CONFIRM } from '../../../styles/smileComponents.js'
 
 let root = null // current mount element
 let token = 0 // invalidates in-flight init calls after destroy()/re-init
@@ -37,7 +38,11 @@ function actionBar(pdfBtn) {
       { class: 'btn smile-btn smile-btn--secondary', id: 'newParticipantBtn', type: 'button' },
       'New Participant',
     )
-    newBtn.addEventListener('click', () => cb())
+    // Confirm first; Cancel keeps the session.
+    newBtn.addEventListener('click', async () => {
+      const ok = await smileConfirm({ message: NEW_PARTICIPANT_CONFIRM, confirmLabel: 'Start new', cancelLabel: 'Cancel' })
+      if (ok) cb()
+    })
   }
   const bar = h(
     'div',

@@ -163,7 +163,8 @@ function stripDetail(cs, stripped) {
   return c
 }
 
-const ui = { expanded: false, onExpand: () => {} }
+// Detail notes live in the panel body, which is only shown when expanded (09).
+const ui = { expanded: true, onExpand: () => {} }
 
 describe('missing panel data', () => {
   let full
