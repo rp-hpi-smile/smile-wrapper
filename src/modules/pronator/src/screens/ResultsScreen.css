@@ -624,3 +624,18 @@
   color: var(--color-text-primary);
   word-break: break-word;
 }
+
+/* Completion message as text (speech unavailable or muted). */
+.results-screen__completion-caption {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid rgb(var(--smile-cyan-rgb) / 0.3);
+  border-radius: 8px;
+  background: rgb(var(--smile-cyan-rgb) / 0.05);
+  color: var(--smile-text);
+}
+
+/* Low-confidence note appended to the finding. */
+.results-screen__low-confidence {
+  color: var(--smile-amber);
+}

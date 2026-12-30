@@ -205,8 +205,9 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
   // On entering completion, surface the session's recording (if any) for the
   // Results screen. The analysis itself was finalized inside the session's
   // runAssessment(); we just wait a tick for it to settle, then mark ready.
+  // Also on results: completion can now hand over in well under 150 ms.
   useEffect(() => {
-    if (state.screen !== 'completion') return
+    if (state.screen !== 'completion' && state.screen !== 'results') return
     let cancelled = false
     // The session's runAssessment resolves ~when the timer ends; give it a brief
     // moment to store its result before we read it.
@@ -374,6 +375,7 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
             dispatch={dispatch}
             speechSystem={speechSystem ?? undefined}
             buildAssessment={buildCompletedAssessment}
+            isResultReady={() => session.getLastResult() !== null}
           />
         )
       case 'failure':
@@ -393,6 +395,9 @@ function AppInner({ initialParticipant }: { initialParticipant?: ParticipantPref
             onDeleteRecording={handleDeleteRecording}
             onRestartFromFirst={getHostRestartFromFirst()}
             actionsEnabled={statusReportedId === currentState.assessment.assessmentId}
+            recordingRequested={recordingConsented}
+            speechSystem={speechSystem}
+            announceCompletion
           />
         )
       default:

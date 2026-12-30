@@ -5,6 +5,7 @@ import {
   SPEECH_POSITION_CONFIRMED,
   SPEECH_EYES_CLOSED,
   COUNTDOWN_CUES,
+  GET_READY_TEXT,
 } from './AssessmentScreen';
 import type { SpeechSystem } from '../audio/SpeechSystem';
 
@@ -331,6 +332,18 @@ describe('AssessmentScreen', () => {
 
     const timerEl = screen.getByRole('timer');
     expect(timerEl.getAttribute('aria-label')).toBe('25 seconds remaining');
+  });
+
+  it('shows "Get ready" and no countdown before timing starts (08)', async () => {
+    await act(async () => {
+      render(<AssessmentScreen dispatch={mockDispatch} speechSystem={mockSpeech} />);
+    });
+    // Still inside the 2.5 s pause between the two spoken prompts.
+    expect(screen.getByText(GET_READY_TEXT)).toBeDefined();
+    expect(screen.queryByRole('timer')).toBeNull();
+    expect(screen.queryByText('30')).toBeNull();
+    // Stop is available before timing starts as well.
+    expect(screen.getByRole('button', { name: 'Stop assessment' })).toBeDefined();
   });
 
   it('stop button is accessible via keyboard (button element)', async () => {

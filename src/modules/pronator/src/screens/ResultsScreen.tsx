@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type {
   AppEvent,
   PronatorDriftAssessment,
@@ -38,6 +38,8 @@ function wristDriftIndicatorFromSeries(samples: IndicatorSample[]): TimeSeriesIn
 }
 import { deleteAllAssessmentData } from '../privacy/PrivacyManager'
 import type { RecordingResult } from '../analysis/RecordingManager'
+import type { SpeechSystem } from '../audio/SpeechSystem'
+import { COMPLETION_MESSAGE } from './CompletionScreen'
 import { PdHeader } from '../components/PdHeader'
 import './ResultsScreen.css'
 
@@ -245,7 +247,22 @@ interface ResultsScreenProps {
    * once the module status has been reported. Defaults to true.
    */
   actionsEnabled?: boolean
+  /**
+   * Whether on-device recording was chosen for this run. When false the
+   * Recorded video section is hidden. Defaults to true.
+   */
+  recordingRequested?: boolean
+  /** Speech system used to play the completion message on arrival. */
+  speechSystem?: SpeechSystem | null
+  /**
+   * Play the completion message once when the result appears (moved here from
+   * the completion screen). Shown as text when speech is unavailable or muted.
+   */
+  announceCompletion?: boolean
 }
+
+/** Added to the finding when a frame-rate or quality warning is present. */
+export const LOW_CONFIDENCE_SUFFIX = ' - low confidence: repeat with better set-up'
 
 /**
  * Maps classification to user-facing display text using non-diagnostic language.
@@ -379,10 +396,29 @@ export function ResultsScreen({
   onDeleteRecording,
   onRestartFromFirst,
   actionsEnabled = true,
+  recordingRequested = true,
+  speechSystem,
+  announceCompletion = false,
 }: ResultsScreenProps) {
   const [detailsExpanded, setDetailsExpanded] = useState(false)
   const [dataDeleted, setDataDeleted] = useState(false)
   const [recordingDeleted, setRecordingDeleted] = useState(false)
+
+  // Completion message: spoken once as the result appears (same text and rate
+  // as before), or shown as text when speech is unavailable or muted.
+  const [completionCaption, setCompletionCaption] = useState<string | null>(null)
+  const announcedRef = useRef(false)
+  useEffect(() => {
+    if (!announceCompletion || announcedRef.current) return
+    announcedRef.current = true
+    if (!speechSystem || !speechSystem.isAvailable() || speechSystem.isMuted()) {
+      setCompletionCaption(COMPLETION_MESSAGE)
+      return
+    }
+    speechSystem.speak(COMPLETION_MESSAGE, { rate: 145 }).catch(() => {
+      setCompletionCaption(COMPLETION_MESSAGE)
+    })
+  }, [announceCompletion, speechSystem])
 
   // A recording is playable when it exists, was not skipped, and has a local
   // object URL to feed the <video> element (Req 12.1). Once the user deletes
@@ -405,6 +441,8 @@ export function ResultsScreen({
   const normComparisons = assessment.normComparisons ?? []
   const usedPoseOnlyPath = indicators?.usedPoseOnlyPath ?? false
   const frameRateBelowMinimum = assessment.analysisMeta?.frameRateBelowMinimum ?? false
+  // A frame-rate or quality warning lowers confidence in the finding.
+  const lowConfidence = !isUnableToAssess && (isLowQuality || frameRateBelowMinimum)
 
   // Consult recommendation is shown exactly when at least one indicator is
   // outside its typical range (Req 14.3). Assessments without norm comparisons
@@ -417,6 +455,12 @@ export function ResultsScreen({
       <header className="results-screen__header">
         <h1 className="results-screen__title">Screening Observation</h1>
       </header>
+
+      {completionCaption && (
+        <p className="results-screen__completion-caption" role="status" data-testid="completion-caption">
+          {completionCaption}
+        </p>
+      )}
 
       {/* Participant summary — shows the intake details captured at the start. */}
       {assessment.participant && (
@@ -475,6 +519,11 @@ export function ResultsScreen({
           <>
             <p className="results-screen__observation-text">
               {getClassificationDisplayText(overallClassification)}
+              {lowConfidence && (
+                <span className="results-screen__low-confidence" data-testid="low-confidence-note">
+                  {LOW_CONFIDENCE_SUFFIX}
+                </span>
+              )}
             </p>
             {affectedSide && (
               <p className="results-screen__affected-side">Affected side: {affectedSide}</p>
@@ -501,6 +550,17 @@ export function ResultsScreen({
             repeating the assessment under improved conditions.
           </p>
         )}
+
+        {/* Reduced-reliability note (non-diagnostic) when frame rate is below
+            minimum — shown with the quality chip, directly under the finding. */}
+        {frameRateBelowMinimum && (
+          <div className="results-screen__reliability-note" role="note" aria-label="Analysis reliability">
+            <p data-testid="reduced-reliability-note">
+              The analysis frame rate was lower than recommended, so these observations may be less
+              reliable. Consider repeating the assessment under improved conditions.
+            </p>
+          </div>
+        )}
       </section>
 
       {/* Recorded video playback + deletion (Req 11.3, 12.1, 12.2, 12.3, 19.2).
@@ -508,6 +568,7 @@ export function ResultsScreen({
           operable <video controls> element with an accessible name plus a
           delete control. Otherwise, indicate no recording is available while
           the remaining results are presented normally. */}
+      {recordingRequested && (
       <section
         className="results-screen__recording-section"
         aria-label="Recorded assessment video"
@@ -552,6 +613,7 @@ export function ResultsScreen({
           </p>
         )}
       </section>
+      )}
 
       {/* Collapsible Movement Details */}
       {!isUnableToAssess && (
@@ -639,15 +701,6 @@ export function ResultsScreen({
         </section>
       )}
 
-      {/* Reduced-reliability note (non-diagnostic) when frame rate is below minimum */}
-      {frameRateBelowMinimum && (
-        <section className="results-screen__reliability-note" aria-label="Analysis reliability">
-          <p data-testid="reduced-reliability-note">
-            The analysis frame rate was lower than recommended, so these observations may be less
-            reliable. Consider repeating the assessment under improved conditions.
-          </p>
-        </section>
-      )}
 
       {/* Derived Micro-Movement Indicators */}
       {indicators && !isUnableToAssess && (
