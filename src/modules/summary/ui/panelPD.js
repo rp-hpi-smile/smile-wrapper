@@ -50,7 +50,7 @@ export function renderPD(cs, C, ui) {
   const alt = `Arm hold. Max drift left ${pct(a.left.maxDrift)}, right ${pct(a.right.maxDrift)}; pronation left ${fx(a.left.pronationDeg, 1)} right ${fx(a.right.pronationDeg, 1)} degrees.` +
     (panels.length ? ` Time series shown for: ${panels.map(p => p.label).join(', ')}.` : '');
   const { box, canvas } = chartBox(d.series ? 70 + panels.length * 85 : 250, alt);
-  requestAnimationFrame(() => { try { track(createPDChart(canvas, rec, darkTheme, C)); } catch (e) { box.replaceWith(h('div', { class: 'warnbar' }, 'Chart unavailable: ' + e.message)); } });
+  requestAnimationFrame(() => { if (!canvas.isConnected) return; try { track(createPDChart(canvas, rec, darkTheme, C)); } catch (e) { box.replaceWith(h('div', { class: 'warnbar' }, 'Chart unavailable: ' + e.message)); } });
   const mk = pdMarkers(d, N);
   const body = [
     box,

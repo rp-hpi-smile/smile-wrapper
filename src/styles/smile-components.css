@@ -210,6 +210,35 @@ button.smile-header__step:hover {
   cursor: not-allowed;
 }
 
+/* ---- Confirm dialog (smileConfirm in smileComponents.js) ---------------- */
+.smile-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: var(--smile-sp-24);
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(3px);
+}
+.smile-dialog {
+  width: min(440px, 100%);
+  padding: var(--smile-sp-24);
+  color: var(--smile-text);
+  font-family: var(--smile-body);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.6);
+}
+.smile-dialog__message {
+  margin: 0 0 var(--smile-sp-24);
+  font-size: var(--smile-fs-16);
+  line-height: 1.45;
+}
+.smile-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--smile-sp-12);
+}
+
 /* ---- Card: surface, 1 px line, one cut corner, 16 px padding ------------- */
 .smile-card {
   box-sizing: border-box;

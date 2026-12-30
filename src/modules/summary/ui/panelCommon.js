@@ -3,6 +3,7 @@ import { h } from '../util/dom.js';
 import { formatTime } from '../util/time.js';
 import { talkingPoints } from '../interpret/talkingPoints.js';
 import { statusLabel } from './statusStrip.js';
+import { headline, confidenceNote } from '../interpret/status.js';
 
 const charts = new Set();
 
@@ -45,18 +46,27 @@ export function panelFrame(p) {
     rec.thresholdsVersion ? `thresholds ${rec.thresholdsVersion}` : null,
     `quality: ${rec.quality.label || '\u2014'}`
   ].filter(Boolean).join(' \u00b7 ');
-  const tps = talkingPoints(rec, C);
+  const tps = p.expanded ? talkingPoints(rec, C) : [];
   const detail = p.expanded && p.detail ? h('div', { class: 'detail' }, p.detail()) : null;
-  return h('section', { class: `card smile-card panel${p.expanded ? ' expanded' : ''}`, id: `panel-${test}`, 'aria-labelledby': `h-${test}` },
+  // Collapsed (09): one summary line; KPIs, charts, tables and talking points
+  // are shown when the panel is expanded (one panel at a time, as before).
+  const note = confidenceNote(rec);
+  // Skipped / not scored (grey): the status chip says it, so the line is just the note.
+  const noteOnly = note && rec.status === 'unable';
+  const summary = h('p', { class: 'panel-summary', 'data-testid': `panel-summary-${test}` },
+    noteOnly ? note : headline(rec, C),
+    note && !noteOnly ? h('span', { class: 'panel-summary__note' }, ` \u00b7 ${note}`) : null);
+  return h('section', { class: `card smile-card panel${p.expanded ? ' expanded' : ' collapsed'}`, id: `panel-${test}`, 'aria-labelledby': `h-${test}` },
     h('header', null,
       h('div', null, h('h2', { id: `h-${test}` }, p.title), h('div', { class: 'panel-meta' }, meta,
         earlier ? h('span', { class: 'badge', title: cs.superseded[test].map(r => r.tsSGT).join(', ') }, `${earlier} earlier attempt${earlier > 1 ? 's' : ''} today`) : null)),
       h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center' } },
         statusLabel(rec.status, C.rules, rec.statusLabel),
         h('button', { class: 'btn sm smile-btn smile-btn--secondary', type: 'button', 'aria-expanded': String(p.expanded), onclick: () => p.onExpand(test) }, p.expanded ? 'Collapse' : 'Expand'))),
+    summary,
     rec.dashboardRule ? h('div', { class: 'note' }, `Status uses a dashboard rule: ${rec.statusReason}`) : null,
-    h('div', { class: 'kpis' }, p.kpis.slice(0, 6)),
-    p.body,
-    h('details', { class: 'talk' }, h('summary', null, 'Talking points'), h('ul', null, tps.map(t => h('li', null, t)))),
+    p.expanded ? h('div', { class: 'kpis' }, p.kpis.slice(0, 6)) : null,
+    p.expanded ? p.body : null,
+    p.expanded ? h('details', { class: 'talk' }, h('summary', null, 'Talking points'), h('ul', null, tps.map(t => h('li', null, t)))) : null,
     detail);
 }

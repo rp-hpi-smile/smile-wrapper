@@ -60,12 +60,12 @@ export function renderSP(cs, C, ui) {
   const cells = slur.map(r => {
     const cv = h('canvas', { role: 'img', 'aria-label': `${r.label}: value ${r.value ?? 'n/a'}, ${slurBadgeText(r, C.slur)}` });
     const bcls = r.gated ? 'unable' : r.badge === 'impaired' ? 'flagged' : r.badge === 'overlap' ? 'borderline' : 'within';
-    requestAnimationFrame(() => drawSlur(cv, r, darkTheme));
+    requestAnimationFrame(() => { if (cv.isConnected) drawSlur(cv, r, darkTheme); });
     return h('div', { class: `slurcell${r.gated ? ' gated' : ''}` }, h('h4', null, r.label), cv,
       h('div', { class: `b stat ${bcls}` }, slurBadgeText(r, C.slur)),
       h('div', { class: 'muted', style: { fontSize: '12px' } }, r.value === null ? '' : `${fx(r.value, 2)} ${r.unit}`));
   });
-  requestAnimationFrame(() => { try { track(createSpeechRadar(canvas, rec, darkTheme, C)); } catch (e) { box.replaceWith(h('div', { class: 'warnbar' }, 'Chart unavailable: ' + e.message)); } });
+  requestAnimationFrame(() => { if (!canvas.isConnected) return; try { track(createSpeechRadar(canvas, rec, darkTheme, C)); } catch (e) { box.replaceWith(h('div', { class: 'warnbar' }, 'Chart unavailable: ' + e.message)); } });
   const rangeOf = p => { const r = C.spRef.ref[p.parameter]; return r ? `${r.lo}\u2013${r.hi} ${r.u}` : '\u2014'; };
   const pRow = p => [p.label || p.parameter, `${fx(p.value, 2)} ${p.unit}`, rangeOf(p), zbar(p.z), h('span', { class: `stat ${p.flag === 'out' ? 'flagged' : p.flag === 'watch' ? 'borderline' : 'within'}` }, p.flag), p.task, p.provisional ? '\u25E6' : ''];
   const body = [

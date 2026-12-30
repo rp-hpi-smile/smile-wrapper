@@ -111,6 +111,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useSessionStore } from '@/stores/session.js'
 import { startNewParticipant } from '@/utils/newParticipant.js'
+import { smileConfirm, NEW_PARTICIPANT_CONFIRM } from '@/styles/smileComponents.js'
 import SmileIcon from '@/components/smile/SmileIcon.vue'
 import {
   languageLabel,
@@ -161,7 +162,13 @@ function dismissPlacement(forever) {
 // SMILE title: back to the intake form with a blank session and blank module
 // data for the next participant.
 async function onNewParticipant() {
-  if (!window.confirm('Return to the start and clear this session for a new participant?')) return
+  // Same confirm dialog as the report's New Participant.
+  const ok = await smileConfirm({
+    message: NEW_PARTICIPANT_CONFIRM,
+    confirmLabel: 'Start new',
+    cancelLabel: 'Cancel',
+  })
+  if (!ok) return
   await startNewParticipant(router, sessionStore)
 }
 

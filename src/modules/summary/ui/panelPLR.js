@@ -41,7 +41,7 @@ export function renderPLR(cs, C, ui) {
   const rows = plrRows(d, ctx);
   const traces = hasTraces(d);
   const { box, canvas } = chartBox(traces ? 300 : 220, 'Pupil diameters: ' + rows.slice(0, 3).map(r => `${r.label} left ${cellVal(r.L, r.dp)} right ${cellVal(r.R, r.dp)}`).join('; '));
-  requestAnimationFrame(() => { try { track(createPLRChart(canvas, rec, darkTheme, C)); } catch (er) { box.replaceWith(h('div', { class: 'warnbar' }, 'Chart unavailable: ' + er.message)); } });
+  requestAnimationFrame(() => { if (!canvas.isConnected) return; try { track(createPLRChart(canvas, rec, darkTheme, C)); } catch (er) { box.replaceWith(h('div', { class: 'warnbar' }, 'Chart unavailable: ' + er.message)); } });
   const ctxMark = r => {
     const ind = ctx.indicators.find(i => i.key === r.key);
     if (r.key === 'baselineMm' && r.delta !== null && r.delta > ctx.anisocoria.mostHealthyMm) return h('span', { class: 'stat borderline' }, '\u25B2 L/R difference outside context range');

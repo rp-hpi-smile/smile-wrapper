@@ -254,7 +254,7 @@ main {
   border-bottom: 1px solid var(--hairline);
 }
 .panel-meta {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 .warnbar {
@@ -264,7 +264,7 @@ main {
   border-radius: var(--radius);
   padding: 8px 12px;
   margin: 8px 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 .alert995 {
   background: rgb(var(--smile-red-rgb) / 0.15);
@@ -360,7 +360,7 @@ main {
   font-weight: 700;
 }
 .chip .h {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
 }
 /* One-line confidence note from the module's reported state (09). */
@@ -421,6 +421,19 @@ main {
 .panel.expanded {
   grid-column: 1 / -1;
 }
+/* Collapsed panel: header + one summary line (09). */
+.panel.collapsed > header {
+  margin-bottom: 8px;
+}
+.panel-summary {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.panel-summary__note {
+  color: var(--muted);
+}
 .kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -448,7 +461,7 @@ main {
   margin-top: 2px;
 }
 .kpi .n {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
 }
 .kpi.within .v {
@@ -503,12 +516,12 @@ main {
   background: transparent;
 }
 .caption {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin: 6px 0 10px;
 }
 .note {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   border-left: 2px solid var(--hairline);
   padding-left: 8px;
@@ -535,7 +548,7 @@ summary {
 table.dt {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 table.dt th {
   font-family: var(--font-head);
