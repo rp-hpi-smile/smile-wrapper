@@ -31,6 +31,10 @@ export default defineConfig(({ command }) => ({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
+    // One React for the whole app. src/modules/pronator can have its own
+    // node_modules (installed to run that module's tests); without this its
+    // files load a second React copy and hooks fail (blank Arm page).
+    dedupe: ['react', 'react-dom'],
   },
   // GitHub Pages serves from /smile-wrapper/; the AWS workflow sets BASE_PATH=/ for CloudFront.
   base: command === 'serve' ? '/' : (process.env.BASE_PATH ?? '/smile-wrapper/'),

@@ -1,0 +1,264 @@
+/*
+ * Full-size live camera stage shared by the camera screens that run the test:
+ * position check (hold-arm step), calibration and the 30-second assessment.
+ * The screen root gets .pd-live; the wrapper (PronatorView.vue) then locks the
+ * app to the content height so the stage can take all the space left under
+ * the header. The video fills the stage (object-fit: cover, mirrored) and the
+ * status, countdown and controls are overlaid on it.
+ */
+
+.pd-live {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Beat the screens' own padding/gap rules (same specificity, loaded later). */
+.assessment-screen.pd-live,
+.position-validation-screen.pd-live {
+  gap: 10px;
+  padding: 0;
+  max-width: none;
+  min-height: 0;
+}
+
+.pd-live > .smile-header,
+.assessment-screen.pd-live > .smile-header {
+  align-self: stretch;
+  margin: 0;
+}
+
+/* ─── Stage ──────────────────────────────────────────────────────────── */
+
+.pd-live > .pd-live__stage.smile-camera-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+  aspect-ratio: auto;
+  margin: 0;
+  border: none;
+  border-radius: var(--smile-radius);
+  background: #000;
+  overflow: hidden;
+}
+
+.pd-live__stage > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Mirrored like the selfie-style front camera preview. */
+  transform: scaleX(-1);
+  background: #000;
+}
+
+/* ─── Overlays ───────────────────────────────────────────────────────── */
+
+/* Top-centre pill (screen title / short status). */
+.pd-live__top {
+  position: absolute;
+  top: var(--smile-sp-24);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 4;
+  max-width: calc(100% - 300px);
+  padding: 6px var(--smile-sp-16);
+  border-radius: 999px;
+  background: rgb(var(--smile-bg-rgb) / 0.78);
+  color: var(--smile-text);
+  text-align: center;
+}
+.pd-live__top h2 {
+  margin: 0;
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-16);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--smile-cyan);
+}
+
+/* Subject-in-frame chip, top-left inside the corner brackets. */
+.pd-live__chip {
+  position: absolute;
+  top: var(--smile-sp-24);
+  left: var(--smile-sp-24);
+  z-index: 4;
+  margin: 0;
+  padding: 4px var(--smile-sp-12);
+  border-radius: 999px;
+  background: rgb(var(--smile-bg-rgb) / 0.78);
+  font-size: 0.85rem;
+}
+
+/* Centre panel: "Get ready", "Calibrating - hold still". */
+.pd-live__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 4;
+  width: min(520px, calc(100% - 64px));
+  padding: var(--smile-sp-16) var(--smile-sp-24);
+  border: 1px solid var(--smile-line);
+  border-radius: var(--smile-radius);
+  background: rgb(var(--smile-bg-rgb) / 0.82);
+  text-align: center;
+}
+.pd-live__center .pd-live__center-title {
+  margin: 0;
+  font-family: var(--smile-display);
+  font-size: var(--smile-fs-20);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--smile-cyan);
+}
+.pd-live__center-sub {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: var(--smile-muted);
+}
+.pd-live__progress {
+  height: 10px;
+  margin-top: var(--smile-sp-12);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.12);
+  overflow: hidden;
+}
+.pd-live__progress > div {
+  height: 100%;
+  background: var(--smile-cyan);
+  transition: width 0.1s linear;
+}
+
+/* Countdown ring, top-right (~120 px). */
+.pd-live__ring {
+  position: absolute;
+  top: var(--smile-sp-24);
+  right: var(--smile-sp-24);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: rgb(var(--smile-bg-rgb) / 0.72);
+}
+.pd-live__ring > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.pd-live__ring circle {
+  fill: none;
+  stroke-width: 6;
+}
+.pd-live__ring .pd-live__ring-track {
+  stroke: rgb(var(--smile-cyan-rgb) / 0.18);
+}
+.pd-live__ring .pd-live__ring-value {
+  stroke: var(--smile-cyan);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.9s linear;
+}
+.pd-live__ring .assessment-screen__timer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.pd-live__ring .assessment-screen__timer-value {
+  font-family: var(--smile-display);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--smile-cyan);
+}
+.pd-live__ring .assessment-screen__timer-label {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--smile-muted);
+}
+
+/* Bottom bar across the video: instruction text + controls. */
+.pd-live__bar {
+  position: absolute;
+  left: var(--smile-sp-12);
+  right: var(--smile-sp-12);
+  bottom: var(--smile-sp-12);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--smile-sp-16);
+  min-height: 80px;
+  padding: var(--smile-sp-12) var(--smile-sp-16);
+  border-top: 1px solid var(--smile-line);
+  background: rgb(var(--smile-bg-rgb) / 0.85);
+}
+.pd-live__bar-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--smile-fs-20);
+  line-height: 1.35;
+  color: var(--smile-text);
+}
+/* Spoken caption: plain text in the bar, not the old boxed caption. */
+.pd-live__bar-text .assessment-screen__caption {
+  display: block;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+.pd-live__bar-text p {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  font-style: normal;
+  line-height: inherit;
+}
+.pd-live__bar .pd-live__stop {
+  flex: none;
+  width: auto;
+  min-width: 220px;
+  min-height: 56px;
+  margin: 0;
+}
+
+/* Position check: progress + feedback stacked in the bar. */
+.pd-live__bar--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.pd-live__bar--stack .position-validation-screen__progress,
+.pd-live__bar--stack .position-validation-screen__feedback {
+  max-width: none;
+  min-height: 0;
+}
+.pd-live__bar--stack .position-validation-screen__correction,
+.pd-live__bar--stack .position-validation-screen__valid-text {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--smile-fs-20);
+}

@@ -226,6 +226,15 @@ export class AssessmentSession {
             const frame = await cv.processFrame(bitmap, performance.now());
             drift.addCalibrationFrame(frame);
             frames.push(frame);
+            // Same processed frame to the live observer (calibration screen
+            // skeleton); display only, the baseline is unaffected.
+            if (this.frameObserver) {
+              try {
+                this.frameObserver(frame);
+              } catch {
+                /* observer errors must never break calibration */
+              }
+            }
           } catch {
             /* dropped/failed frame — ignore */
           }
