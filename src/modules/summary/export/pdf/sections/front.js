@@ -46,7 +46,7 @@ export function summary(doc, { cs, C }) {
   doc.h1('2. Summary of findings');
   doc.table('Per-test status (each uses the source app\u2019s own outputs)', ['Test', 'Status', 'Headline result', 'Key flags'], TESTS.map(t => {
     const r = cs.selected[t];
-    return [C.sources.testLabels[t], statusCell(r.status, C.rules), headline(r, C), talkingPoints(r, C)[0] || r.statusReason];
+    return [C.sources.testLabels[t], statusCell(r.status, C.rules, r.statusLabel), headline(r, C), talkingPoints(r, C)[0] || r.statusReason];
   }), { columnStyles: { 0: { cellWidth: 34, fontStyle: 'bold' }, 1: { cellWidth: 26 }, 2: { cellWidth: 44 } } });
   const s = synthesise(cs, C);
   doc.h2('Cross-test synthesis');

@@ -18,7 +18,8 @@ export const useSessionStore = defineStore('session', () => {
   const placement_ack = ref(false)
 
   // Per-module completion status shown as a badge in the hub nav.
-  // idle = not finished, sent = Sheets send triggered, done = finished, nothing sent.
+  // idle = not finished, sent = Sheets send triggered, done = finished, nothing sent,
+  // skipped = not done on purpose (e.g. Pupil on a device without LED control).
   const moduleStatus = ref(newModuleStatus())
 
   function setModuleStatus(name, status) {

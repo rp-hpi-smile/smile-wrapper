@@ -75,8 +75,94 @@ function show(id) {
   ;(app ?? document).querySelector(`#screen-${id}`)?.classList.add('active')
   // Tell the host app (SMILE wrapper hub) the phase so it can fold its side menu.
   const phase = id === 'capture' ? 'capture' : id === 'results' ? 'result' : 'setup'
-  const step = { intro: 'details', settings: 'setup', capture: 'test', results: 'result' }[id] ?? null
+  const step = { device: 'details', intro: 'details', settings: 'setup', capture: 'test', results: 'result' }[id] ?? null
   window.postMessage({ type: 'smile:phase', phase, step }, window.location.origin)
+}
+
+// ================= DEVICE CHECK SCREEN =================
+// Camera works but the LED can't be switched (e.g. iPad): no real measurement
+// is possible, so the module opens on one card offering Skip or a demo.
+function lightUncontrolled() {
+  return caps.secureContext && caps.hasGetUserMedia && !caps.torchSupported
+}
+
+function buildDevice() {
+  const s = screen('device')
+  s.appendChild(brand('details'))
+  const status = el('p', { class: 'status-line', role: 'status' })
+  const skipBtn = el(
+    'button',
+    { class: 'btn smile-btn smile-btn--primary', onclick: () => void skipTest(skipBtn, status) },
+    ['Skip Pupil test'],
+  )
+  const demoBtn = el(
+    'button',
+    { class: 'btn smile-btn smile-btn--secondary', onclick: () => show('intro') },
+    ['Run demo'],
+  )
+  s.appendChild(
+    el('div', { class: 'card smile-card device-card' }, [
+      el('h2', {}, ['Pupil test not available on this device']),
+      el('p', {}, [
+        'This test needs a device that can switch on its camera light, such as an Android phone. You can skip it now.',
+      ]),
+      skipBtn,
+      demoBtn,
+      status,
+    ]),
+  )
+  return s
+}
+
+// Skipped session: subject details, no measurements, status not_done. Sent to
+// the Sheet like a finished run so the combined report shows "Not done".
+function buildSkipResult() {
+  return {
+    createdAt: new Date().toISOString(),
+    appVersion: APP_VERSION,
+    subject: {
+      name: subject.name.trim(),
+      age: subject.age === '' ? null : Number(subject.age),
+      gender: subject.gender,
+      testTakenAt: null,
+    },
+    config: { ...config },
+    device: {
+      userAgent: navigator.userAgent,
+      torchSupported: false,
+      secureContext: caps.secureContext,
+    },
+    eyes: { left: null, right: null },
+    asymmetry: {},
+    stimulusDelivered: false,
+    status: 'not_done',
+    reason: 'no_light_control',
+  }
+}
+
+// After a failed upload a second tap skips without saving, so an offline
+// operator is never stuck on this card.
+let skipSaveFailed = false
+
+async function skipTest(btn, statusEl) {
+  if (SHEETS_WEBAPP_URL && !skipSaveFailed) {
+    btn.disabled = true
+    statusEl.textContent = 'Saving to Google Sheets…'
+    try {
+      await sendToSheets(SHEETS_WEBAPP_URL, buildSkipResult())
+    } catch (err) {
+      skipSaveFailed = true
+      btn.disabled = false
+      btn.textContent = 'Skip without saving'
+      statusEl.textContent =
+        'Could not save to Google Sheets: ' +
+        (err?.message ?? 'network error') +
+        '. Tap again to skip without saving.'
+      return
+    }
+  }
+  window.__smileWrapper?.onModuleStatus?.('plr', 'skipped')
+  window.__smileWrapper?.onNextModule?.('plr')
 }
 
 // ================= INTRO SCREEN =================
@@ -98,7 +184,7 @@ function buildIntro() {
       "The operator holds the phone and points the REAR camera and LED at the patient's eyes. Voice guidance says which eye to hold on. The app verifies the eye is centered, open, and in focus, then fires the LED and measures the pupil light reflex for each eye. It reports per-eye values and a neutral symmetric / asymmetric indicator.",
     ]),
   ])
-  const subjectCard = buildSubjectCard()
+  const subjectCard = hostSubjectComplete() ? buildSubjectChip() : buildSubjectCard()
 
   const actions = el('div', { class: 'pad' })
 
@@ -208,6 +294,37 @@ function capBadge(label, ok) {
 // and included in the JSON/CSV export. They never influence the measurement.
 // Participant ID supplied by the host app, shown instead of the name field.
 let hostParticipantId = ''
+// True when the host app supplied name, age and gender (Intake).
+let hostPrefilled = false
+
+const GENDER_LABELS = {
+  female: 'Female',
+  male: 'Male',
+  other: 'Other',
+  prefer_not_to_say: 'Prefer not to say',
+}
+
+function hostSubjectComplete() {
+  return hostPrefilled && subject.name.trim() !== '' && subject.age !== '' && subject.gender !== ''
+}
+
+// Intake already set the subject details: one read-only chip instead of the
+// form. "Change" swaps the full form in, in the same place.
+function buildSubjectChip() {
+  const who = hostParticipantId || subject.name.trim()
+  const text = [who, `${subject.age} y`, GENDER_LABELS[subject.gender] ?? subject.gender].join(' · ')
+  const wrap = el('div', { class: 'subject-summary' })
+  wrap.appendChild(el('span', { class: 'subject-summary__label' }, ['Subject']))
+  wrap.appendChild(el('span', { class: 'smile-chip smile-chip--info', title: 'Set in Intake' }, [text]))
+  wrap.appendChild(
+    el(
+      'button',
+      { type: 'button', class: 'host-change', onclick: () => wrap.replaceWith(buildSubjectCard()) },
+      ['Change'],
+    ),
+  )
+  return wrap
+}
 
 function buildSubjectCard() {
   const card = el('div', { class: 'card smile-card' }, [
@@ -679,6 +796,9 @@ function finishSession() {
     asymmetry,
     quality,
     stimulusDelivered: !config.demoMode && !!openResult?.torchSupported,
+    // Appended last (07): a finished run; a skip writes not_done.
+    status: 'done',
+    reason: '',
   }
 
   renderResults(result)
@@ -1026,6 +1146,8 @@ export function resetSession() {
  */
 export function init(container, prefill = {}) {
   hostParticipantId = prefill.participantId || ''
+  hostPrefilled = prefill.name !== undefined && prefill.age !== undefined && prefill.gender !== undefined
+  skipSaveFailed = false
   if (prefill.name !== undefined) subject.name = prefill.name
   if (prefill.age !== undefined) subject.age = String(prefill.age)
   if (prefill.gender !== undefined) subject.gender = prefill.gender
@@ -1035,7 +1157,12 @@ export function init(container, prefill = {}) {
   app.appendChild(buildSettings())
   app.appendChild(buildCapture())
   app.appendChild(buildResults())
-  show('intro')
+  if (lightUncontrolled()) {
+    app.appendChild(buildDevice())
+    show('device')
+  } else {
+    show('intro')
+  }
 
   window.addEventListener('resize', _onResize)
 }

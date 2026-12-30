@@ -22,7 +22,8 @@
         </button>
       </div>
       <!-- Progress rail: one node per module on a vertical line; a tick marks a
-           completed module (green = sent to Google Sheets, grey = nothing sent). -->
+           completed module (green = sent to Google Sheets, grey = nothing sent);
+           a grey dash marks a skipped module. -->
       <ol class="nav-list" aria-label="Modules">
         <li
           v-for="item in items"
@@ -38,7 +39,7 @@
                 role="img"
                 :title="statusText(item)"
                 :aria-label="statusText(item)"
-                ><SmileIcon name="tick"
+                ><SmileIcon :name="statusOf(item) === 'skipped' ? 'minus' : 'tick'"
               /></span>
             </span>
             <SmileIcon class="icon" :name="item.icon" />
@@ -167,9 +168,10 @@ async function onNewParticipant() {
 const statusOf = (item) => sessionStore.moduleStatus[item.key]
 const allCompleted = computed(() => items.every((item) => statusOf(item) !== 'idle'))
 const statusText = (item) =>
-  statusOf(item) === 'sent'
-    ? `${item.title}: completed, sent to Google Sheets`
-    : `${item.title}: completed, nothing sent`
+  ({
+    sent: `${item.title}: completed, sent to Google Sheets`,
+    skipped: `${item.title}: skipped, not done`,
+  })[statusOf(item)] ?? `${item.title}: completed, nothing sent`
 
 // Modules report completion through this hook (window.__smileWrapper.onModuleStatus).
 // It lives on the hub, which stays mounted while modules are swapped, so a status
@@ -355,6 +357,13 @@ onUnmounted(() => {
   border-color: var(--smile-muted);
   background: var(--smile-muted);
 }
+/* Skipped (not done): grey ring with a dash, no fill. */
+.node.skipped {
+  border-color: var(--smile-muted);
+}
+.status.skipped {
+  color: var(--smile-muted);
+}
 .status {
   display: grid;
   place-items: center;
@@ -389,7 +398,7 @@ onUnmounted(() => {
   height: 16px;
   border-width: 1px;
 }
-.sidebar.collapsed .node:not(.sent):not(.done) {
+.sidebar.collapsed .node:not(.sent):not(.done):not(.skipped) {
   display: none;
 }
 .sidebar.collapsed .status :deep(.smile-icon) {

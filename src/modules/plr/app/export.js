@@ -78,6 +78,12 @@ export function exportCSV(result) {
     }
   }
 
+  // Appended last (07): module status block.
+  rows.push("");
+  rows.push("section,field,value");
+  rows.push(`module,status,${csv(result.status ?? "done")}`);
+  rows.push(`module,reason,${csv(result.reason ?? "")}`);
+
   const stamp = result.createdAt.replace(/[:.]/g, "-");
   download(`plr-session-${stamp}.csv`, "text/csv", rows.join("\n"));
 }

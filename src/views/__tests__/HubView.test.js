@@ -111,6 +111,24 @@ describe('HubView side menu phase', () => {
   })
 })
 
+describe('HubView skipped module', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('shows a grey dash marker for a skipped module and counts it as finished', async () => {
+    const { wrapper, store } = await mountHub()
+    window.__smileWrapper.onModuleStatus('plr', 'skipped')
+    await flushPromises()
+    const node = wrapper.find('a[href="/hub/plr"] .node')
+    expect(node.classes()).toContain('skipped')
+    expect(node.find('.status').attributes('aria-label')).toBe('Pupil: skipped, not done')
+    expect(wrapper.find('.summary-overlay').exists()).toBe(false)
+    for (const k of ['smilefa', 'speech', 'pronator']) store.setModuleStatus(k, 'sent')
+    await flushPromises()
+    expect(wrapper.find('.summary-overlay').exists()).toBe(true)
+    wrapper.unmount()
+  })
+})
+
 describe('HubView placement card', () => {
   beforeEach(() => localStorage.clear())
 

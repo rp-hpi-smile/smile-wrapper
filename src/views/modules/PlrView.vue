@@ -65,6 +65,55 @@ onBeforeUnmount(() => {
   min-height: var(--smile-safe-h, 100vh);
 }
 
+/* Device check (no LED control): one centred card. */
+#plr-app .device-card {
+  max-width: 560px;
+  margin: var(--smile-sp-32, 32px) auto;
+}
+#plr-app .device-card h2 {
+  font-size: var(--smile-fs-20, 20px);
+}
+#plr-app .device-card > p:not(.status-line) {
+  margin-bottom: var(--smile-sp-16, 16px);
+}
+#plr-app .device-card .status-line {
+  padding: 8px 0 0;
+}
+#plr-app .device-card .status-line:empty {
+  display: none;
+}
+
+/* Subject details from Intake: read-only chip + "Change". */
+#plr-app .subject-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 16px;
+}
+#plr-app .subject-summary__label {
+  color: var(--smile-muted);
+  font-size: var(--smile-fs-14, 14px);
+}
+#plr-app .subject-summary .smile-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#plr-app .subject-summary .host-change {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--smile-cyan);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Participant ID from Intake: read-only. */
 #plr-app input.host-locked {
   color: var(--smile-cyan);

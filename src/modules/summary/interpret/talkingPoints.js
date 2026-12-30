@@ -53,6 +53,8 @@ function spPoints(r, ref) {
 
 function plrPoints(r, ref) {
   const T = ref.tp.PLR, d = r.data, e = d.eyes, out = [];
+  // Skipped (07): no measurements to talk about.
+  if (d.runStatus === 'not_done') return [{ sev: 3, text: 'Pupil test not done: this device could not switch on its camera light.' }];
   if (d.unreliable) out.push({ sev: 3, text: T.unreliable });
   out.push({ sev: d.indicator === 'asymmetric' ? 3 : 1, text: fill(T.indicator, { indicator: d.indicator || '\u2014', score: d.asymmetryScore === null ? '\u2014' : d.asymmetryScore.toFixed(1), thr: d.asymmetryThreshold ?? '\u2014' }) });
   if (d.anisocoriaMm !== null) {

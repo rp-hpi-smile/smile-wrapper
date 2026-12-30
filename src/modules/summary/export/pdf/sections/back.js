@@ -13,7 +13,7 @@ export function integrated(doc, { cs, C }) {
     ['F - Face', C.sources.testLabels.FA, statusCell(cs.selected.FA.status, C.rules)],
     ['A - Arm', C.sources.testLabels.PD, statusCell(cs.selected.PD.status, C.rules)],
     ['S - Speech', C.sources.testLabels.SP, statusCell(cs.selected.SP.status, C.rules)],
-    ['Adjunct - Pupils', C.sources.testLabels.PLR, statusCell(cs.selected.PLR.status, C.rules)]]);
+    ['Adjunct - Pupils', C.sources.testLabels.PLR, statusCell(cs.selected.PLR.status, C.rules, cs.selected.PLR.statusLabel)]]);
   doc.para(T.fastMap);
   doc.h2('Lateralisation');
   const side = v => (v ? `patient's ${v === 'L' ? 'LEFT' : 'RIGHT'}` : 'not lateralised');
@@ -31,7 +31,7 @@ export function provenance(doc, { cs, C }) {
     const r = cs.selected[t], src = C.sources[t === 'SP' ? 'SPS' : t];
     return [t, `${src.label}${src.tab ? ' / ' + src.tab : ' / first tab'}`, r.sourceRowIndex, r.appVersion || '\u2014', r.thresholdsVersion || '\u2014', `${r.tsSGT} (${r.tsField})`, r.quality.label || '\u2014'];
   }), { fontSize: 7.6 });
-  const sup = TESTS.flatMap(t => cs.superseded[t].map(r => [t, formatTime(r.tsMs, true), r.sourceRowIndex, r.rawName, statusCell(r.status, C.rules)]));
+  const sup = TESTS.flatMap(t => cs.superseded[t].map(r => [t, formatTime(r.tsMs, true), r.sourceRowIndex, r.rawName, statusCell(r.status, C.rules, r.statusLabel)]));
   if (sup.length) doc.table('Superseded attempts the same day (not used)', ['Test', 'Time (SGT)', 'Row', 'Raw name', 'Status'], sup);
   else doc.para('No superseded attempts on this day.');
   doc.para(`Raw names as entered: ${TESTS.map(t => `${t} "${cs.selected[t].rawName}"`).join(', ')}.`, { pt: 8.5 });
