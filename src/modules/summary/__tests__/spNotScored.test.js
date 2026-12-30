@@ -38,6 +38,7 @@ describe('combined report: Speech sessions not scored by the Speech module', () 
     expect(computeStatus(rec, rules)).toEqual({
       status: 'unable',
       reason: 'Not scored - language not validated',
+      label: 'Not scored',
     })
     expect(headline(rec, {})).toBe('Not scored - language not validated')
   })
@@ -90,6 +91,7 @@ describe('combined report: Speech sessions not scored by the Speech module', () 
     expect(computeStatus(notScored, rules)).toEqual({
       status: 'unable',
       reason: 'Not scored - language not validated',
+      label: 'Not scored',
     })
     // a row from before the columns existed is judged on its deviation index
     expect(older.data.scoreStatus).toBe('')

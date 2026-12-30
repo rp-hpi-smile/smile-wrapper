@@ -20,7 +20,6 @@ body {
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.45;
-  min-width: 1024px;
   min-height: 100vh;
   -webkit-text-size-adjust: 100%;
 }
@@ -279,7 +278,7 @@ main {
 
 .identity {
   display: grid;
-  grid-template-columns: 1.6fr repeat(4, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
   gap: 14px;
   align-items: center;
 }
@@ -329,7 +328,7 @@ main {
 
 .strip {
   display: grid;
-  grid-template-columns: repeat(4, minmax(150px, 1fr)) 2.2fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2.2fr);
   gap: 12px;
   margin: 14px 0;
 }
@@ -363,6 +362,13 @@ main {
 .chip .h {
   font-size: 12px;
   color: var(--muted);
+}
+/* One-line confidence note from the module's reported state (09). */
+.chip .n {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--text);
 }
 .chip.within {
   border-color: var(--green);
@@ -401,17 +407,23 @@ main {
   margin-top: 4px;
 }
 
+/* One panel per row; two per row from 1100 px. */
 .grid2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+@media (min-width: 1100px) {
+  .grid2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .panel.expanded {
   grid-column: 1 / -1;
 }
 .kpis {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 12px;
 }
@@ -598,9 +610,29 @@ input[type='checkbox'] {
   height: 20px;
   accent-color: var(--orange);
 }
+/* Narrow panel (two panels per row on an iPad): side-by-side blocks stack, so
+   charts, marker cells and their chips keep their full width. */
+.panel {
+  container-type: inline-size;
+}
+@container (max-width: 760px) {
+  /* !important: panelSP sets grid-template-columns inline. */
+  .two {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+.slurcell,
+.slurcell h4 {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.slurcell .stat {
+  max-width: 100%;
+  white-space: normal;
+}
 .slurgrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .slurcell {
@@ -628,7 +660,7 @@ input[type='checkbox'] {
 }
 .two {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 .xcript {
@@ -834,10 +866,13 @@ footer.foot strong {
 
 @media (max-width: 1100px) {
   .identity {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .strip {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .strip .synth {
+    grid-column: 1 / -1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
